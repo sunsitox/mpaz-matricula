@@ -102,6 +102,11 @@ for m in "${MODULOS[@]}"; do
         echo "No existe el módulo '$m' en modulos/." >&2
         exit 2
     fi
+    # Fallar antes de conectarse si el paquete omite el cambio requerido por PIE.
+    if [[ "$m" == "matricula" && ! -s "$AQUI/modulos/$m/pasos/29-autorizacion-profesionales-pie.sql" ]]; then
+        echo "Paquete incompleto: falta el paso 29 de autorización PIE. No se aplicó SQL." >&2
+        exit 2
+    fi
 done
 
 if ! command -v "$PSQL" >/dev/null 2>&1; then
