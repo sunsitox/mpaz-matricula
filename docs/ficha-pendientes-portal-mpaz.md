@@ -84,7 +84,7 @@ de `app`; el resto se puede hacer en local.
 | 3 | **Textos legales de autorizaciones** de imagen y convivencia | Hoy se guardan como «Pendiente de aprobación (Dirección)» con nombre de quien aprueba |
 | 4 | **Situación familiar: ¿llevará adjuntos?** | El área existe sin archivos; hay que decidir si los tendrá y quién los autoriza |
 | 5 | **Ficha médica del personal: campos por sección** | Implementada en general (UTP + Dirección); falta el detalle de las 7 secciones de la ficha oficial |
-| 6 | **Ley 21.719**: aviso de privacidad y derechos de acceso/rectificación | Rige el 15-10-2027 (Ley 21.855); hasta entonces Ley 19.628. Brechas en `docs/revision-ley-21719.md` |
+| 6 | **Cumplimiento legal**: base de licitud, consentimiento de datos sensibles, aviso de privacidad, derechos y retención | Rige hoy la Ley 19.628; la Ley 21.719 rige el 15-10-2027 (Ley 21.855). La revisión completa, con 14 hallazgos, está en `docs/revision-legal-portal-mpaz.md`; el detalle de la 21.719, en `docs/revision-ley-21719.md` |
 | 7 | **Membrete del certificado**: identificador del colegio | El dato que aparece no sería el correcto y debería verse más. Por precisar cuál es el dato y cómo debe mostrarse |
 
 ---
@@ -179,3 +179,5 @@ creada en producción.
 | Textos de autorizaciones sin aprobación formal | La ficha se firma con texto marcado como pendiente |
 | Ley 21.719 sin aviso de privacidad | Incumplimiento al 15-10-2027 |
 | Órdenes médicas que sólo se cargan por SQL | Una receta nueva requiere acceso técnico a la base |
+| Salud, PIE y antecedentes judiciales de menores sin base de licitud ni consentimiento documentado | Infracción grave desde 2027; además, el art. 16 bis prohíbe tratar salud recolectada en el ámbito educativo salvo ley expresa |
+| Web service externo recibe la contraseña del funcionario en claro | Credencial replicada fuera del portal y expuesta en tránsito |

@@ -1,5 +1,10 @@
 # Revisión de protección de datos · Ley 21.719
 
+> **Documento específico.** La revisión legal completa del portal —Ley 19.628
+> vigente, Ley 20.584, niñez, PIE, datos del personal, encargados y transferencia
+> internacional— está en [`revision-legal-portal-mpaz.md`](revision-legal-portal-mpaz.md)
+> (29-11-2026). Este archivo conserva el detalle de la Ley 21.719.
+
 **Actualizado 26-11-2026 · Revisión interna.** La Ley 21.719 (nueva ley de
 protección de la vida privada y de datos personales) rige desde el
 **15-10-2027**, conforme a la Ley 21.855 (promulgada 19-11-2026, publicada

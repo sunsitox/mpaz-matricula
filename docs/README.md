@@ -7,6 +7,7 @@
 | Documento | Estado | Contenido |
 |---|---|---|
 | [reunion-01-2026-10-21.md](reunion-01-2026-10-21.md) | 🏗 Observaciones por validar | Contexto, alcance inicial, propuesta de acceso, riesgos y preguntas para el acta |
+| [revision-legal-portal-mpaz.md](revision-legal-portal-mpaz.md) | ✅ Estado revisado 29-11-2026 | Marco legal completo: inventario de datos, Ley 19.628 vigente, Ley 21.719/21.855, Ley 20.584, niñez, PIE, datos del personal, encargados y transferencia internacional; 14 hallazgos y decisiones del sostenedor |
 | [SRS_Escuela_Marcela_Paz.md](../../SRS_Escuela_Marcela_Paz.md) | ⚠️ Borrador anterior | Requisitos históricos; revisar diferencias con reunión 1 antes de implementar |
 | [systema-matricula-tasks.md](systema-matricula-tasks.md) | ⚠️ Plan anterior | Repriorizar tras el acta |
 | [checklist-portal-matricula-modulo-3.md](checklist-portal-matricula-modulo-3.md) | ✅ Estado revisado 06-11-2026 | Avance comprobado, trabajo parcial, pendientes y bloqueos del Módulo 3 |
