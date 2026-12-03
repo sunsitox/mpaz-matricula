@@ -231,6 +231,8 @@ public class FichaForm
 
     public string? AutorizaConvivencia { get; set; }
 
+    public string? AutorizaPie { get; set; }
+
     // Paso 7 · motivo de la corrección (MAT-18): obligatorio cuando ya existe
     // una ficha vigente y se genera la siguiente versión.
     [StringLength(500, ErrorMessage = "El motivo no puede superar los 500 caracteres.")]

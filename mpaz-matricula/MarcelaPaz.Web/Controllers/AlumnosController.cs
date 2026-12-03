@@ -1699,6 +1699,7 @@ public class AlumnosController : Controller
     {
         "IMAGEN" => "Uso de imagen",
         "CONVIVENCIA" => "Convivencia Escolar",
+        "PIE" => "Profesionales no pedagogos del PIE",
         "MEDICACION" => "Medicación",
         _ => tipo,
     };

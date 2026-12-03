@@ -9,7 +9,7 @@ namespace MarcelaPaz.Infrastructure.Documentos;
 /// folio, año, versión y campos de firma). Recibe el contenido ya armado y no
 /// consulta la base de datos.
 ///
-/// La ficha está pensada para imprimirse en una sola hoja A4: el encabezado
+/// La ficha está pensada para imprimirse en una sola hoja tamaño carta: el encabezado
 /// institucional, los datos en dos columnas y los bloques de firma al pie.
 /// </summary>
 public sealed class FichaMatriculaPdf
@@ -34,7 +34,7 @@ public sealed class FichaMatriculaPdf
         {
             documento.Page(pagina =>
             {
-                pagina.Size(PageSizes.A4);
+                pagina.Size(PageSizes.Letter);
                 pagina.Margin(0.9f, Unit.Centimetre);
                 pagina.DefaultTextStyle(estilo => estilo.FontSize(7.7f).FontColor(Texto));
 
@@ -169,7 +169,7 @@ public sealed class FichaMatriculaPdf
             // completa y las firmas queden siempre al final de la página.
             // ScaleToFit reduce el contenido proporcionalmente sólo si no cabe en la
             // hoja: así la ficha completa (todos los bloques y autorizaciones) queda
-            // siempre en una página A4, sin cortar datos.
+            // siempre en una página tamaño carta, sin cortar datos.
             columna.Item().Border(0.8f).BorderColor(Borde).Padding(5).ScaleToFit().Column(marco =>
             {
                 marco.Item().Row(fila =>
@@ -195,34 +195,37 @@ public sealed class FichaMatriculaPdf
 
                 if (ficha.Autorizaciones.Count > 0)
                 {
-                    marco.Item().PaddingTop(3).Row(fila =>
+                    foreach (var pareja in ficha.Autorizaciones.Chunk(2))
                     {
-                        for (var i = 0; i < ficha.Autorizaciones.Count; i++)
+                        marco.Item().PaddingTop(3).Row(fila =>
                         {
-                            if (i > 0)
+                            for (var i = 0; i < pareja.Length; i++)
                             {
-                                fila.ConstantItem(6);
-                            }
-
-                            var autorizacion = ficha.Autorizaciones[i];
-
-                            fila.RelativeItem().Column(texto =>
-                            {
-                                texto.Item().Row(titulo =>
+                                if (i > 0)
                                 {
-                                    titulo.RelativeItem().Text(autorizacion.Titulo)
-                                        .FontSize(6.7f).SemiBold().FontColor(Azul);
+                                    fila.ConstantItem(6);
+                                }
 
-                                    titulo.AutoItem().Element(marca =>
-                                        Opcion(marca, "Sí", autorizacion.Respuesta == true));
-                                    titulo.ConstantItem(5);
-                                    titulo.AutoItem().Element(marca =>
-                                        Opcion(marca, "No", autorizacion.Respuesta == false));
+                                var autorizacion = pareja[i];
+
+                                fila.RelativeItem().Column(texto =>
+                                {
+                                    texto.Item().Row(titulo =>
+                                    {
+                                        titulo.RelativeItem().Text(autorizacion.Titulo)
+                                            .FontSize(6.7f).SemiBold().FontColor(Azul);
+
+                                        titulo.AutoItem().Element(marca =>
+                                            Opcion(marca, "Sí", autorizacion.Respuesta == true));
+                                        titulo.ConstantItem(5);
+                                        titulo.AutoItem().Element(marca =>
+                                            Opcion(marca, "No", autorizacion.Respuesta == false));
+                                    });
+                                    texto.Item().Text(autorizacion.Texto).FontSize(6.3f).FontColor(Gris);
                                 });
-                                texto.Item().Text(autorizacion.Texto).FontSize(6.3f).FontColor(Gris);
-                            });
-                        }
-                    });
+                            }
+                        });
+                    }
 
                     marco.Item().PaddingTop(1)
                         .Text("La firma del apoderado/a al pie de esta ficha respalda las autorizaciones marcadas.")
@@ -327,7 +330,7 @@ public sealed class FichaMatriculaPdf
         contenedor.Border(0.6f).BorderColor(Borde).Padding(4).Column(columna =>
         {
             columna.Item().Text(titulo).FontSize(6.6f).SemiBold().FontColor(Azul);
-            columna.Item().PaddingTop(14).LineHorizontal(0.7f).LineColor(Gris);
+            columna.Item().PaddingTop(34).LineHorizontal(0.7f).LineColor(Gris);
             columna.Item().PaddingTop(2).Text(ayuda).FontSize(5.8f).FontColor(GrisClaro);
             columna.Item().PaddingTop(8).Text("Fecha:").FontSize(5.8f).FontColor(GrisClaro);
         });

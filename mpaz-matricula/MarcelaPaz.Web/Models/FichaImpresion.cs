@@ -88,6 +88,11 @@ public static class FichaImpresion
         "Autorizo que el equipo de Convivencia Escolar acompañe e intervenga con mi hijo/a cuando sea "
         + "necesario, con comunicación previa a la familia y posibilidad de revocar esta autorización por escrito.";
 
+    public const string TextoPie =
+        "Autorizo que los profesionales no pedagogos del Programa de Integración Escolar (PIE) "
+        + "evalúen y apoyen a mi hijo/a según sus necesidades, con comunicación previa a la familia. "
+        + "Puedo revocar esta autorización por escrito.";
+
     private const string ClaveImagen = "autorización de uso de imagen (SI/NO)";
 
     private const string ClaveConvivencia = "autorización de convivencia escolar (SI/NO)";
@@ -116,6 +121,13 @@ public static class FichaImpresion
             Titulo = "Autorización para el trabajo con Convivencia Escolar",
             Texto = TextoConvivencia,
             Respuesta = RespuestaSiNo(datos, ClaveConvivencia),
+        },
+        new AutorizacionFicha
+        {
+            Titulo = "Autorización para el trabajo con profesionales no pedagogos del PIE",
+            Texto = "Autorizo la evaluación y el apoyo de profesionales no pedagogos del PIE según las necesidades de mi hijo/a, "
+                + "con comunicación previa a la familia. Revocable por escrito.",
+            Respuesta = RespuestaSiNo(datos, "autorización de profesionales PIE (SI/NO)"),
         },
     ];
 

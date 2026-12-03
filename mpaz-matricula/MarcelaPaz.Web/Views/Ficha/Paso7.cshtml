@@ -48,6 +48,22 @@
         <span asp-validation-for="AutorizaConvivencia" class="acceso__error"></span>
     </fieldset>
 
+    <fieldset class="wizard__restriccion">
+        <legend class="acceso__etiqueta">Autorización para el trabajo con profesionales no pedagogos del PIE</legend>
+        <p class="wizard__restriccion-pregunta">@MarcelaPaz.Web.Models.FichaImpresion.TextoPie</p>
+        <div class="wizard__radios">
+            <label class="acceso__radio">
+                <input asp-for="AutorizaPie" type="radio" value="Si" />
+                <span>Sí</span>
+            </label>
+            <label class="acceso__radio">
+                <input asp-for="AutorizaPie" type="radio" value="No" />
+                <span>No</span>
+            </label>
+        </div>
+        <span asp-validation-for="AutorizaPie" class="acceso__error"></span>
+    </fieldset>
+
     <div class="wizard__botones">
         <a class="acceso__boton-secundario" asp-controller="Ficha" asp-action="Paso" asp-route-id="6">Volver</a>
         <button type="submit" class="acceso__boton wizard__guardar">Continuar</button>

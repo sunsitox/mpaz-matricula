@@ -353,6 +353,12 @@ public static class ValidadorFicha
                         "Responda la autorización de Convivencia Escolar."));
                 }
 
+                if (string.IsNullOrWhiteSpace(form.AutorizaPie))
+                {
+                    errores.Add(new ErrorValidacion(nameof(FichaForm.AutorizaPie),
+                        "Responda la autorización de profesionales no pedagogos del PIE."));
+                }
+
                 break;
         }
 

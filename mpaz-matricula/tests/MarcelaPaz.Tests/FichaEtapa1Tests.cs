@@ -407,12 +407,54 @@ public class FichaEtapa1Tests
 
         Assert.DoesNotContain(documento.Secciones.SelectMany(seccion => seccion.Campos),
             campo => campo.Etiqueta.Contains("aracetamol"));
-        Assert.Equal(3, documento.Autorizaciones.Count);
+        Assert.Equal(4, documento.Autorizaciones.Count);
         var paracetamol = Assert.Single(documento.Autorizaciones,
             a => a.Titulo == "Autorización de paracetamol");
         Assert.True(paracetamol.Respuesta);
         Assert.Contains("indicación médica", paracetamol.Texto);
         Assert.Contains("protocolo TENS aprobado", paracetamol.Texto);
+    }
+
+    [Theory]
+    [InlineData("Si", true)]
+    [InlineData("No", false)]
+    [InlineData(null, null)]
+    public void AutorizacionPie_PdfConservaLaRespuesta(string? respuesta, bool? esperada)
+    {
+        var datos = new Dictionary<string, string>();
+        if (respuesta is not null)
+            datos["autorización de profesionales PIE (SI/NO)"] = respuesta;
+        var documento = FichaImpresion.DesdeBorrador(datos, 2027, new DateTime(2026, 12, 3));
+        var pie = Assert.Single(documento.Autorizaciones,
+            autorizacion => autorizacion.Titulo.Contains("no pedagogos del PIE"));
+        Assert.Equal(esperada, pie.Respuesta);
+    }
+
+    [Fact]
+    public void AutorizacionPie_ExigeRespuestaYRespetaNegativaEnPdf()
+    {
+        var errores = ValidadorFicha.Validar(7, new FichaForm
+        {
+            AutorizaImagen = "Si",
+            AutorizaConvivencia = "Si",
+        });
+        Assert.Contains(errores, error => error.Campo == nameof(FichaForm.AutorizaPie));
+        Assert.Empty(ValidadorFicha.Validar(7, new FichaForm
+        {
+            AutorizaImagen = "Si",
+            AutorizaConvivencia = "Si",
+            AutorizaPie = "No",
+        }));
+
+        var documento = FichaImpresion.DesdeBorrador(new Dictionary<string, string>
+        {
+            ["autorización de profesionales PIE (SI/NO)"] = "No",
+        }, 2027, new DateTime(2026, 12, 3));
+        var pie = Assert.Single(documento.Autorizaciones,
+            autorizacion => autorizacion.Titulo.Contains("no pedagogos del PIE"));
+        Assert.False(pie.Respuesta);
+        Assert.Contains("comunicación previa", pie.Texto);
+        Assert.Contains("Revocable por escrito", pie.Texto);
     }
 
     [Fact]

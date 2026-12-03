@@ -168,6 +168,7 @@ public class FichaController : Controller
         (3, "apoderado principal: vínculo", nameof(FichaForm.Principal_Vinculo), "el vínculo del apoderado principal"),
         (7, "autorización de uso de imagen (SI/NO)", nameof(FichaForm.AutorizaImagen), "la autorización de uso de imagen"),
         (7, "autorización de convivencia escolar (SI/NO)", nameof(FichaForm.AutorizaConvivencia), "la autorización de Convivencia Escolar"),
+        (7, "autorización de profesionales PIE (SI/NO)", nameof(FichaForm.AutorizaPie), "la autorización de profesionales no pedagogos del PIE"),
     };
 
     /// <summary>Primer dato obligatorio que falta, en el orden del asistente.</summary>
@@ -402,6 +403,7 @@ public class FichaController : Controller
                 // Las autorizaciones se responden y se guardan en su propio paso.
                 GuardarCampo(datos, "autorización de uso de imagen (SI/NO)", form.AutorizaImagen);
                 GuardarCampo(datos, "autorización de convivencia escolar (SI/NO)", form.AutorizaConvivencia);
+                GuardarCampo(datos, "autorización de profesionales PIE (SI/NO)", form.AutorizaPie);
                 break;
 
             case 8:
@@ -477,8 +479,13 @@ public class FichaController : Controller
 
                 if (cerrada is null)
                 {
-                    TempData["Aviso"] = avisoGuardado ?? "No se pudo cerrar la ficha: revise que el estudiante y su matrícula del año estén registrados.";
-                    return RedirectToAction(nameof(Paso), new { id = 1 });
+                    // Mantener el borrador y mostrar el fallo junto al botón de
+                    // cierre, también cuando el formulario se envía por fetch.
+                    ModelState.AddModelError(string.Empty, avisoGuardado
+                        ?? "No se pudo cerrar la ficha: revise que el estudiante y su matrícula del año estén registrados.");
+                    TempData[ClaveBorrador] = JsonSerializer.Serialize(datos);
+                    MostrarPaso(8, datos);
+                    return PasoConErrores(8, form);
                 }
 
                 await _auditoria.RegistrarAsync(
@@ -1208,7 +1215,7 @@ public class FichaController : Controller
         },
         [7] = new[]
         {
-            nameof(FichaForm.AutorizaImagen), nameof(FichaForm.AutorizaConvivencia),
+            nameof(FichaForm.AutorizaImagen), nameof(FichaForm.AutorizaConvivencia), nameof(FichaForm.AutorizaPie),
         },
         [8] = new[] { nameof(FichaForm.Motivo_Correccion), nameof(FichaForm.Confirmo_Revision) },
     };
@@ -1602,6 +1609,7 @@ public class FichaController : Controller
             {
                 "IMAGEN" => "autorización de uso de imagen (SI/NO)",
                 "CONVIVENCIA" => "autorización de convivencia escolar (SI/NO)",
+                "PIE" => "autorización de profesionales PIE (SI/NO)",
                 _ => null,
             };
 
@@ -1810,6 +1818,7 @@ public class FichaController : Controller
         AutorizaParacetamol = datos.GetValueOrDefault("autorización de paracetamol (SI/NO)"),
         AutorizaImagen = datos.GetValueOrDefault("autorización de uso de imagen (SI/NO)"),
         AutorizaConvivencia = datos.GetValueOrDefault("autorización de convivencia escolar (SI/NO)"),
+        AutorizaPie = datos.GetValueOrDefault("autorización de profesionales PIE (SI/NO)"),
 
         Motivo_Correccion = datos.GetValueOrDefault("corrección: motivo"),
     };

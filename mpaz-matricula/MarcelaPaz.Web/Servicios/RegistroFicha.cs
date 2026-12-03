@@ -672,6 +672,7 @@ public class RegistroFicha
         ("autorización de uso de imagen (SI/NO)", "IMAGEN", FichaImpresion.TextoImagen,
             ["CAPTACION_INTERNA", "SITIO_INSTITUCIONAL", "REDES_SOCIALES"]),
         ("autorización de convivencia escolar (SI/NO)", "CONVIVENCIA", FichaImpresion.TextoConvivencia, []),
+        ("autorización de profesionales PIE (SI/NO)", "PIE", FichaImpresion.TextoPie, []),
     ];
 
     /// <summary>
@@ -1122,6 +1123,14 @@ public class RegistroFicha
         foreach (var anterior in vigentes)
         {
             anterior.Estado = "REEMPLAZADA";
+        }
+
+        // Liberar uk_ficha_vigente antes del INSERT: EF no garantiza que los
+        // UPDATE de este índice parcial se ejecuten primero. El llamador mantiene
+        // ambos guardados dentro de la misma transacción auditada.
+        if (vigentes.Count > 0)
+        {
+            await _db.SaveChangesAsync(ct);
         }
 
         var ficha = new FichaVersion
