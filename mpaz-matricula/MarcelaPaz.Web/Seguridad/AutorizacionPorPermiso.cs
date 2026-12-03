@@ -141,7 +141,9 @@ public sealed class PermisoAuthorizationHandler : AuthorizationHandler<PermisoRe
         }
 
         contexto.Succeed(requisito);
-    }    private async Task DenegarAsync(PermisoRequirement requisito, string esperado, string motivo)
+    }
+
+    private async Task DenegarAsync(PermisoRequirement requisito, string esperado, string motivo)
     {
         var http = _contexto.HttpContext;
 

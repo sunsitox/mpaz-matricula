@@ -543,4 +543,28 @@
         opciones.forEach(opcion => opcion.addEventListener('change', () => aplicar(true)));
         aplicar(false);
     });
+
+    // Imprimir sin manejadores inline: la CSP de producción sólo permite
+    // scripts del propio sitio, así que un onclick="window.print()" no corre.
+    document.querySelectorAll('[data-ux-imprimir]').forEach(boton => {
+        boton.addEventListener('click', () => window.print());
+    });
+
+    // Al elegir un funcionario se completa el nombre, sólo si está vacío: nunca
+    // pisa lo que la persona ya escribió.
+    document.querySelectorAll('[data-ux-nombre-desde]').forEach(select => {
+        const destino = document.getElementById(select.getAttribute('data-ux-nombre-desde') || '');
+
+        if (!destino) {
+            return;
+        }
+
+        select.addEventListener('change', () => {
+            const opcion = select.selectedOptions[0];
+
+            if (opcion && !destino.value.trim()) {
+                destino.value = opcion.dataset.nombre || '';
+            }
+        });
+    });
 })();

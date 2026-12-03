@@ -64,7 +64,7 @@
             @if (Model.PuedeEmitirCertificado)
             {
                 <form method="post" asp-controller="Certificados" asp-action="Emitir" asp-route-id="@Model.Id"
-                      target="_blank" data-ux-envio="Emitiendo el certificado…">
+                      target="_blank" rel="noopener" data-ux-envio="Emitiendo el certificado…">
                     <button type="submit" class="admin__boton">Certificado alumno regular</button>
                 </form>
             }

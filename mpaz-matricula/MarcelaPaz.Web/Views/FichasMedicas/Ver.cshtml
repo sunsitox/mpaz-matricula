@@ -97,7 +97,7 @@
 <div class="admin__tarjeta">
     <div class="admin__acciones" style="margin-bottom:1rem;">
         <a asp-action="Pdf" asp-route-id="@Model.Id" class="admin__boton admin__boton--primario">Descargar PDF</a>
-        <button type="button" class="admin__boton" onclick="window.print()">Imprimir</button>
+        <button type="button" class="admin__boton" data-ux-imprimir>Imprimir</button>
         <a asp-action="Editar" asp-route-id="@Model.Id" class="admin__boton">Editar ficha</a>
         <a asp-action="Index" class="admin__boton">Volver al listado</a>
     </div>
