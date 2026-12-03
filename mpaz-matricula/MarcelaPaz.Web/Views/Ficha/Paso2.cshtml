@@ -4,10 +4,6 @@
     Layout = ViewData["Parcial"] is true ? null : "_WizardLayout";
 }
 <h2 class="wizard__titulo-paso">Paso 2 · Datos de contacto: madre y padre</h2>
-<p class="wizard__ayuda">
-    Madre y padre son dos bloques aparte, desplegables.
-    Complete al menos uno de los dos con nombre, RUN o IPA, teléfono y la respuesta sobre restricciones.
-</p>
 
 <form asp-controller="Ficha" asp-action="Guardar" asp-route-id="2" method="post">
 
@@ -163,7 +159,7 @@
         <legend class="acceso__etiqueta">Restricción del padre (SI/NO)</legend>
         <p class="wizard__restriccion-pregunta">
             ¿Existe alguna restricción judicial o familiar que prohíba al padre
-            vincularse con el o la estudiante? Si no registró datos del padre, déjelo en blanco.
+            vincularse con el o la estudiante?
         </p>
         <div class="wizard__radios">
             <label class="acceso__radio">

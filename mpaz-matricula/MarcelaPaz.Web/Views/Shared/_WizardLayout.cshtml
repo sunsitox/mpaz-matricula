@@ -83,7 +83,6 @@
     <main id="contenido-principal" tabindex="-1" class="wizard__cuerpo @(ViewData["AnchoAmplio"] is true ? "wizard__cuerpo--amplio" : null)">
         <div class="wizard__contexto @(ViewData["AnchoAmplio"] is true ? "wizard__contexto--amplio" : null)">
             <h1 class="wizard__titulo-pagina">@tituloPagina</h1>
-            <p class="wizard__ayuda-pagina">Complete los ocho pasos; puede retomar la ficha más tarde.</p>
         </div>
 
         @* El paso se cambia aquí dentro con fetch: sólo esta tarjeta se
@@ -94,10 +93,6 @@
 
         <p id="ficha-aviso" class="sr-only" role="status" aria-live="polite"></p>
 
-        <div class="wizard__nota-guardado">
-            Al presionar «Continuar», se conservan los datos para el siguiente paso.
-            <span class="wizard__nota-guardado-detalle">La ficha se guarda definitivamente al confirmar en el paso 8.</span>
-        </div>
     </main>
 
     <partial name="_Notificacion" />

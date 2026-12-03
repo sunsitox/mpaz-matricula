@@ -27,7 +27,7 @@
         <div class="panel__encabezado">
             <div class="panel__titulo">
                 <h1 class="admin__titulo-seccion">@(Model.Anio > 0 ? $"Panel de matrícula {Model.Anio}" : "Panel de matrícula")</h1>
-                <p class="admin__ayuda">Hola, @nombre. Cifras del proceso de matrícula y de los pendientes del año.</p>
+                <p class="admin__ayuda">Hola, @nombre.</p>
 
                 <div class="panel__acciones">
                     @if (puedeMatricula)
@@ -172,9 +172,6 @@
                 <li><span>Funcionarios activos</span><strong>@Model.FuncionariosActivos</strong></li>
             </ul>
 
-            <p class="panel__nota">
-                El detalle de consultas y descargas está en <a asp-controller="Home" asp-action="Actividad">Actividad</a>.
-            </p>
         </div>
     </div>
 

@@ -104,9 +104,7 @@
 
     <h1 class="admin__titulo-seccion">Historial médico y contactos de emergencia</h1>
     <p class="admin__ayuda">
-        Ficha de salud de @Model.NombreCompleto, registrada el
-        @Model.RegistradoEn.ToLocalTime().ToString("dd-MM-yyyy HH:mm") por @registradoPor.
-        Documento confidencial: sólo UTP y Dirección.
+        @Model.NombreCompleto · @Model.RegistradoEn.ToLocalTime().ToString("dd-MM-yyyy HH:mm") por @registradoPor.
     </p>
 
     <h2 class="ficha-ver__titulo">Identificación</h2>

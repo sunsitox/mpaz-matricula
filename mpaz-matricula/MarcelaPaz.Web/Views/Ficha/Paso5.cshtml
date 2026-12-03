@@ -4,10 +4,6 @@
     Layout = ViewData["Parcial"] is true ? null : "_WizardLayout";
 }
 <h2 class="wizard__titulo-paso">Paso 5 · Retiro del estudiante</h2>
-<p class="wizard__ayuda">
-    Salida al finalizar la jornada y personas autorizadas a retirar, en bloques desplegables.
-    Indique si el estudiante sale solo y, si no, al menos una persona autorizada para retirarlo.
-</p>
 
 <form asp-controller="Ficha" asp-action="Guardar" asp-route-id="5" method="post">
 

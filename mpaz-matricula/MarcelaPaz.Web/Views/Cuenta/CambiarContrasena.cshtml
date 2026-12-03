@@ -27,13 +27,8 @@
                 <h1 class="acceso__titulo">Portal<br />Marcela Paz</h1>
                 <div class="acceso__regla" aria-hidden="true"></div>
                 <p class="acceso__panel-parrafo">
-                    Su cuenta todavía usa la contraseña inicial compartida.
-                    Defina una contraseña propia antes de continuar.
+                    Defina una contraseña propia (mínimo 10 caracteres, con mayúscula, minúscula y número).
                 </p>
-                <ol class="acceso__pasos">
-                    <li>Use al menos 10 caracteres, con mayúscula, minúscula y número.</li>
-                    <li>No reutilice la contraseña inicial ni una clave de otra persona.</li>
-                </ol>
             </div>
 
             <footer class="acceso__panel-pie">
@@ -44,9 +39,6 @@
         <main class="acceso__form-area">
             <div class="acceso__card">
                 <h2 class="acceso__subtitulo">Cambiar contraseña</h2>
-                <p class="acceso__ayuda-titulo">
-                    Este paso es obligatorio la primera vez que ingresa con la contraseña inicial.
-                </p>
 
                 <form asp-controller="Cuenta" asp-action="CambiarContrasena" method="post">
                     <partial name="_ResumenValidacion" />

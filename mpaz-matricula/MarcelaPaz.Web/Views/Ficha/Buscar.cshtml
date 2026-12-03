@@ -7,11 +7,6 @@
 
 <div class="admin__tarjeta">
     <h1 class="admin__titulo-seccion">Matrícula @Model.Anio</h1>
-    <p class="admin__ayuda">
-        Busque al estudiante por RUN o por IPE (identificador provisorio para estudiantes extranjeros sin RUN). Si ya tuvo matrícula en un año anterior se abre la
-        renovación con sus datos; si no está registrado, se inicia una matrícula nueva.
-        El RUN se puede escribir con o sin puntos.
-    </p>
 
     @if (!string.IsNullOrWhiteSpace(Model.Error))
     {
@@ -42,8 +37,7 @@
         {
             <h2 class="admin__titulo-seccion">Sin registro</h2>
             <p class="admin__ayuda">
-                No hay un estudiante con el documento <strong>@Model.Rut</strong> en el registro único.
-                Corresponde una matrícula nueva.
+                Sin registro para <strong>@Model.Rut</strong>.
             </p>
             @if (puedeCrear)
             {
@@ -53,7 +47,7 @@
             }
             else
             {
-                <p class="admin__ayuda">Su rol es de consulta o validación: la creación la realiza Secretaría.</p>
+                <p class="admin__ayuda">La creación la realiza Secretaría.</p>
             }
         }
         else if (Model.YaMatriculado)
@@ -61,7 +55,6 @@
             <h2 class="admin__titulo-seccion">@Model.NombreCompleto</h2>
             <p class="admin__ayuda">
                 Ya tiene matrícula @Model.Anio en estado <strong>@Model.EstadoVigente</strong>.
-                No se crea un segundo expediente para el mismo año.
             </p>
             <a class="admin__boton" asp-controller="Home" asp-action="Index">Volver al inicio</a>
         }
@@ -69,9 +62,7 @@
         {
             <h2 class="admin__titulo-seccion">@Model.NombreCompleto</h2>
             <p class="admin__ayuda">
-                Estudiante ya inscrito: matrícula @Model.AnioAnterior@(string.IsNullOrWhiteSpace(Model.CursoAnterior) ? "" : $" · {Model.CursoAnterior}").
-                La renovación @Model.Anio abre un expediente nuevo con estos datos; la matrícula
-                anterior queda intacta.
+                Matrícula @Model.AnioAnterior@(string.IsNullOrWhiteSpace(Model.CursoAnterior) ? "" : $" · {Model.CursoAnterior}").
             </p>
             @if (puedeCrear)
             {
@@ -82,16 +73,13 @@
             }
             else
             {
-                <p class="admin__ayuda">Su rol es de consulta o validación: la renovación la realiza Secretaría.</p>
+                <p class="admin__ayuda">La renovación la realiza Secretaría.</p>
             }
         }
         else
         {
             <h2 class="admin__titulo-seccion">@Model.NombreCompleto</h2>
-            <p class="admin__ayuda">
-                Está en el registro de estudiantes, pero no tiene matrícula anterior.
-                Corresponde una matrícula nueva que se abre con sus datos ya completados.
-            </p>
+            <p class="admin__ayuda">Sin matrícula anterior.</p>
             @if (puedeCrear)
             {
                 <form method="post" asp-controller="Ficha" asp-action="Renovar">
@@ -103,7 +91,7 @@
             }
             else
             {
-                <p class="admin__ayuda">Su rol es de consulta o validación: la creación la realiza Secretaría.</p>
+                <p class="admin__ayuda">La creación la realiza Secretaría.</p>
             }
         }
     </div>

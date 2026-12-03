@@ -4,11 +4,6 @@
     Layout = ViewData["Parcial"] is true ? null : "_WizardLayout";
 }
 <h2 class="wizard__titulo-paso">Paso 6 · Salud y PIE</h2>
-<p class="wizard__ayuda">
-    Información médica y de apoyo PIE relevante para la atención escolar, con cada situación en un bloque
-    desplegable. El contacto sanitario y la respuesta sobre el PIE son obligatorios. Las alergias son
-    opcionales: si no hay, se dejan en blanco y no aparecen en la ficha.
-</p>
 
 <form asp-controller="Ficha" asp-action="Guardar" asp-route-id="6" method="post">
 
@@ -56,7 +51,6 @@
     </fieldset>
 
     <h2 class="wizard__seccion-titulo">Salud y datos médicos</h2>
-    <p class="wizard__ayuda">Si responde Sí, aparecen los registros médicos para completarlos; si responde No, se ocultan. Los registros adicionales pueden quedar completamente vacíos. Para quitar una respuesta de «¿En tratamiento?», vuelva a pulsar la opción marcada (o use la barra espaciadora).</p>
 
     <fieldset class="wizard__restriccion">
         <legend class="acceso__etiqueta">Autorización de paracetamol</legend>

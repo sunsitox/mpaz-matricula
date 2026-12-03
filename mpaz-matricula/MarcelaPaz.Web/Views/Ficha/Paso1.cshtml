@@ -4,11 +4,6 @@
     Layout = ViewData["Parcial"] is true ? null : "_WizardLayout";
 }
 <h2 class="wizard__titulo-paso">Paso 1 · Datos del estudiante</h2>
-<p class="wizard__ayuda">
-    Primero el curso al que postula, luego la identificación y el domicilio.
-    Los campos marcados con * son obligatorios. El estudiante puede identificarse con RUN o con IPE
-    (identificador provisorio para estudiantes extranjeros que aún no tienen RUN).
-</p>
 
 <form asp-controller="Ficha" asp-action="Guardar" asp-route-id="1" method="post">
 

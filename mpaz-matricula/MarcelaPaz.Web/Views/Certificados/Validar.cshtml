@@ -41,11 +41,7 @@
     </header>
 
     <main class="validacion__contenido">
-        <p class="validacion__sobre">Verificación pública de documentos</p>
         <h1 class="validacion__titulo">Certificado de alumno regular</h1>
-        <p class="validacion__bajada">
-            Compruebe que un certificado impreso fue emitido por el establecimiento y sigue vigente.
-        </p>
 
         @if (Model.Valido)
         {
@@ -55,7 +51,7 @@
                         <span class="resultado__icono" aria-hidden="true">&#10003;</span>
                         <h2 class="resultado__titulo" id="estado-certificado">Documento válido</h2>
                     </div>
-                    <p class="resultado__texto">Emitido por el establecimiento y vigente.</p>
+
                 </div>
 
                 <dl class="resultado__datos">

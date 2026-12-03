@@ -863,7 +863,7 @@ public class AlumnosController : Controller
         if (funcionarioId is null)
         {
             TempData["Aviso"] = "Inicie sesión como funcionario para confirmar la matrícula.";
-            return RedirectToAction(nameof(Detalle), new { id = matricula.EstudianteId });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id = matricula.EstudianteId }, "panel-documentos");
         }
 
         string? error = null;
@@ -882,7 +882,7 @@ public class AlumnosController : Controller
             TempData["Aviso"] = error;
         }
 
-        return RedirectToAction(nameof(Detalle), new { id = matricula.EstudianteId });
+        return RedirectToAction(nameof(Detalle), "Alumnos", new { id = matricula.EstudianteId }, "panel-documentos");
     }
 
     /// <summary>
@@ -910,7 +910,7 @@ public class AlumnosController : Controller
         if (funcionarioId is null)
         {
             TempData["Aviso"] = "Inicie sesión como funcionario para anular la matrícula.";
-            return RedirectToAction(nameof(Detalle), new { id = matricula.EstudianteId });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id = matricula.EstudianteId }, "panel-documentos");
         }
 
         string? error = null;
@@ -929,7 +929,7 @@ public class AlumnosController : Controller
             TempData["Aviso"] = error;
         }
 
-        return RedirectToAction(nameof(Detalle), new { id = matricula.EstudianteId });
+        return RedirectToAction(nameof(Detalle), "Alumnos", new { id = matricula.EstudianteId }, "panel-documentos");
     }
 
     /// <summary>
@@ -958,7 +958,7 @@ public class AlumnosController : Controller
         if (funcionarioId is null)
         {
             TempData["Aviso"] = "Inicie sesión como funcionario para validar la matrícula.";
-            return RedirectToAction(nameof(Detalle), new { id = matricula.EstudianteId });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id = matricula.EstudianteId }, "panel-documentos");
         }
 
         string? error = null;
@@ -977,7 +977,7 @@ public class AlumnosController : Controller
             TempData["Aviso"] = error;
         }
 
-        return RedirectToAction(nameof(Detalle), new { id = matricula.EstudianteId });
+        return RedirectToAction(nameof(Detalle), "Alumnos", new { id = matricula.EstudianteId }, "panel-documentos");
     }
 
     /// <summary>
@@ -1007,7 +1007,7 @@ public class AlumnosController : Controller
         if (funcionarioId is null)
         {
             TempData["Aviso"] = "Inicie sesión como funcionario para validar la documentación.";
-            return RedirectToAction(nameof(Detalle), new { id = matricula.EstudianteId });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id = matricula.EstudianteId }, "panel-documentos");
         }
 
         string? error = null;
@@ -1032,7 +1032,7 @@ public class AlumnosController : Controller
             TempData["Aviso"] = error;
         }
 
-        return RedirectToAction(nameof(Detalle), new { id = matricula.EstudianteId });
+        return RedirectToAction(nameof(Detalle), "Alumnos", new { id = matricula.EstudianteId }, "panel-documentos");
     }
 
     /// <summary>
@@ -1066,7 +1066,7 @@ public class AlumnosController : Controller
         if (funcionarioId is null)
         {
             TempData["Aviso"] = "Inicie sesión como funcionario para registrar la firma de la ficha.";
-            return RedirectToAction(nameof(Detalle), new { id = matricula.EstudianteId });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id = matricula.EstudianteId }, "panel-documentos");
         }
 
         string? error = null;
@@ -1079,7 +1079,7 @@ public class AlumnosController : Controller
         TempData[error is null ? "Notificacion" : "Aviso"] =
             error ?? "Ficha firmada registrada. Queda pendiente la confirmación de Secretaría.";
 
-        return RedirectToAction(nameof(Detalle), new { id = matricula.EstudianteId });
+        return RedirectToAction(nameof(Detalle), "Alumnos", new { id = matricula.EstudianteId }, "panel-documentos");
     }
 
     /// <summary>Sube o reemplaza el archivo de un requisito documental (MAT-06/07).</summary>
@@ -1112,7 +1112,7 @@ public class AlumnosController : Controller
         if (funcionarioId is null)
         {
             TempData["Aviso"] = "Inicie sesión como funcionario para subir documentos.";
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-documentos");
         }
 
         var error = ExpedienteDocumentos.Validar(archivo);
@@ -1120,7 +1120,7 @@ public class AlumnosController : Controller
         if (error is not null)
         {
             TempData["Aviso"] = error;
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-documentos");
         }
 
         ResultadoArchivo? guardado = null;
@@ -1177,7 +1177,7 @@ public class AlumnosController : Controller
             }
 
             TempData["Aviso"] = ex.Message;
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-documentos");
         }
         catch (Exception ex) when (ex is DbUpdateException or IOException or UnauthorizedAccessException)
         {
@@ -1187,7 +1187,7 @@ public class AlumnosController : Controller
             }
 
             TempData["Aviso"] = "No se pudo guardar el documento. Intente nuevamente.";
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-documentos");
         }
 
         await _auditoria.RegistrarAsync(
@@ -1199,7 +1199,7 @@ public class AlumnosController : Controller
             recursoId: documentoId);
 
         TempData["Notificacion"] = $"Documento «{CatalogoDocumentos.Etiqueta(requisito.TipoDocumento)}» recibido.";
-        return RedirectToAction(nameof(Detalle), new { id });
+        return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-documentos");
     }
 
     /// <summary>Marca un requisito como no aplica o lo devuelve a pendiente (MAT-07).</summary>
@@ -1211,7 +1211,7 @@ public class AlumnosController : Controller
         if (estado is not ("NO_APLICA" or "PENDIENTE"))
         {
             TempData["Aviso"] = "Estado documental no válido.";
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-documentos");
         }
 
         var requisito = await _db.RequisitosDocumentales.FirstOrDefaultAsync(r => r.Id == requisitoId);
@@ -1237,7 +1237,7 @@ public class AlumnosController : Controller
         if (funcionarioId is null)
         {
             TempData["Aviso"] = "Inicie sesión como funcionario para actualizar el expediente.";
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-documentos");
         }
 
         await _escritura.EjecutarAsync(funcionarioId.Value, async ct =>
@@ -1258,7 +1258,7 @@ public class AlumnosController : Controller
             recursoId: requisito.Id);
 
         TempData["Notificacion"] = $"«{CatalogoDocumentos.Etiqueta(requisito.TipoDocumento)}» quedó {(estado == "NO_APLICA" ? "como no aplica" : "pendiente")}.";
-        return RedirectToAction(nameof(Detalle), new { id });
+        return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-documentos");
     }
 
     /// <summary>Descarga un documento del expediente sólo si la sesión puede ver su área.</summary>
@@ -1292,7 +1292,7 @@ public class AlumnosController : Controller
         if (ruta is null)
         {
             TempData["Aviso"] = "El archivo no está disponible en el servidor.";
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-documentos");
         }
 
         await _auditoria.RegistrarAsync(
@@ -1327,7 +1327,7 @@ public class AlumnosController : Controller
         if (ficha is null)
         {
             TempData["Aviso"] = "Genere la ficha antes de subir el escaneo firmado.";
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-documentos");
         }
 
         var funcionarioId = int.TryParse(User.FindFirstValue("funcionario_id"), out var idFuncionario)
@@ -1337,7 +1337,7 @@ public class AlumnosController : Controller
         if (funcionarioId is null)
         {
             TempData["Aviso"] = "Inicie sesión como funcionario para subir el escaneo.";
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-documentos");
         }
 
         var error = ExpedienteDocumentos.Validar(archivo);
@@ -1345,7 +1345,7 @@ public class AlumnosController : Controller
         if (error is not null)
         {
             TempData["Aviso"] = error;
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-documentos");
         }
 
         ResultadoArchivo? guardado = null;
@@ -1407,7 +1407,7 @@ public class AlumnosController : Controller
             }
 
             TempData["Aviso"] = ex.Message;
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-documentos");
         }
         catch (Exception ex) when (ex is DbUpdateException or IOException or UnauthorizedAccessException)
         {
@@ -1417,7 +1417,7 @@ public class AlumnosController : Controller
             }
 
             TempData["Aviso"] = "No se pudo guardar el escaneo. Intente nuevamente.";
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-documentos");
         }
 
         await _auditoria.RegistrarAsync(
@@ -1429,7 +1429,7 @@ public class AlumnosController : Controller
             recursoId: documentoId);
 
         TempData["Notificacion"] = "Escaneo de la ficha firmada adjuntado a la versión vigente.";
-        return RedirectToAction(nameof(Detalle), new { id });
+        return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-documentos");
     }
 
     /// <summary>
@@ -1448,13 +1448,13 @@ public class AlumnosController : Controller
         if (!tiposValidos.Contains(tipoLimpio))
         {
             TempData["Aviso"] = "Seleccione una situación de retiro válida.";
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-general-contactos");
         }
 
         if (string.IsNullOrWhiteSpace(detalle))
         {
             TempData["Aviso"] = "Escriba el detalle de la nota de retiro.";
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-general-contactos");
         }
 
         var funcionarioId = int.TryParse(User.FindFirstValue("funcionario_id"), out var valor)
@@ -1464,7 +1464,7 @@ public class AlumnosController : Controller
         if (funcionarioId is null)
         {
             TempData["Aviso"] = "Inicie sesión como funcionario para registrar la nota de retiro.";
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-general-contactos");
         }
 
         var nota = new NotaRetiro
@@ -1494,7 +1494,7 @@ public class AlumnosController : Controller
 
         TempData["Notificacion"] = "Nota de retiro registrada.";
 
-        return RedirectToAction(nameof(Detalle), new { id });
+        return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-general-contactos");
     }
 
     /// <summary>
@@ -1510,7 +1510,7 @@ public class AlumnosController : Controller
         if (string.IsNullOrWhiteSpace(detalle))
         {
             TempData["Aviso"] = "Escriba el detalle de la observación de situación familiar.";
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-general-contactos");
         }
 
         var funcionarioId = int.TryParse(User.FindFirstValue("funcionario_id"), out var valor)
@@ -1520,7 +1520,7 @@ public class AlumnosController : Controller
         if (funcionarioId is null)
         {
             TempData["Aviso"] = "Inicie sesión como funcionario para registrar la observación.";
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-general-contactos");
         }
 
         var observacion = new ObservacionSituacionFamiliar
@@ -1549,7 +1549,7 @@ public class AlumnosController : Controller
 
         TempData["Notificacion"] = "Observación de situación familiar registrada.";
 
-        return RedirectToAction(nameof(Detalle), new { id });
+        return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-general-contactos");
     }
 
     private static string EtiquetaNotaRetiro(string tipo) => tipo switch
@@ -1577,7 +1577,7 @@ public class AlumnosController : Controller
         if (!_configuracion.GetValue("Medicacion:Habilitada", false))
         {
             TempData["Aviso"] = "El registro de medicación está deshabilitado: falta la aprobación del protocolo TENS (MAT-05).";
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-medicacion");
         }
 
         var funcionarioId = int.TryParse(User.FindFirstValue("funcionario_id"), out var valor)
@@ -1587,7 +1587,7 @@ public class AlumnosController : Controller
         if (funcionarioId is null)
         {
             TempData["Aviso"] = "Inicie sesión como funcionario TENS para registrar la dosis.";
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-medicacion");
         }
 
         if (!DateTimeOffset.TryParse(administradoEn, out var cuando))
@@ -1643,7 +1643,7 @@ public class AlumnosController : Controller
             TempData["Aviso"] = "No se pudo registrar: revise orden vigente, validada y autorización otorgada.";
         }
 
-        return RedirectToAction(nameof(Detalle), new { id });
+        return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-medicacion");
     }
 
     /// <summary>
@@ -1662,7 +1662,7 @@ public class AlumnosController : Controller
         if (funcionarioId is null)
         {
             TempData["Aviso"] = "Inicie sesión como funcionario para revocar una autorización.";
-            return RedirectToAction(nameof(Detalle), new { id });
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-autorizaciones");
         }
 
         string? error = null;
@@ -1689,7 +1689,7 @@ public class AlumnosController : Controller
             TempData["Aviso"] = error;
         }
 
-        return RedirectToAction(nameof(Detalle), new { id });
+        return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-autorizaciones");
     }
 
     private bool PuedeVerSensibilidad(string sensibilidad) =>

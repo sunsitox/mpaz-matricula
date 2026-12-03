@@ -6,10 +6,6 @@
 
 <div class="admin__tarjeta">
     <h1 class="admin__titulo-seccion">Editar ficha de salud</h1>
-    <p class="admin__ayuda">
-        Actualice los datos de la ficha. Al guardar, el documento generado desde el sistema usa esta versión;
-        la fecha de registro se actualiza y el cambio queda auditado.
-    </p>
 
     <form method="post" asp-action="Editar" asp-route-id="@Model.Id" data-ux-envio="Guardando cambios…">
         @Html.AntiForgeryToken()

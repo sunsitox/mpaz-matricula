@@ -8,10 +8,6 @@
 
 <div class="admin__tarjeta">
     <h1 class="admin__titulo-seccion">Editar funcionario</h1>
-    <p class="admin__ayuda">
-        El correo es la identidad de la cuenta y no se cambia aquí. Para ajustar el acceso,
-        marque los roles vigentes; los que se desmarquen dejan de estar vigentes de inmediato.
-    </p>
 
     <form asp-action="Editar" asp-route-id="@ViewData["FuncionarioId"]" method="post">
         <partial name="_ResumenValidacion" />

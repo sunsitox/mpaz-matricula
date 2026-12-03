@@ -82,11 +82,6 @@
             : System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(clave);
 }
 <h2 class="wizard__titulo-paso">Paso 8 · Revisar y confirmar</h2>
-<p class="wizard__ayuda">
-    Estos son los datos del borrador. Al guardar y finalizar se genera la ficha definitiva con
-    folio institucional y una copia congelada de estos datos; la vista previa de abajo es un borrador
-    sin folio hasta ese momento.
-</p>
 
 @* El formulario envuelve el resumen y la vista previa: así la barra de acciones
    queda fija al pie desde el inicio del paso, sin tener que bajar hasta el final. *@
@@ -137,10 +132,7 @@
             <label class="acceso__etiqueta" for="motivo-correccion">Motivo de la corrección</label>
             <textarea class="acceso__input" id="motivo-correccion" asp-for="Motivo_Correccion"
                       rows="3" maxlength="500" required></textarea>
-            <p class="wizard__ayuda">
-                Se guardará una versión nueva de la ficha y la versión @datos["corrección: versión base"]
-                quedará reemplazada. La ficha antes firmada no se modifica.
-            </p>
+
         </div>
     }
 

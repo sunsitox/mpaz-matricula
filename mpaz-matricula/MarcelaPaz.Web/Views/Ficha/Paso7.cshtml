@@ -4,10 +4,6 @@
     Layout = ViewData["Parcial"] is true ? null : "_WizardLayout";
 }
 <h2 class="wizard__titulo-paso">Paso 7 · Autorizaciones del apoderado</h2>
-<p class="wizard__ayuda">
-    Cada autorización se responde por separado y queda registrada con su fecha. El apoderado puede
-    revocarlas por escrito en cualquier momento desde la ficha del estudiante.
-</p>
 
 <form asp-controller="Ficha" asp-action="Guardar" asp-route-id="7" method="post">
 

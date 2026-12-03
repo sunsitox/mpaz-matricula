@@ -5,16 +5,6 @@
 }
 <div class="admin__tarjeta">
     <h1 class="admin__titulo-seccion">Año escolar de matrícula</h1>
-    <p class="admin__ayuda">
-        El módulo de Matrícula genera expedientes, fichas y folios con el año activo.
-        Al cambiarlo, todo lo nuevo sale con el año nuevo; las fichas ya generadas conservan
-        el año con que se emitieron. No se calcula desde el calendario: en enero y febrero
-        todavía se matricula el año que ya comenzó.
-    </p>
-    <p class="admin__ayuda">
-        El año que active a mano se mantiene aunque otro posterior ya tenga su fecha de
-        apertura cumplida. La apertura por fecha sólo se usa cuando ningún año está activo.
-    </p>
 
     @if (TempData["Aviso"] is string aviso)
     {
@@ -167,10 +157,6 @@
 
 <div class="admin__tarjeta">
     <h2 class="admin__titulo-seccion">Agregar un año</h2>
-    <p class="admin__ayuda">
-        Registre el año siguiente cuando el colegio lo decida. Las fechas del periodo son
-        opcionales; si se define la apertura, ese año se usará solo desde esa fecha.
-    </p>
 
     <form method="post" asp-action="Agregar" class="configuracion__form">
         <div class="acceso__campo">

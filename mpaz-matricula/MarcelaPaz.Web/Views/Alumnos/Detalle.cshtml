@@ -93,7 +93,7 @@
                 data-ux-pestana="pie" aria-selected="false" tabindex="-1"
                 aria-controls="panel-pie">PIE</button>
     </div>
-    <p class="admin__ayuda">Salud, PIE y documentos muestran solo lo que su rol puede ver.</p>
+
 </nav>
 
 <section class="admin__tarjeta" data-ux-grupo="general" role="tabpanel" id="panel-general-ficha"
@@ -107,7 +107,7 @@
     }
     else
     {
-        <p class="admin__ayuda">Sin ficha generada para el año: se genera al finalizar el asistente de matrícula.</p>
+        <p class="admin__ayuda">Sin ficha generada para el año.</p>
     }
 
     @if (Model.PuedeCorregirFicha && Model.MatriculaId is int correccionMatriculaId)
@@ -116,10 +116,7 @@
               asp-route-matriculaId="@correccionMatriculaId" data-ux-envio="Abriendo la corrección…">
             <button type="submit" class="admin__boton">Corregir ficha (nueva versión)</button>
         </form>
-        <p class="admin__ayuda">
-            La corrección parte de la copia congelada de la ficha vigente y exige un motivo. Al cerrarla se crea
-            una versión nueva: la anterior queda como reemplazada y no se modifica.
-        </p>
+
     }
 
     @if (Model.Versiones.Count > 0)
@@ -258,10 +255,7 @@
             </div>
             <button type="submit" class="admin__boton">Registrar ficha firmada</button>
         </form>
-        <p class="admin__ayuda">
-            Marque este paso cuando Secretaría reciba la ficha firmada. El escaneo del documento
-            firmado se incorpora en la Etapa II.
-        </p>
+
     }
 
     @if (Model.PuedeConfirmar && Model.MatriculaId is int matriculaId && puedeMatricula)
@@ -272,9 +266,7 @@
                 Confirmar matrícula
             </button>
         </form>
-        <p class="admin__ayuda">
-            Confirme sólo cuando la ficha esté firmada y revisada según el procedimiento oficial.
-        </p>
+
     }
     @if (Model.PuedeAnular && Model.MatriculaId is int anulableId && puedeMatricula)
     {
@@ -290,9 +282,7 @@
                 Anular matrícula
             </button>
         </form>
-        <p class="admin__ayuda">
-            La anulación libera el año: después puede iniciar una matrícula nueva. La confirmada no se anula por esta vía.
-        </p>
+
     }
     @if (Model.ValidadaEn is DateTimeOffset validada)
     {
@@ -310,9 +300,7 @@
                 Validar matrícula
             </button>
         </form>
-        <p class="admin__ayuda">
-            La validación es el acto institucional de Dirección, distinto de confirmar. Solo sobre matrícula firmada o confirmada.
-        </p>
+
     }
     @* MAT-10: dónde queda el original en papel y si la documentación fue validada *@
     @if (Model.PuedeVerDocumentos && !string.IsNullOrWhiteSpace(Model.FolioFicha))
@@ -365,9 +353,7 @@
                             data-ux-confirmar="¿Registrar este estado de validación documental? Queda con su nombre y la fecha.">
                         Guardar validación documental
                     </button>
-                    <p class="admin__ayuda">
-                        «Validada» exige la fecha de firma registrada y el escaneo de la ficha firmada.
-                    </p>
+
                 </form>
             }
         </div>
@@ -379,10 +365,7 @@
     }
     else
     {
-        <p class="admin__ayuda">
-            Cada documento queda como recibido, pendiente o no aplica; ninguno bloquea la matrícula.
-            Formatos PDF, JPG o PNG, hasta 15 MB.
-        </p>
+        <p class="admin__ayuda">PDF, JPG o PNG, hasta 15 MB.</p>
 
         @if (Model.Documentos.Count == 0)
         {
@@ -470,10 +453,7 @@
         {
             <div class="expediente__escaneo">
             <h3 class="admin__titulo-seccion">Escaneo de la ficha firmada</h3>
-            <p class="admin__ayuda">
-                Adjunte el PDF o la foto de la ficha firmada por el apoderado. Queda asociada a la matrícula y
-                reemplaza al escaneo anterior sin borrarlo.
-            </p>
+
             @if (Model.FichaFirmadaDocumentoId is int escaneoId)
             {
                 <p class="admin__ayuda">

@@ -68,9 +68,6 @@
     <div class="alumnos__encabezado">
         <div>
             <h1 class="admin__titulo-seccion">Estudiantes</h1>
-            <p class="admin__ayuda">
-                Busque por nombre, RUN o IPE; filtre por año, curso, estado o pendientes y ordene por cualquier columna.
-            </p>
         </div>
         <div class="alumnos__acciones-cabecera">
             @if (Model.Anio > 0)
@@ -138,10 +135,6 @@
             <button type="submit" class="admin__boton admin__boton--primario alumnos__boton-buscar">Filtrar</button>
         </div>
     </form>
-
-    <p class="alumnos__filtros-ayuda">
-        Presione Enter para buscar. El RUN se acepta con o sin puntos; el IPE, tal como figura en el registro.
-    </p>
 </section>
 
 <section class="admin__tarjeta" id="alumnos-resultado" data-ux-region="Estudiantes">

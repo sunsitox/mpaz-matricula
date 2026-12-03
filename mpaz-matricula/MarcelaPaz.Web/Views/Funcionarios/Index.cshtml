@@ -6,10 +6,6 @@
 
 <div class="admin__tarjeta">
     <h1 class="admin__titulo-seccion">Funcionarios</h1>
-    <p class="admin__ayuda">
-        Las cuentas las crea Administración TI. Para retirar a una persona se desactiva su cuenta
-        o se cierra su rol con fecha; nunca se borra, para conservar la trazabilidad.
-    </p>
     <a class="admin__boton admin__boton--primario" asp-action="Crear">Crear funcionario</a>
 </div>
 
@@ -18,10 +14,8 @@
     <div class="admin__tarjeta admin__aviso" role="alert">
         <h2 class="admin__titulo-seccion">Contraseña temporal</h2>
         <p class="admin__ayuda">
-            Entréguela a <strong>@TempData["ClaveTemporalCorreo"]</strong>. Se muestra una sola vez
-            y la persona deberá cambiarla en su próximo ingreso.
+            Para <strong>@TempData["ClaveTemporalCorreo"]</strong>: <strong>@claveTemporal</strong>
         </p>
-        <p class="admin__ayuda"><strong>@claveTemporal</strong></p>
     </div>
 }
 

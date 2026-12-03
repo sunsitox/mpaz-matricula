@@ -431,8 +431,33 @@
             });
         };
 
+        const panelDePestana = nombre => ({
+            general: 'panel-general-ficha',
+            autorizaciones: 'panel-autorizaciones',
+            documentos: 'panel-documentos',
+            salud: 'panel-salud',
+            pie: 'panel-pie',
+        }[nombre] || null);
+
+        const pestanaDesdeHash = () => {
+            const hash = (window.location.hash || '').replace(/^#/, '');
+            if (!hash) return null;
+            if (hash === 'panel-autorizaciones') return 'autorizaciones';
+            if (hash === 'panel-documentos') return 'documentos';
+            if (hash === 'panel-pie') return 'pie';
+            if (hash === 'panel-salud' || hash === 'panel-medicacion') return 'salud';
+            if (hash.indexOf('panel-general') === 0) return 'general';
+            return null;
+        };
+
         botones.forEach((boton, indice) => {
-            boton.addEventListener('click', () => activar(boton.dataset.uxPestana, false));
+            boton.addEventListener('click', () => {
+                activar(boton.dataset.uxPestana, false);
+                const destino = panelDePestana(boton.dataset.uxPestana);
+                if (destino && 'replaceState' in window.history) {
+                    window.history.replaceState(null, '', '#' + destino);
+                }
+            });
             boton.addEventListener('keydown', evento => {
                 let destino = null;
 
@@ -453,7 +478,22 @@
             });
         });
 
-        activar(botones[0].dataset.uxPestana, false);
+        const inicial = pestanaDesdeHash() || botones[0].dataset.uxPestana;
+        activar(inicial, false);
+
+        // Tras un POST la página recarga con #panel-...: como el panel ya quedó
+        // visible, se baja hasta el ancla en vez de quedar arriba del perfil.
+        if (window.location.hash) {
+            const destino = document.querySelector(window.location.hash);
+            if (destino) {
+                window.setTimeout(() => destino.scrollIntoView({ block: 'start' }), 30);
+            }
+        }
+
+        window.addEventListener('hashchange', () => {
+            const nombre = pestanaDesdeHash();
+            if (nombre) activar(nombre, false);
+        });
     });
 
     // Año escolar: abrir y cerrar la fila de edición de fechas y número.

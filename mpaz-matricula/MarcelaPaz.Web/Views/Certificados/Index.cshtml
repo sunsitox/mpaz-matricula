@@ -6,12 +6,7 @@
 
 <div class="admin__tarjeta">
     <h1 class="admin__titulo-seccion">Certificados de alumno regular</h1>
-    <p class="admin__ayuda">
-        Se emiten desde la ficha de cada alumno con matrícula apta (firmada,
-        confirmada o validada). Cada emisión queda con folio único y código
-        de verificación.
-        <a asp-action="Validar">Validar un certificado</a>
-    </p>
+    <a asp-action="Validar">Validar un certificado</a>
 
     @if (Model.Count == 0)
     {

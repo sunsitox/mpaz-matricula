@@ -4,10 +4,6 @@
     Layout = ViewData["Parcial"] is true ? null : "_WizardLayout";
 }
 <h2 class="wizard__titulo-paso">Paso 3 · Apoderado principal y secundario</h2>
-<p class="wizard__ayuda">
-    El apoderado principal es obligatorio: nombre, RUN o IPA, teléfono y vínculo con el estudiante.
-    El apoderado secundario es opcional. El IPE es del estudiante y no corresponde aquí.
-</p>
 
 <form asp-controller="Ficha" asp-action="Guardar" asp-route-id="3" method="post">
 
