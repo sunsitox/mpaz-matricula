@@ -69,8 +69,11 @@ builder.Services.AddControllersWithViews(opciones =>
     opciones.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 
 // Freno por origen a los intentos de inicio de sesión. El bloqueo de Identity
-// es por cuenta; este límite evita además la prueba masiva de contraseñas desde
-// una misma dirección (una red escolar completa cuenta como un origen).
+// es por cuenta (5 fallos); este límite evita además la prueba masiva de
+// contraseñas desde una misma dirección. Todo el colegio sale por la misma IP
+// pública, así que la ventana tiene que caber para el personal completo
+// trabajando a la vez: 20 intentos la agotaban entre los accesos correctos y
+// algún tecleo fallido de la mañana (03-12-2026).
 builder.Services.AddRateLimiter(opciones =>
 {
     opciones.AddPolicy("login", contexto =>
@@ -78,7 +81,7 @@ builder.Services.AddRateLimiter(opciones =>
             contexto.Connection.RemoteIpAddress?.ToString() ?? "sin-origen",
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 20,
+                PermitLimit = 100,
                 Window = TimeSpan.FromMinutes(5),
                 QueueLimit = 0,
             }));

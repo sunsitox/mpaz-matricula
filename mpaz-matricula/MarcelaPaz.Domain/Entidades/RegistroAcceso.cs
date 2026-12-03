@@ -13,7 +13,7 @@ public class RegistroAcceso
 
     public int? FuncionarioId { get; set; }
 
-    /// <summary>LEER, BUSCAR, DESCARGAR, EXPORTAR, REEMPLAZAR o DENEGADO.</summary>
+    /// <summary>LEER, BUSCAR, DESCARGAR, EXPORTAR, REEMPLAZAR, EMITIR o DENEGADO.</summary>
     public string Accion { get; set; } = string.Empty;
 
     /// <summary>Área de permiso involucrada (GENERAL, SALUD, PIE, JUDICIAL, ...).</summary>

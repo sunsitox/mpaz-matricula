@@ -1,11 +1,12 @@
 -- =====================================================================
--- MPAZ · Paso 22 — Conservación: poda de alerta_revision a 24 meses
+-- MPAZ · Paso 22 — Conservación: poda de alerta_revision a 12 meses
 --
--- Decisión 13 (propuesta por defecto): no se borra el expediente ni la
--- auditoría; solo se poda el resumen técnico de alertas
--- (alerta_revision) con más de 24 meses. La poda la ejecuta el proceso
--- programado (AlertasProgramadas), por eso el rol de la aplicación
--- necesita DELETE en esta tabla y nada más.
+-- Decisiones 13 y 14: la constancia académica es permanente y el
+-- expediente se conserva la matrícula vigente + 5 años; solo se poda el
+-- resumen técnico de alertas (alerta_revision) con más de 12 meses, una
+-- vez al año. La poda la ejecuta el proceso programado
+-- (AlertasProgramadas), por eso el rol de la aplicación necesita DELETE
+-- en esta tabla y nada más.
 -- Idempotente.
 -- =====================================================================
 
@@ -20,8 +21,8 @@ END
 $$;
 
 COMMENT ON TABLE alerta_revision IS
-    'Resumen periódico de v_alertas_vencimiento escrito por el proceso programado MAT-17. Se conserva 24 meses (decisión 13); expediente y auditoría no se podan.';
+    'Resumen periódico de v_alertas_vencimiento escrito por el proceso programado MAT-17. Se conserva 12 meses (decisiones 13 y 14); la constancia académica y el expediente no se podan.';
 
 SELECT count(*) AS revisiones_conservadas
 FROM alerta_revision
-WHERE revisada_en >= now() - interval '24 months';
+WHERE revisada_en >= now() - interval '12 months';

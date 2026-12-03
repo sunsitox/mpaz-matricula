@@ -100,10 +100,11 @@ public sealed class AlertasProgramadas : BackgroundService
                 """,
                 parametros);
 
-            // Decisión 13 (conservación): expediente y auditoría no se borran;
-            // solo se poda el resumen técnico de alertas a 24 meses.
+            // Decisiones 13 y 14 (conservación): la constancia académica y el
+            // expediente se conservan; el resumen técnico de alertas se poda
+            // a 12 meses, una vez al año.
             await db.Database.ExecuteSqlRawAsync(
-                "delete from alerta_revision where revisada_en < now() - interval '24 months'");
+                "delete from alerta_revision where revisada_en < now() - interval '12 months'");
 
             _log.LogInformation(
                 "Revisión programada de alertas {Anio}: {Resumen}",
