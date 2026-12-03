@@ -3,4 +3,9 @@ _cloudflare/
 _soporte-temporal-rdp/
 _transferencia/
 _herramientas/
-_servidor/
+# _servidor: solo se versionan los scripts .sh de respaldo; todo lo demas
+# (privado/ con pgpass-neon y entorno.json, logs, publicaciones, dumps,
+# pid, txt, json) queda fuera del repositorio.
+_servidor/*
+!_servidor/*.sh
+_servidor/*.log
