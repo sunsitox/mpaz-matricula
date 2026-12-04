@@ -9,7 +9,7 @@ public static class CatalogoDocumentos
 {
     public static string Sensibilidad(string tipo) => tipo switch
     {
-        "ORDEN_MEDICA" or "RESPALDO_SALUD" => "SALUD",
+        "ORDEN_MEDICA" or "RESPALDO_SALUD" or "CONSENTIMIENTO_SALUD" => "SALUD",
         "CERTIFICADO_PIE" => "PIE",
         "DOCUMENTO_JUDICIAL" => "JUDICIAL",
         _ => "GENERAL",
@@ -22,6 +22,7 @@ public static class CatalogoDocumentos
         "PODER_TERCERO" => "Poder de tercero",
         "ORDEN_MEDICA" => "Orden médica",
         "RESPALDO_SALUD" => "Respaldo de salud",
+        "CONSENTIMIENTO_SALUD" => "Consentimiento salud adolescente (consultorio 5° a 8° básico)",
         "CERTIFICADO_PIE" => "Certificado PIE",
         "DOCUMENTO_JUDICIAL" => "Documento judicial",
         "FICHA_FIRMADA" => "Ficha firmada",

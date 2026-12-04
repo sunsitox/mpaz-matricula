@@ -18,12 +18,52 @@ Con `--neon` se adapta a Neon (sin `CREATE ROLE`: omite 00 y 04 y deja el
 | 05 | `modulos/matricula/pasos/05-anio-escolar.sql` | Crea `anio_escolar` (un solo año activo para matrícula) y activa el año más reciente con matrículas. | Sí |
 | 06 | `modulos/matricula/pasos/06-validacion-matricula.sql` | Agrega fecha y responsable de validación institucional. Trae su propio `SET search_path`. | Sí |
 | 07 | `modulos/matricula/pasos/07-search-path-funciones.sql` | Fija el `search_path` dentro de cada función, para que los triggers no dependan de la sesión que los dispara. Re-ejecutable. | Sí |
-| 08 | `modulos/matricula/pasos/08-certificados-emitidos.sql` | Crea `certificado_emitido`: folio único y hash del código por cada certificado de alumno regular emitido. Tabla nueva, re-ejecutable. | Sí |
+| 08 | `modulos/matricula/pasos/08-certificados-emitidos.sql` | Crea `certificado_emitido`: folio único y hash del código por cada certificado de alumno regular emitido. | Sí |
+| 09 | `modulos/matricula/pasos/09-auditar-funcionario.sql` | Agrega el trigger de auditoría a `funcionario`. | Sí |
 | 10 | `modulos/asistencia/pasos/10-ddl-asistencia.sql` | Crea el esquema `mpaz_asistencia` (11 tablas + 9 enums del equipo de asistencia). | Sí, si se usa ese módulo |
+| 11 | `modulos/matricula/pasos/11-cursos-letras-a-b.sql` | Completa el catálogo de 20 cursos con letras A/B. | Sí |
+| 12 | `modulos/matricula/pasos/12-alertas-vencimiento.sql` | Actualiza la vista `v_alertas_vencimiento` (MAT-17). | Sí |
+| 13 | `modulos/matricula/pasos/13-alertas-revision.sql` | Crea `alerta_revision` y su vista para la revisión automática de alertas. | Sí |
+| 14 | `modulos/matricula/pasos/14-roles-johan-*.sql` | Deja operativos Secretaría, Dirección, Inspectoría y PIE. | Sí |
+| 15 | `modulos/matricula/pasos/15-roles-utp-convivencia-tens.sql` | Crea UTP y Convivencia y completa TENS (medicación). | Sí |
+| 16 | `modulos/matricula/pasos/16-salida-al-bano.sql` | Agrega `antecedente_salud.sale_al_bano`. | Sí |
+| 17 | `modulos/matricula/pasos/17-notas-retiro-fichas-medicas.sql` | Crea `nota_retiro` y `ficha_medica_funcionario`. | Sí |
+| 18 | `modulos/matricula/pasos/18-curso-parvularia.sql` | Curso único «Parvularia». | Sí |
+| 19 | `modulos/matricula/pasos/19-auditoria-leer.sql` | Da `AUDITORIA:LEER` a Dirección e Inspectoría. | Sí |
+| 20 | `modulos/matricula/pasos/20-firmante-certificado.sql` | Persiste el firmante del certificado. | Sí |
+| 21 | `modulos/matricula/pasos/21-observaciones-familiares.sql` | Crea `observacion_situacion_familiar` y el área `SITUACION_FAMILIAR`. | Sí |
+| 22 | `modulos/matricula/pasos/22-conservacion-alertas.sql` | Poda `alerta_revision` a 12 meses. | Sí |
+| 23 | `modulos/matricula/pasos/23-curso-prekinder-kinder.sql` | Pre-kínder y Kínder separados, sin letra. | Sí |
+| 24 | `modulos/matricula/pasos/24-retiro-utp-convivencia.sql` | Las notas de retiro las escriben UTP y Convivencia. | Sí |
+| 25 | `modulos/matricula/pasos/25-ficha-salud-funcionario.sql` | Crea `ficha_salud_funcionario`. | Sí |
+| 26 | `modulos/matricula/pasos/26-auditar-ficha-salud-funcionario.sql` | Auditoría de la ficha de salud del personal. | Sí |
+| 27 | `modulos/matricula/pasos/27-admin-ti-sin-alumnos.sql` | Quita a ADMIN_TI el acceso al expediente del alumno. | Sí |
+| 28 | `modulos/matricula/pasos/28-accion-emitir-en-registros-acceso.sql` | Agrega `EMITIR` al CHECK de `registros_acceso`. | Sí |
+| 29 | `modulos/matricula/pasos/29-autorizacion-profesionales-pie.sql` | Autoriza el tipo PIE para profesionales no pedagogos. | Sí |
+| 30 | `modulos/matricula/pasos/30-autorizaciones-utp-convivencia-consentimiento-salud.sql` | UTP/Convivencia editan Autorizaciones + `CONSENTIMIENTO_SALUD` (consultorio 5° a 8°). | Sí |
 | 02 | `comun/pasos/02-identidad.sql` | Crea las 7 tablas de ASP.NET Identity y el historial de migraciones en `mpaz_matricula`. Corre ÚLTIMO. | Sí, salvo que se use el bundle de EF Core |
 
 Los datos de prueba están en `modulos/matricula/datos-prueba/` y **no** se
-aplican en producción. `restablecer-a-usuarios.sql` vacía todo el movimiento
+aplican en producción. 
+### Identity y emisor SSO: dos bundles, no uno
+
+El proyecto tiene tres contextos de datos (`MatriculaDbContext`, `CuentasDbContext`
+y `SsoDbContext`), así que cada bundle declara el suyo. `deploy/build-release.sh`
+genera los dos y los deja junto al release:
+
+```bash
+# Dominio + Identity (tb las tablas AspNet* viven en mpaz_matricula)
+./efbundle --connection 'Host=...;Database=...;Username=...'
+
+# Esquema neutral mpaz_auth: lo crea la migración y agrega las tablas de OpenIddict.
+# Sólo se aplica si el colegio usa el login único.
+./efbundle-sso --connection 'Host=...;Database=...;Username=...'
+```
+
+Sin `--context`, `dotnet ef` aborta con «More than one DbContext was found».
+Ambos bundles son idempotentes: sobre una base ya instalada informan «No
+migrations were applied».
+`restablecer-a-usuarios.sql` vacía todo el movimiento
 y deja sólo usuarios (funcionarios, sus roles y cuentas): sin fichas ni nada
 más. Después hay que reconfigurar año escolar, cursos y plantillas desde el
 portal.

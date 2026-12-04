@@ -33,9 +33,7 @@ JOIN (VALUES
     ('SECRETARIA', 'FAMILIA',       'CREAR'),
     ('SECRETARIA', 'FAMILIA',       'EDITAR'),
     ('SECRETARIA', 'RETIRO',        'LEER'),
-    ('SECRETARIA', 'RETIRO',        'CREAR'),
-    ('SECRETARIA', 'RETIRO',        'EDITAR'),
-    ('SECRETARIA', 'AUTORIZACIONES','LEER'),
+            ('SECRETARIA', 'AUTORIZACIONES','LEER'),
     ('SECRETARIA', 'AUTORIZACIONES','CREAR'),
     ('SECRETARIA', 'AUTORIZACIONES','EDITAR'),
     ('SECRETARIA', 'DOCUMENTOS',    'LEER'),
@@ -65,6 +63,7 @@ JOIN (VALUES
     ('DIRECCION', 'MEDICACION',     'LEER'),
     ('DIRECCION', 'GENERAL',        'EXPORTAR'),
     ('DIRECCION', 'DOCUMENTOS',     'EXPORTAR'),
+    ('DIRECCION',   'AUDITORIA',       'LEER'),
 
     -- INSPECTORIA: ve todo + edita datos del estudiante, sin crear ni validar (Johan 17-11-2026).
     ('INSPECTORIA', 'GENERAL',        'LEER'),
@@ -72,13 +71,13 @@ JOIN (VALUES
     ('INSPECTORIA', 'FAMILIA',        'LEER'),
     ('INSPECTORIA', 'FAMILIA',        'EDITAR'),
     ('INSPECTORIA', 'RETIRO',         'LEER'),
-    ('INSPECTORIA', 'RETIRO',         'EDITAR'),
-    ('INSPECTORIA', 'SALUD',          'LEER'),
+        ('INSPECTORIA', 'SALUD',          'LEER'),
     ('INSPECTORIA', 'PIE',            'LEER'),
     ('INSPECTORIA', 'JUDICIAL',       'LEER'),
     ('INSPECTORIA', 'AUTORIZACIONES', 'LEER'),
     ('INSPECTORIA', 'DOCUMENTOS',     'LEER'),
     ('INSPECTORIA', 'MEDICACION',     'LEER'),
+    ('INSPECTORIA', 'AUDITORIA',      'LEER'),
 
     -- EQUIPO_PIE: solo ver (Johan: no genera ni edita).
     ('EQUIPO_PIE', 'GENERAL',       'LEER'),
@@ -124,7 +123,29 @@ JOIN (VALUES
     -- ADMIN_TI: cuentas y auditoría, sin lectura clínica ni judicial.
     ('ADMIN_TI', 'ADMIN',           'ADMINISTRAR'),
     ('ADMIN_TI', 'ADMIN',           'LEER'),
-    ('ADMIN_TI', 'AUDITORIA',       'LEER')
+    ('ADMIN_TI', 'AUDITORIA',       'LEER'),
+    -- Pasos 17, 21, 24 y 25: notas de retiro (UTP), situación familiar
+    -- (UTP y Convivencia) y fichas médicas y de salud del personal (UTP y
+    -- Dirección). Se cargan con la misma matriz que el resto.
+    ('UTP',         'RETIRO',              'CREAR'),
+    ('UTP',         'RETIRO',              'EDITAR'),
+    ('UTP',         'SALUD',               'CREAR'),
+    ('UTP',         'SALUD',               'EDITAR'),
+    ('DIRECCION',   'SALUD',               'CREAR'),
+    ('DIRECCION',   'SALUD',               'EDITAR'),
+    ('DIRECCION',   'SITUACION_FAMILIAR',  'LEER'),
+    ('UTP',         'SITUACION_FAMILIAR',  'LEER'),
+    ('UTP',         'SITUACION_FAMILIAR',  'CREAR'),
+    ('UTP',         'SITUACION_FAMILIAR',  'EDITAR'),
+    ('CONVIVENCIA', 'SITUACION_FAMILIAR',  'LEER'),
+    ('CONVIVENCIA', 'SITUACION_FAMILIAR',  'CREAR'),
+    ('CONVIVENCIA', 'SITUACION_FAMILIAR',  'EDITAR'),
+    -- Paso 24: Convivencia también escribe notas de retiro.
+    ('CONVIVENCIA', 'RETIRO',              'CREAR'),
+    ('CONVIVENCIA', 'RETIRO',              'EDITAR'),
+    -- Paso 30: UTP y Convivencia editan Autorizaciones del apoderado.
+    ('UTP',         'AUTORIZACIONES',      'EDITAR'),
+    ('CONVIVENCIA', 'AUTORIZACIONES',      'EDITAR')
 ) AS p(codigo, area, accion) ON p.codigo = r.codigo
 ON CONFLICT (rol_id, area, accion) DO NOTHING;
 END IF;
