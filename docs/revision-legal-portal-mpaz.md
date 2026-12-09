@@ -200,7 +200,11 @@ desacuerdo y dejar constancia de la documentación que la acredita.
 ### L-05 · Alto · Conservación indefinida sin plazos ni bloqueo
 
 **Evidencia.** La decisión 13 del colegio («no se borra nada») se aplicó al
-expediente y a la auditoría; sólo se poda `alerta_revision` a 24 meses (paso 22).
+expediente y a la auditoría; sólo se poda `alerta_revision` a 12 meses (paso 22).
+Desde el 03-12-2026 rige la propuesta de plazos de las decisiones 14 y 15
+(`revision-ley-21719.md` §4): constancia académica permanente, expediente 5 años
+tras el egreso o retiro, auditoría y alertas 12 meses. Falta la firma del
+sostenedor y el paso SQL que permita podar la auditoría, hoy de solo inserción.
 
 **Impacto.** «Por ley se conservan» no es exacto: no existe una regla general que
 obligue a conservar todo para siempre. La Ley 21.719 exige conservación limitada
@@ -209,9 +213,10 @@ sensibles de menores es, por sí sola, un riesgo.
 
 **Acción.** Tabla de retención aprobada por el sostenedor por tipo de dato
 (matrícula, ficha, salud, documentos, funcionarios, auditoría, certificados), con
-**bloqueo** en lugar de borrado cuando haya obligación de conservar. El mínimo de
-15 años de la Ley 20.584 sirve de referencia para salud, no como obligación del
-colegio.
+**bloqueo** en lugar de borrado cuando haya obligación de conservar. La propuesta
+ya está redactada en `revision-ley-21719.md` §4 (decisiones 14 y 15): constancia
+académica permanente y expediente 5 años tras el egreso. El mínimo de 15 años de
+la Ley 20.584 sirve de referencia para salud, no como obligación del colegio.
 
 ### L-06 · Alto · Encargados y transferencia internacional sin contrato ni análisis
 

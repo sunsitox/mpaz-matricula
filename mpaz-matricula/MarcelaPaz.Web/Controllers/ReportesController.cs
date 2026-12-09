@@ -131,6 +131,84 @@ public class ReportesController : Controller
         return Csv(CsvReporte.Faltantes(reporte.Filas), $"reporte-faltantes-{reporte.Anio}.csv");
     }
 
+    /// <summary>
+    /// Egresados de 8º básico por año (MAT-16). Sólo cuentan los egresos
+    /// vigentes; el año se elige entre los que tienen egresos y si el año pedido
+    /// no tiene ninguno el reporte queda vacío para ese año.
+    /// </summary>
+    [HttpGet]
+    [Authorize(Policy = PermisoPolicyProvider.Prefijo + "EGRESO:LEER")]
+    public async Task<IActionResult> Egresados(int? anio) => View(await ArmarEgresadosAsync(anio));
+
+    [HttpGet]
+    [Authorize(Policy = PermisoPolicyProvider.Prefijo + "EGRESO:LEER")]
+    public async Task<IActionResult> EgresadosCsv(int? anio)
+    {
+        var reporte = await ArmarEgresadosAsync(anio);
+
+        await _auditoria.RegistrarAsync(
+            "DESCARGAR",
+            "REPORTE",
+            "egresados",
+            detalle: $"{{\"anio\":{(reporte.Anio is int anioReporte ? anioReporte.ToString() : "null")}}}");
+
+        return Csv(
+            CsvReporte.Egresados(reporte.Filas),
+            $"reporte-egresados-{reporte.Anio?.ToString() ?? "sin-anio"}.csv");
+    }
+
+    private async Task<ReporteEgresados> ArmarEgresadosAsync(int? anio)
+    {
+        var egresos = await _db.EgresosEstudiante
+            .AsNoTracking()
+            .Select(e => new { e.EstudianteId, e.Anio, e.RegistradoEn, Anulado = e.AnuladoEn != null })
+            .ToListAsync();
+
+        var idsEstudiantes = egresos.Select(e => e.EstudianteId).Distinct().ToList();
+
+        var estudiantes = idsEstudiantes.Count == 0
+            ? new Dictionary<int, (string Nombre, string Identificador)>()
+            : await _db.Estudiantes
+                .AsNoTracking()
+                .Where(e => idsEstudiantes.Contains(e.Id))
+                .Select(e => new { e.Id, e.NombreCompleto, e.Identificador })
+                .ToDictionaryAsync(
+                    e => e.Id,
+                    e => (Nombre: e.NombreCompleto, Identificador: e.Identificador));
+
+        // Curso con que egresó: la matrícula no anulada del mismo año del egreso.
+        var cursos = idsEstudiantes.Count == 0
+            ? new Dictionary<(int, int), string?>()
+            : (await _db.Matriculas
+                .AsNoTracking()
+                .Where(m => idsEstudiantes.Contains(m.EstudianteId) && m.Estado != "ANULADA")
+                .Select(m => new
+                {
+                    m.EstudianteId,
+                    m.Anio,
+                    Curso = m.Curso != null ? m.Curso.Nombre : null,
+                })
+                .ToListAsync())
+            .GroupBy(m => (m.EstudianteId, (int)m.Anio))
+            .ToDictionary(grupo => grupo.Key, grupo => grupo.First().Curso);
+
+        var filas = egresos.Select(egreso =>
+        {
+            var estudiante = estudiantes.GetValueOrDefault(egreso.EstudianteId);
+
+            return new ReporteEgresados.EgresoConsultado(
+                egreso.EstudianteId,
+                estudiante.Nombre ?? $"Estudiante {egreso.EstudianteId}",
+                RutChileno.Formatear(estudiante.Identificador ?? string.Empty),
+                cursos.GetValueOrDefault((egreso.EstudianteId, (int)egreso.Anio)),
+                egreso.Anio,
+                egreso.RegistradoEn,
+                egreso.Anulado);
+        });
+
+        return ReporteEgresados.Desde(filas, anio);
+    }
+
     private async Task<ReporteMatriculas> ArmarMatriculasAsync(int anioConsulta)
     {
         var anios = await _anios.ListarAsync();

@@ -110,9 +110,14 @@ builder.Services.AddEmisorSso(builder.Configuration, builder.Environment);
 // Documentos imprimibles (PDF) generados desde el formulario.
 builder.Services.AddDocumentos();
 builder.Services.Configure<DatosInstitucion>(builder.Configuration.GetSection("Institucion"));
+// Texto y firma de la constancia de egreso: los aprueba Dirección. Mientras
+// estén vacíos, el documento se emite marcado como provisional.
+builder.Services.Configure<ConstanciaEgresoOpciones>(
+    builder.Configuration.GetSection("ConstanciaEgreso"));
 
 // Guardado del asistente en las tablas del DDL institucional.
 builder.Services.AddScoped<RegistroFicha>();
+builder.Services.AddScoped<RegistroEgreso>();
 
 // Sincronización de funcionarios con el web service externo; la base Neon
 // es el respaldo si el web service está caído. Timeout corto para no

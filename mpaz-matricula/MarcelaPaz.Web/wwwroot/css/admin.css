@@ -687,6 +687,376 @@ a.admin__anio:focus-visible {
     }
 }
 
+/* Enfermería: orden por columnas, filtros dentro de la tabla e insignias.
+   Los enlaces de orden heredan el estilo del encabezado; la flecha indica
+   la dirección activa (aria-sort la anuncia al lector de pantalla). */
+.tens__orden {
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.tens__orden:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.tens__orden:focus-visible {
+    outline: 2px solid var(--color-action);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.tens__conteo {
+    margin: 0 0 0.75rem;
+    font-size: 0.9rem;
+    color: var(--color-text-secondary);
+}
+
+.tens__conteo strong {
+    font-size: 1.05rem;
+    color: var(--color-primary);
+}
+
+.tens__tabla thead tr.tens__filtros th {
+    background: var(--color-bg);
+    border-bottom: 2px solid var(--color-border);
+    padding: 0.5rem 0.6rem;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.tens__filtro {
+    width: 100%;
+    font-size: 0.85rem;
+    padding: 0.45rem 0.6rem;
+}
+
+.tens__filtros-acciones {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    white-space: nowrap;
+}
+
+.tens__hoy {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.admin__chip--alerta {
+    border-color: var(--color-danger);
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+    font-weight: 700;
+}
+
+.admin__chip--salud {
+    border-color: var(--color-accent-strong);
+    background: var(--color-warning-bg);
+    color: var(--color-warning-text);
+}
+
+.admin__chip--med {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.admin__chip--hoy {
+    border-color: var(--color-accent-strong);
+    color: var(--color-warning-text);
+}
+
+/* Ficha de atención de Enfermería: cabecera compacta, dos columnas
+   (información y acciones) y pares de tarjetas lado a lado. */
+.atencion__cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+}
+
+.atencion__insignias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.atencion__insignias .admin__chip {
+    margin: 0;
+}
+
+.atencion__alerta {
+    margin: 0 0 1.5rem;
+    padding: 0.8rem 1.1rem;
+    border: 1px solid var(--color-danger);
+    border-left-width: 5px;
+    border-radius: 10px;
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+    font-size: 0.95rem;
+}
+
+.atencion__acciones {
+    display: flex;
+    align-items: center;
+}
+
+.atencion__acciones .admin__boton {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.atencion__modal {
+    width: min(680px, 94vw);
+    max-height: 92vh;
+    padding: 0;
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 24px 64px rgba(12, 37, 91, .30);
+    color: inherit;
+}
+
+.atencion__modal::backdrop {
+    background: rgba(12, 37, 91, .55);
+}
+
+.atencion__modal-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 1.1rem;
+    color: var(--color-primary);
+}
+
+.atencion__cerrar {
+    padding: 0 0.4rem;
+    border: none;
+    background: none;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+}
+
+.atencion__modal-cuerpo {
+    padding: 1.25rem;
+    overflow: auto;
+}
+
+.atencion__barra {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.4rem;
+}
+
+.atencion__formato {
+    min-width: 2rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-surface);
+    font-size: 0.95rem;
+    cursor: pointer;
+    color: inherit;
+}
+
+.atencion__barra-ayuda {
+    margin-left: auto;
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+}
+
+.atencion__accion {
+    margin: 0 0 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+    overflow: hidden;
+}
+
+.atencion__accion--principal {
+    border: 2px solid var(--color-primary);
+    box-shadow: 0 6px 18px rgba(12, 37, 91, .10);
+}
+
+.atencion__resumen {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.atencion__resumen::-webkit-details-marker {
+    display: none;
+}
+
+.atencion__resumen::after {
+    content: "+";
+    margin-left: auto;
+    font-size: 1.5rem;
+    line-height: 1;
+    font-weight: 400;
+}
+
+.atencion__accion[open] > .atencion__resumen::after {
+    content: "\2212";
+}
+
+.atencion__resumen-ayuda {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--color-text-secondary);
+}
+
+.atencion__cuerpo {
+    padding: 0 1.25rem 1.25rem;
+    border-top: 1px solid var(--color-border);
+    padding-top: 1.25rem;
+}
+
+.atencion__campos {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+}
+
+.atencion__textarea {
+    min-height: 10rem;
+    line-height: 1.55;
+    resize: vertical;
+}
+
+.atencion__enviar {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.25rem;
+}
+
+.atencion__grilla {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.atencion__columna {
+    display: grid;
+    gap: 1.5rem;
+    align-content: start;
+    min-width: 0;
+}
+
+.atencion__columna > .admin__tarjeta + .admin__tarjeta {
+    margin-top: 0;
+}
+
+.atencion__columna > .atencion__accion {
+    margin-bottom: 0;
+}
+
+.atencion__lateral {
+    position: sticky;
+    top: 1rem;
+}
+
+.atencion__ver {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.atencion__detalle {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0 0 1rem;
+}
+
+.atencion__detalle > div {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: 0.75rem;
+}
+
+.atencion__detalle dt {
+    font-weight: 600;
+}
+
+.atencion__detalle dd {
+    margin: 0;
+}
+
+.atencion__detalle-etiqueta {
+    margin: 1rem 0 0.35rem;
+    font-weight: 600;
+}
+
+.atencion__detalle-texto {
+    border-top: 1px solid var(--color-border);
+    padding-top: 1rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.atencion__contacto {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.atencion__otros {
+    margin: 0.85rem 0 0;
+    padding-left: 1.2rem;
+    font-size: 0.9rem;
+    color: var(--color-text-secondary);
+}
+
+.atencion__lista {
+    margin: 0;
+    padding-left: 1.2rem;
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
+
+@media (max-width: 1024px) {
+    .atencion__grilla {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .atencion__lateral {
+        position: static;
+    }
+}
+
+@media (max-width: 699px) {
+    .atencion__campos {
+        grid-template-columns: 1fr;
+    }
+
+    .atencion__resumen-ayuda {
+        display: none;
+    }
+}
+
 /* En un teléfono el nombre del portal debe leerse completo: se cede el espacio
    de las iniciales y del nombre del colegio, y se ajusta el aire del encabezado
    para que no quede en "PORTAL MAR...". */

@@ -41,10 +41,21 @@ Con `--neon` se adapta a Neon (sin `CREATE ROLE`: omite 00 y 04 y deja el
 | 28 | `modulos/matricula/pasos/28-accion-emitir-en-registros-acceso.sql` | Agrega `EMITIR` al CHECK de `registros_acceso`. | Sí |
 | 29 | `modulos/matricula/pasos/29-autorizacion-profesionales-pie.sql` | Autoriza el tipo PIE para profesionales no pedagogos. | Sí |
 | 30 | `modulos/matricula/pasos/30-autorizaciones-utp-convivencia-consentimiento-salud.sql` | UTP/Convivencia editan Autorizaciones + `CONSENTIMIENTO_SALUD` (consultorio 5° a 8°). | Sí |
+| 31 | `modulos/matricula/pasos/31-atencion-tens-evolucion.sql` | Libro TENS: fecha, alumno, motivo y tratamiento aplicado (solo TENS activo, solo-inserción). | Sí |
+| 32 | `modulos/matricula/pasos/32-egreso-estudiante.sql` | Crea `egreso_estudiante`: un egreso vigente por alumno, con año, fecha y funcionario. | Sí |
+| 33 | `modulos/matricula/pasos/33-egreso-anulacion.sql` | Agrega anulación y corrección del egreso, con motivo, responsable y fecha. | Sí |
+| 34 | `modulos/matricula/pasos/34-egreso-permiso-auditoria.sql` | Área de permiso `EGRESO` y trigger de auditoría de `egreso_estudiante`. | Sí |
+| 35 | `modulos/matricula/pasos/35-constancia-egreso.sql` | Crea `constancia_egreso`: folio único, egreso que la respalda, firmante y marca de provisional. | Sí |
 | 02 | `comun/pasos/02-identidad.sql` | Crea las 7 tablas de ASP.NET Identity y el historial de migraciones en `mpaz_matricula`. Corre ÚLTIMO. | Sí, salvo que se use el bundle de EF Core |
 
 Los datos de prueba están en `modulos/matricula/datos-prueba/` y **no** se
 aplican en producción. 
+
+Una instalación nueva también recibe los pasos 32 a 35 por las copias
+consolidadas `instalacion/07-egreso-estudiante.sql`,
+`08-egreso-anulacion.sql`, `09-egreso-permiso-auditoria.sql` y
+`10-constancia-egreso.sql`. Los pasos 32 a 35 están aplicados en la base de
+desarrollo (Neon) y **no** en el servidor del colegio.
 ### Identity y emisor SSO: dos bundles, no uno
 
 El proyecto tiene tres contextos de datos (`MatriculaDbContext`, `CuentasDbContext`

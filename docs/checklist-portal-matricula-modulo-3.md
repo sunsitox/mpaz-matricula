@@ -2,7 +2,7 @@
 
 Escuela Escritora Marcela Paz · Basado en “Requerimientos Portal de Matrícula 2027” v1.0 (03-11-2026)  
 Base de datos: `mpaz-matricula/database/modulos/matricula/pasos/01-ddl-institucional.sql` (fuente de verdad del esquema)  
-**Estado revisado:** 17 de noviembre de 2026
+**Estado revisado:** 3 de diciembre de 2026
 
 ## Criterio de esta revisión
 
@@ -16,7 +16,7 @@ Base de datos: `mpaz-matricula/database/modulos/matricula/pasos/01-ddl-instituci
 - [x] La solución compila en `Release`: `dotnet build MarcelaPaz.Matriculas.slnx -c Release --no-restore` — 0 errores y 0 advertencias (17-11-2026).
 - [x] Aplicación local accesible: `/`, `/Cuenta/Login`, `/Alertas` y `/?anio=2027` respondieron HTTP 200 en `http://localhost:5301` (17-11-2026); `/Alertas?anio=2026` también responde 200.
 - [x] Se inspeccionaron el DDL, entidades, contexto EF Core, controladores, vistas, seguridad, PDF y scripts de permisos.
-- [x] Existe un proyecto de pruebas automatizadas en `mpaz-matricula/tests` con 133 casos: RUN/IPE, validaciones del formulario, cierre de ficha, formatos, firma real de archivos del expediente y alertas MAT-17.
+- [x] Existe un proyecto de pruebas automatizadas en `mpaz-matricula/tests` con 256 casos: RUN/IPE, validaciones del formulario, cierre de ficha, formatos, firma real de archivos del expediente, flujo del egreso de 8º, constancia, listado, reportes y alertas MAT-17. Verificado el 03-12-2026 con 215 de 215; **revisado el 09-12-2026: 256 de 256, 0 fallos.**
 - [x] PostgreSQL 16.15 instalado y probado en el servidor (`psql`, `pg_dump` disponibles) — 06-11-2026.
 - [x] Servidor auditado e intervenido en una ventana autorizada: runtime, release, base de datos y servicios temporales; ver secciones 8 y 11.
 
@@ -25,7 +25,7 @@ Base de datos: `mpaz-matricula/database/modulos/matricula/pasos/01-ddl-instituci
 - [x] Secreto SSO fuera de `appsettings.Development.json`; vive en user-secrets y `EmisorSso` actualiza el cliente en Desarrollo sin recrear la base.
 - [x] Fecha de firma acotada en el servidor: no puede ser posterior a hoy ni anterior a la generación de la ficha (`RegistroFicha.RegistrarFirmaAsync`).
 - [x] Emisión de certificados por POST con antiforgery token y descarga PDF; GET de emisión responde 405.
-- [x] Login con rate limiter por IP (20 intentos/5 min) que vuelve al formulario con aviso claro; mensaje único para cuenta, clave y bloqueo.
+- [x] Login con rate limiter por IP que vuelve al formulario con aviso claro; mensaje único para cuenta, clave y bloqueo. **Ajustado el 03-12-2026:** de 20 a 100 intentos/5 min por IP, porque toda la red del colegio sale por la misma IP pública y la ventana se agotaba con el personal en la llegada de la mañana (`Program.cs:74-84`). El freno real por cuenta sigue siendo el bloqueo de Identity a los 5 fallos.
 - [x] Interruptor de autorización sólo en Development (`ModoRevision`): fuera de Development siempre exige sesión y permisos.
 - [x] `Cache-Control: no-store, no-cache, must-revalidate` en páginas autenticadas.
 - [x] Privilegios de auditoría: el script ya revocaba `UPDATE`/`DELETE` sobre `historial_cambios`, `registros_acceso` y `administracion_medicamento`; se agregó una guarda que aborta el script si el rol `mpaz_app` los conserva.
@@ -46,7 +46,7 @@ Las correcciones anteriores están verificadas en compilación Release, rutas lo
   - TENS/DOCENTE/ADMIN_TI: Johan no los menciona; se mantienen como están hasta la matriz final.
   - "admin" que edita junto a INSPECTORIA está ambiguo: hoy `ADMIN_TI` solo tiene `ADMIN:ADMINISTRAR/LEER` + `AUDITORIA:LEER`, sin acceso al expediente. Falta definir si es ADMIN_TI o Secretaría/encargado de matrícula.
   **Sin modificar `rol_permiso` ni crear roles UTP/CONVIVENCIA hasta la confirmación final.** — **Actualizado 26-11-2026:** la matriz del área de matrícula quedó confirmada y es la ya cargada (ver "quién formaliza"); la escritura de UTP y Convivencia en notas de retiro y situación familiar pertenece a otras áreas y se mantiene. Falta sólo cargar la matriz en la base del colegio.
-- [x] [Colegio] Conservación de datos — **Confirmado 26-11-2026:** por ley los datos no se pueden borrar; se conservan. No se planifica eliminación ni plazos de descarte.
+- [x] [Colegio] Conservación de datos — **Plazos definidos el 03-12-2026 (decisiones 14 y 15):** constancia académica permanente; expediente la matrícula vigente + 5 años desde el egreso o retiro; auditoría y alertas operativas 12 meses, con poda anual. Tabla completa en `docs/revision-ley-21719.md` §4. Pendiente: firma del sostenedor y habilitar la poda de auditoría (hoy `registros_acceso` y `historial_cambios` son de solo inserción).
 - [x] [Colegio] Documentos exigidos — **Retirado del alcance 26-11-2026:** se siguen definiendo; cada dato se formalizará como documento puntual. No hay lista que bloquee.
 - [ ] [Colegio] [BLOQUEADO] Formato único de ficha para matrícula nueva y renovación, con anexos opcionales
 - [x] [Colegio] Certificado de alumno regular: **formato aprobado 26-11-2026** (ya revisado). Secretaría emite y Dirección firma. Único punto abierto: el dato identificatorio del colegio en el membrete debe verse más. — **Implementado en código y validado por el colegio:** `CertificadosController` lo emite desde los datos confirmados, conserva historial y expone validación pública por folio.
@@ -89,7 +89,7 @@ Las correcciones anteriores están verificadas en compilación Release, rutas lo
 ## 4. Etapa I — Captura y PDF
 
 - [x] [José] **MAT-01** Crear matrícula nueva y renovación por año escolar — **Comprobado:** `Buscar`, `Nueva` y `Renovar` distinguen ambos flujos, la matrícula registra `creada_por` y la ficha del alumno ofrece «Iniciar matrícula {año}» cuando falta el expediente. El cierre congela la versión, obtiene folio y deja la matrícula en `FICHA_GENERADA`; probado sobre una matrícula de renovación.
-- [x] [José] Formulario en pasos, con guardado de borrador y mensajes de error claros — **Comprobado 25-11-2026:** wizard con borrador en TempData (`ClaveBorrador`), guardado progresivo por pasos en PostgreSQL vía `RegistroFicha`, validación por paso (`ValidadorFicha` + `DocumentoAdultoAttribute`/`IdentificadorAttribute`) y 213 pruebas automatizadas. Mensajes verificados en formularios RUN/IPE (estudiante) y RUN/IPA (adultos).
+- [x] [José] Formulario en pasos, con guardado de borrador y mensajes de error claros — **Comprobado 25-11-2026:** wizard con borrador en TempData (`ClaveBorrador`), guardado progresivo por pasos en PostgreSQL vía `RegistroFicha`, validación por paso (`ValidadorFicha` + `DocumentoAdultoAttribute`/`IdentificadorAttribute`) y 215 pruebas automatizadas. Mensajes verificados en formularios RUN/IPE (estudiante) y RUN/IPA (adultos).
 - [x] [José] Bloque A: estudiante (nombres, apellidos, identificador RUN/IPE, nacimiento, nacionalidad, domicilio, curso) — **Comprobado 25-11-2026:** regla explícita estudiante RUN o IPE; el IPA se rechaza porque identifica al apoderado (incluye rechazo de prefijo IPA en IPE). Pruebas: `FichaEtapa1Tests` + `DocumentoAdultoTests` (213 casos totales).
 - [x] [José] **MAT-02** Validar identificador y evitar estudiantes duplicados — **Comprobado 25-11-2026:** RUN con módulo 11, IPE provisorio 3-20 sin espacios (rechaza prefijo IPA); adultos RUN o IPA con rechazo explícito de IPE (formato genérico, sin rangos inventados). Normalización diferenciada (RUN limpio, provisorios en mayúsculas) y restricción única del DDL.
 - [x] [José] Bloque B: madre, padre, apoderado principal y secundario (teléfono, correo, domicilio, escolaridad, restricción judicial sí/no) — **Comprobado 25-11-2026:** pasos 2 y 3 con `DocumentoAdultoAttribute` (RUN o IPA, rechazo de IPE), restricción de madre y de padre con tipo Judicial/Familiar y detalle, validación final en `ValidadorFicha` y persistencia con `TipoIdentificador` RUN/IPA. Formularios rotulados RUN o IPA.
@@ -133,7 +133,7 @@ Las correcciones anteriores están verificadas en compilación Release, rutas lo
     - **Listado — resuelto:** `AlertasController` y `/Alertas` muestran alumno, identificador, curso, tipo, detalle, vencimiento y estado, con enlace a la ficha; el bloque de autorizaciones exige `AUTORIZACIONES:LEER` y el de órdenes médicas `MEDICACION:LEER`, y la lectura queda en `registros_acceso` (MAT-13).
     - **Aviso previo — resuelto en pantalla:** `/Alertas` muestra también las que vencen en los próximos 30 días, separadas como «por vencer». El contador del panel sigue mostrando sólo las vencidas.
     - **Rama de órdenes médicas — conectada en lectura (25-11-2026):** existe la entidad `Prescripcion` (`Domain/Entidades/Medicacion.cs`, `DbSet` en `MatriculaDbContext`) y `AlertasController` consulta la rama `PRESCRIPCION` de la vista con permiso `MEDICACION:LEER`. Falta la pantalla de ingreso/validación de prescripciones y el proceso programado; el panel se calcula al abrir la página (caché de 15 s).
-    - **Falta proceso programado:** el panel se calcula al abrir la página (caché de 15 s). No hay tarea, timer de systemd ni correo o reporte periódico; `deploy/mpaz-matriculas.service` no programa nada.
+    - **Proceso programado — resuelto (17-11-2026):** la revisión corre cada 15 minutos y una vez al arrancar, y deja el registro en `alerta_revision`; el canal de aviso es la pantalla `/Alertas` y el contador del panel (no hay correo).
     - **Alcance por rol — resuelto (17-11-2026):** el panel sólo cuenta vencidas de las áreas que la sesión puede leer, por el año consultado; si no tiene ninguna de las dos áreas, no muestra el indicador. La pantalla de alertas ya filtraba por área y ahora también por año escolar.
     - **Pruebas:** `AlertasPaginaTests` cubre `Vencidas`/`PorVencer` y el estado relativo de `Plazo`; no hay cobertura automatizada de las consultas SQL contra PostgreSQL.
     - **Riesgo corregido y acotado (16-11-2026):** la vista acepta `estado IN ('OTORGADA', 'VENCIDA')`, excluye `revocada_en`, no lista una autorización reemplazada (comparación por fecha con respaldo en `id`, así una fila sin `vigente_desde` ni `fecha_firma` también se excluye) y deja de listar vencimientos de más de 90 días. La regla de reemplazo se limita a imagen y convivencia: la medicación admite una autorización por medicamento. Cambio en `pasos/01-ddl-institucional.sql`, `instalacion/01-estructura-bd.sql`, `docker/db-init/01-ddl-institucional.sql` y el paso incremental `pasos/12-alertas-vencimiento.sql`; **aplicado en la base de desarrollo el 16-11-2026, falta la base del servidor**.
@@ -142,14 +142,14 @@ Las correcciones anteriores están verificadas en compilación Release, rutas lo
 
 ## 7. Pruebas de aceptación (sec. 13)
 
-- [ ] Ficha completa: genera el PDF imprimible con todos los datos y las firmas, sin transcribir a mano — existe generador parcial, pero no se ejecutó la aceptación completa ni usa snapshot cerrado.
+- [x] Ficha completa: genera el PDF imprimible con todos los datos y las firmas, sin transcribir a mano — **Comprobado 17-11-2026:** el PDF se arma desde `datos_snapshot` y se descargó por HTTP (`/Ficha/Version/43` y `/44`, 200 `application/pdf`, cabecera `%PDF`). Falta la validación en papel con el colegio.
 - [x] Falta un documento complementario: queda como pendiente y no bloquea la matrícula — **Comprobado:** el estado documental es independiente del estado de la matrícula.
-- [ ] Dos funcionarios consultan al mismo estudiante: ven la misma versión, sin esperar una carpeta física — no probado.
+- [ ] **Múltiples funcionarios** consultan al mismo estudiante a la vez: ven la misma versión, sin esperar una carpeta física — **Aclarado 03-12-2026:** no son dos, es el colegio entero trabajando en el sistema al mismo tiempo, cada uno con **su propia cuenta** (nunca una cuenta compartida: la auditoría guarda `funcionario_id` y compartir usuario haría imposible saber quién hizo qué). Revisado que no hay estado compartido entre sesiones: cookie de autenticación por navegador (8 h, sin renovación deslizante), borrador del asistente en `TempData` del navegador, caché del panel indexada por año y permisos, `VigilanteSesion` memorizada por funcionario (60 s) y `/Home/Actividad` sólo con `AUDITORIA:LEER`. La escritura concurrente la corta `version` (`IsConcurrencyToken` y el trigger que la incrementa): guardar con versión vieja afecta 0 filas y el segundo recibe `RegistroFicha.MensajeConflicto`. **Corregido el 03-12-2026:** el freno de login pasó de 20 a 100 intentos/5 min por IP (`Program.cs`), porque todo el colegio comparte IP pública y la ventana se agotaba con el personal; el bloqueo por cuenta a los 5 fallos queda intacto. Falta únicamente la prueba con varias sesiones reales simultáneas; bloqueada por credenciales (no se prueban claves a ciegas: el bloqueo de cuenta salta a los 5 intentos).
 - [x] El apoderado revoca la imagen: el estado queda actualizado, con la versión histórica y la fecha, y se bloquea la difusión — **Comprobado:** la revocación queda como `REVOCADA` con funcionario, fecha y motivo; la firma original se conserva y la autorización deja de contar como vigente.
 - [x] Un docente sin permiso pide un diagnóstico: acceso denegado en pantalla y servidor, con evento de auditoría — **Comprobado** con un Docente real sobre documentos y áreas sensibles.
 - [ ] Un TENS registra una dosis: exige autorización y orden vigentes, y guarda responsable, fecha, hora y dosis — código y trigger verificados y flag habilitado el 25-11-2026; pendiente el protocolo del colegio, la pantalla de prescripciones y la prueba con una orden válida.
 - [x] Se corrige una matrícula firmada: se conserva el original y se genera una versión nueva — **Comprobado:** la corrección crea la versión 2 con motivo y deja la versión 1 como `REEMPLAZADA`, sin modificar su snapshot.
-- [ ] El estudiante continúa el año siguiente: se precargan los datos, se confirman y se genera la ficha del año nuevo — precarga parcial, flujo completo no probado.
+- [x] El estudiante continúa el año siguiente: se precargan los datos, se confirman y se genera la ficha del año nuevo — **Comprobado 17-11-2026:** renovación probada por HTTP con el año 2028 activado temporalmente (`POST /Ficha/Renovar` → paso 1 con año 2028).
 - [ ] Probar la restauración de un respaldo de la base de datos — pendiente.
 
 ## 8. Despliegue y operación
@@ -160,14 +160,14 @@ Las correcciones anteriores están verificadas en compilación Release, rutas lo
 - [x] [José] Crear base y rol dedicados — **Comprobado:** `mpaz_matricula` en PostgreSQL 16 y rol `mpaz_app` con privilegios mínimos verificados.
 - [x] [José] Cargar DDL, esquema `auth` y datos mock — **Comprobado:** 10 estudiantes, 10 matrículas, 9 versiones de ficha, 27 documentos, 21 autorizaciones, 61 requisitos, 44 permisos y 7 cuentas de Identity.
 - [x] [José] Publicar una vista temporal por Cloudflare sin tocar el túnel del colegio — **Comprobado con salvedades:** Quick Tunnel propio (`mpaz-matriculas-tunnel-preview.service`) hacia `127.0.0.1:5100`; la URL `*.trycloudflare.com` cambia al reiniciar y no tiene Access.
-- [ ] [José] Respaldar y restaurar base y archivos con prueba real — pendiente; la base vive en `/var/lib/postgresql/16/main` (no en `/srv/mpaz-data`) y no hay respaldo programado ni copia externa.
+- [ ] [José] Respaldar y restaurar base y archivos con prueba real — **prueba local hecha el 17-11-2026** (`artifacts/respaldo/mpaz-20261117T023610Z.dump`, restaurado completo en un PostgreSQL local); falta hacerla en el servidor, con los archivos del expediente; la base vive en `/var/lib/postgresql/16/main` (no en `/srv/mpaz-data`) y no hay respaldo programado ni copia externa.
 - [ ] [José] Retirar y rotar las credenciales visibles antes de producción — hoy `preview.env` y `LEEME-ACCESO.txt` tienen la clave en claro a propósito, para pruebas.
 - [ ] [José] Paquete Docker para la entrega final — **Parcial:** `mpaz-matricula/docker/` con Dockerfile multi-stage, compose (app + PostgreSQL 16), semilla SQL ordenada, `.env.example` y README; revisado, pero la imagen no se construyó ni se ejecutó.
 - [x] [José] Acceso remoto gráfico temporal al servidor — **Completado y ya retirado:** RDP de sistema (`grdctl --system`) en 3389, abierto solo por `tailscale0`, verificado desde Windows (`TcpTestSucceeded=True`); **retirado el 06-11-2026 04:17** con `scripts/servidor/quitar-rdp.sh`: servicio detenido y deshabilitado, reglas 3389 eliminadas, certificado borrado y sin listener. Registro en `scripts/servidor/README-acceso-remoto.md`.
 - [x] [José] Túnel y hostname `matricula.empaz.cl` vivos y sirviendo el portal — **Verificado 23-11-2026:** DNS a Cloudflare, `https://matricula.empaz.cl/` 200 → `/Cuenta/Login`, login con antiforgery, `Cache-Control: no-cache, no-store`, CSP/HSTS. Falta: app de Access (hoy entra directo al login) y confirmar `Seguridad__ExigirInicioSesion=true` en el servicio. Detalle en `docs/respuesta-ti-cloudflare.md`.
 - [x] [José] Revisar qué se publica por Cloudflare y a quién se expone — documentado en `docs/deployment.md` y `migracion-servidor-runbook.md`.
 - [ ] [Colegio] [BLOQUEADO] Revisión jurídica y del sostenedor antes de operar (consentimientos, tratamiento de datos, protocolos de salud)
-- [ ] [Colegio] [BLOQUEADO] Preparar el cumplimiento de la Ley 21.719 (vigente desde 01-12-2026)
+- [ ] [Colegio] [BLOQUEADO] Preparar el cumplimiento de la Ley 21.719 (**vigente desde el 15-10-2027**, fecha fijada por la Ley 21.855 publicada el 23-11-2026; antes era el 01-12-2026)
 - [ ] [José] Documentar cómo crear cuentas, cómo respaldar y cómo restaurar — **Parcial:** existe el runbook y un `LEEME-ACCESO.txt` en el servidor, sin procedimiento de restauración probado.
 
 ### 8.1 Ubicaciones reales en el servidor (06-11-2026)
@@ -306,7 +306,7 @@ No son tareas: no se marcan ni se construyen.
 - Reportes y exportación (MAT-16) — **cerrado** (`ReportesController` y `ReportesCsvTests`); control de concurrencia al editar — **cerrado** (`version` como token de concurrencia en `MatriculaDbContext`). Sigue abierto MAT-17 (alertas), con el detalle de la sección 6.
 - Construir y probar la imagen Docker, probar respaldo/restauración y rotar las credenciales del servidor.
 - Publicar con dominio propio y Cloudflare Access.
-- Textos legales, matriz de permisos aprobada, retención de datos y revisión de la Ley 21.719 (bloqueados por el colegio).
+- Textos legales, matriz de permisos aprobada, firma de la tabla de retención (propuesta en `docs/revision-ley-21719.md` §4, decisiones 14 y 15) y revisión de la Ley 21.719 (bloqueados por el colegio).
 - Revisión visual en un equipo con Windows en alto contraste y a 200 % de zoom, más allá de la comprobación automatizada de desborde.
 
 ---
@@ -331,7 +331,7 @@ No son tareas: no se marcan ni se construyen.
 - MAT-17: aviso automático/proceso programado y pruebas contra la base real de la vista y el contador; el listado, el año escolar y las «por vencer» ya están en `/Alertas`, con el panel acotado por área y año.
 - Base de desarrollo: migración `AgregarSso` de OpenIddict aplicada el 16-11-2026; el emisor arranca sin error y `/connect/authorize` responde. La base del servidor sigue sin esas tablas.
 - MAT-15: integración con Asistencia; el esquema `mpaz_asistencia` existe, sin flujo de datos.
-- Matriz de permisos aprobada, protocolo de medicación, textos legales y Ley 21.719 (vigente desde el 01-12-2026): bloqueados por el colegio.
+- Matriz de permisos aprobada, protocolo de medicación, textos legales y Ley 21.719 (vigente desde el 15-10-2027 por la Ley 21.855): bloqueados por el colegio.
 - Respaldo y restauración probados, rotación de credenciales, dominio propio con Cloudflare Access e imagen Docker sin construir.
 
 ## 15. Avances del 17-11-2026
@@ -357,7 +357,7 @@ No son tareas: no se marcan ni se construyen.
 
 ### Estado real hoy
 
-El portal local compila en Release sin errores ni advertencias y las 137 pruebas pasan (al 26-11-2026 la suite es de 213 pruebas, todas en verde). `/Alertas` filtra por año (activo o seleccionado) y por área (autorizaciones/medicación); el panel de inicio sólo cuenta alertas de las áreas permitidas, por año, y oculta el indicador si no tiene ninguna. Quedan cerrados los cinco hallazgos de auditoría y los dos mínimos de datos, más la guarda de privilegios de auditoría.
+El portal local compila en Release sin errores ni advertencias y las pruebas pasan (verificado el 03-12-2026: **215 de 215**, 0 fallos). `/Alertas` filtra por año (activo o seleccionado) y por área (autorizaciones/medicación); el panel de inicio sólo cuenta alertas de las áreas permitidas, por año, y oculta el indicador si no tiene ninguna. Quedan cerrados los cinco hallazgos de auditoría y los dos mínimos de datos, más la guarda de privilegios de auditoría.
 
 > **Superadmin solo en prueba (17-11-2026):** rol `SUPERADMIN` (66 permisos: todas las áreas × todas las acciones) y funcionario `superadmin.test@mpaz.cl` existen **únicamente en la base local de prueba** (`mpaz_restore_local`), nunca en Neon ni en producción. No están en los pasos del DDL: es siembra puntual de desarrollo. Si la base de prueba se re-restaura desde Neon, el superadmin desaparece y hay que volver a sembrarlos con el procedimiento de esta revisión.
 
@@ -369,13 +369,13 @@ El portal local compila en Release sin errores ni advertencias y las 137 pruebas
 - [ ] Construir y probar la imagen Docker y el arranque completo en una máquina local/API. No se hizo: el compose `app` no se construyó en esta pasada (se probó con `dotnet run` + db en docker).
 - [x] Ficha de salud del funcionario (23-11-2026; UI y PDF 24-11-2026): entidad `FichaSaludFuncionario`, `DbSet` + mapeo, `pasos/25-ficha-salud-funcionario.sql` (tabla + índice + permisos SALUD UTP/Dirección) aplicado al docker local y a Neon, `pasos/26-auditar-ficha-salud-funcionario.sql` (trigger de `historial_cambios`) aplicado a Neon, `ValidadorFichaSalud` y 11 tests de la ficha. UI en `personal/fichas-medicas` (UTP/Dirección): formulario completo, listado, vista imprimible y PDF generado con QuestPDF (`FichaSaludFuncionarioPdf`). Ya no se suben archivos: la ficha se completa en el portal. Verificado por HTTP contra Neon con `prueba.utp@mpaz.cl` (crear, editar, ver, PDF 200 `application/pdf`, rechazo por campos incompletos) y el trigger auditó INSERT/UPDATE con el funcionario responsable; ficha de prueba eliminada. Falta: validar los campos contra el papel definitivo del colegio.
 - [x] Prueba de respaldo y restauración en una copia local (17-11-2026). Respaldo `artifacts/respaldo/mpaz-20261117T023610Z.dump` (354 KB, 629 objetos, incluye `alerta_revision`). Restauración completa en PostgreSQL 18 local (`mpaz_restore_local`): 41 tablas en `mpaz_matricula`, 4 en `mpaz_auth`, 36 matrículas, 44 fichas y 1 revisión; para llegar, `pg_restore` directo no bastó por sentencias `pg_attver` que el PostgreSQL local no reconoce, y se restauró vía SQL plano sin esas líneas.
-- [x] Paquete de despliegue limpio (17-11-2026): `scripts/publicar-paquete.sh` pública en Release y genera `artifacts/deploy/mpaz-matriculas-20261117T025827Z-linux-x64.tar.gz` (46 MB) con SHA-256; verificado sin `appsettings.Development.json`, sin PDB y sin `App_Data`.
+- [x] Paquete de despliegue limpio (17-11-2026): `scripts/publicar-paquete.sh` (en la raíz del proyecto, no dentro de `mpaz-matricula/`) pública en Release y genera `artifacts/deploy/mpaz-matriculas-20261117T025827Z-linux-x64.tar.gz` (46 MB) con SHA-256; verificado sin `appsettings.Development.json`, sin PDB y sin `App_Data`.
 
 ### Lo que falta y sí requiere autorización o decisión externa
 
 - [ ] Aplicar en el servidor: `12-alertas-vencimiento.sql`, `13-alertas-revision.sql`, migración `AgregarSso`, guarda de `04-privilegios-aplicacion.sql`, fuentes PDF (`fontconfig`/`fonts-dejavu-core`) y el release actual.
 - [ ] Respaldos programados y copia externa; rotación de credenciales visibles; dominio propio con Cloudflare Access.
-- [ ] Decisiones del colegio que siguen abiertas (**actualizado 26-11-2026**): textos legales de las autorizaciones de imagen y convivencia, protocolo escrito de medicación TENS (MAT-05), situación familiar con o sin adjuntos, campos de las 7 secciones de la ficha médica del personal, Ley 21.719 (aviso de privacidad y derechos) y el dato identificatorio del colegio en el membrete del certificado. **Ya cerrados el 26-11-2026 y por eso fuera de esta lista:** quién formaliza la matrícula (Secretaría), autorización de paracetamol (va en la ficha, la responde el apoderado), formato del certificado de alumno regular (aprobado), documentos obligatorios (se definen caso a caso) y conservación de datos (por ley se conservan). **La matriz de permisos ya está confirmada**; falta sólo cargarla en la base del colegio.
+- [ ] Decisiones del colegio que siguen abiertas (**actualizado 26-11-2026**): textos legales de las autorizaciones de imagen y convivencia, protocolo escrito de medicación TENS (MAT-05), situación familiar con o sin adjuntos, campos de las 7 secciones de la ficha médica del personal, Ley 21.719 (aviso de privacidad y derechos), el dato identificatorio del colegio en el membrete del certificado y la **firma de la tabla de retención** (decisiones 14 y 15). **Ya cerrados el 26-11-2026 y por eso fuera de esta lista:** quién formaliza la matrícula (Secretaría), autorización de paracetamol (va en la ficha, la responde el apoderado), formato del certificado de alumno regular (aprobado), documentos obligatorios (se definen caso a caso) y conservación de datos (plazos de las decisiones 14 y 15). **La matriz de permisos ya está confirmada**; falta sólo cargarla en la base del colegio.
 - [ ] Coordinación del equipo: formato ministerial y quién lo sube, identificador común con Asistencia/Notas/Apoyo (MAT-15), enlace desde la página del colegio y consumo del SSO por otros módulos.
 
 ### Orden sugerido
@@ -389,7 +389,7 @@ El portal local compila en Release sin errores ni advertencias y las 137 pruebas
 ## 17. Importación de datos de alumnos (ordenamiento del subrogante) — 23-11-2026
 
 - Contexto: el subrogante actual del colegio intenta ordenar parte de los datos de los alumnos (no todos). Hay dos fuentes: una base Access desestructurada y una planilla Excel mejor estructurada (posible fuente de verdad, por confirmar).
-- Todo el trabajo con datos reales se hace únicamente en `datos-alumnos/` (raíz del proyecto; carpeta completa ignorada por git, nada de lo que haya en ella se sube al repositorio). Los archivos fuente aún no están en el proyecto. Procedimiento y reglas de limpieza en `mpaz-matricula/database/importacion/README.md`.
+- Todo el trabajo con datos reales se hace únicamente en `datos-alumnos/` (raíz del proyecto; carpeta completa ignorada por git, nada de lo que haya en ella se sube al repositorio). Los archivos fuente aún no están en el proyecto (`datos-alumnos/fuentes/` está vacía al 03-12-2026). Las reglas de la carpeta están en `datos-alumnos/LEEME.txt`; el procedimiento de importación (`mpaz-matricula/database/importacion/README.md`) está referenciado pero **no existe todavía**: es una tarea pendiente, no un documento disponible.
 - Defectos conocidos (sin revisar fila por fila todavía):
   - RUTs incompletos: falta el dígito verificador.
   - Extranjeros: traen número de matrícula en vez de RUN.
@@ -462,13 +462,13 @@ Los 302 corresponden a la política de permisos (redirección a Sin permiso); en
 
 ### Tareas nuevas
 
-- [ ] [José] Completar los vínculos familiares de los 25 estudiantes sin vínculo y el apoderado principal de los 60 que no lo tienen, para que los pasos 2 y 3 del asistente se abran precargados.
-- [ ] [José] Imputar desde `import_carga_2026` las situaciones médicas y los antecedentes PIE de los alumnos que sí los traen (hoy 0 en el expediente), revisando antes las filas OBSERVADO.
-- [ ] [José] Asignar curso a las 2 matrículas 2027 que quedaron sin curso.
-- [ ] [José] Registrar personas autorizadas de retiro para los 65 estudiantes que no tienen ninguna.
+- [ ] [José] Completar los vínculos familiares de los estudiantes sin vínculo (25 → **9** el 03-12-2026) y el apoderado principal de los que no lo tienen (60 → **23**), para que los pasos 2 y 3 del asistente se abran precargados. Imputado con `importacion/imputar_expediente_2026.sql` e `importacion/imputar_ipa_ipe_2026.sql` (40 estudiantes OTRO → IPE, 20 personas IPA); lo que queda tiene RUN inválido o sin dato y está en `importacion/informes/revision_ruts_2026-12-03.txt` para el colegio.
+- [x] [José] Imputar desde `import_carga_2026` las situaciones médicas (03-12-2026: **68 situaciones y 70 antecedentes** nuevos; la fuente no trae antecedentes PIE, así que de PIE no había nada que imputar).
+- [ ] [José] Asignar curso a las matrículas 2027 sin curso (03-12-2026: la 1272 SERGENO FLORESTAL → **4° B**; queda la 1030 SOFIA ALEJANDRA PUSHAINA porque el staging no trae curso — la define el colegio).
+- [ ] [José] Registrar personas autorizadas de retiro para los 65 estudiantes que no tienen ninguna (03-12-2026: **18 imputadas** con RUT válido; el resto no trae RUT — 36 con nombre, 29 sin datos — y `retiro_autorizado` exige identificador, así que los completa el colegio).
 - [ ] [Colegio] Reemplazar las 9 cuentas de prueba por las cuentas reales antes de la entrega y definir quién conserva el rol de administración.
 - [ ] [José] Excluir del release el seed mock de Docker y los `datos-prueba/` (ya fuera del paquete por `scripts/publicar-paquete.sh`, falta verificarlo en la imagen Docker).
-- [ ] [José] Revisar el RUN de las personas del grupo familiar y de retiro: en la selección de alumnos para la demostración, 26 de 121 traían dígito verificador inválido y el paso 5 no deja cerrar la ficha.
+- [ ] [José] Revisar el RUN de las personas del grupo familiar y de retiro (03-12-2026: informe con **120 RUNs con formato válido y DV malo** en `importacion/informes/revision_ruts_2026-12-03.txt`, más 10 restricciones judiciales sin documento; los corrige el colegio y la próxima corrida los imputa sola).
 - [ ] [José] Reemplazar o anular las 5 matrículas de demostración cuando estén los datos definitivos del colegio.
 - [ ] [José] Dejar automatizado el recorrido completo del asistente (hoy se validó con un script externo sobre el portal en ejecución) para repetirlo antes de cada entrega.
 
@@ -512,6 +512,36 @@ Los 302 corresponden a la política de permisos (redirección a Sin permiso); en
   `accion=EMITIR, area=DOCUMENTOS, recurso=certificado_emitido, recurso_id=1,
   estudiante_id=5, funcionario_id=1` con el folio en `detalle`, y el log no registra
   errores de auditoría.
-- **Pendiente de despliegue:** aplicar el paso 28 en la base del colegio y en Neon
+- **03-12-2026:** pasos 22 (comentario y conservación a 12 meses) y 28 (CHECK que admite `EMITIR`) aplicados y verificados en Neon. Comprobado además que el guardado de una fila `EMITIR` con el mismo `DbContext` del portal se acepta (prueba revertida, sin dejar fila); los 7 certificados que había se emitieron antes del arreglo, por eso aún no hay filas `EMITIR` reales. En el servidor del colegio sigue pendiente el 28, y también 12, 13, 25, 26 y la guarda de privilegios (04).
   (la tabla existe y la restricción hay que reemplazarla). No se ejecutó en esos
   entornos.
+
+## Avances del 09-12-2026 — Egreso de 8º básico y retención
+
+Revisión de la misión `docs/plan-mision-egreso-y-bd-local.md`. Nada se desplegó ni se subió al repositorio remoto.
+
+### Código y pruebas
+
+- [x] [José] **[MAT-19] Registrar el egreso de 8º básico desde la ficha** — botón «Registrar egreso» en la ficha del alumno, con rechazo mientras curse 8º y aviso si ya existe un egreso vigente. Historial de egresos anulados a la vista. Área de permiso `EGRESO` y auditoría en `egreso_estudiante` (paso 34). **Comprobado:** alta, corrección y anulación en la ficha, con las tres acciones en `historial_cambios`. Compilación sin errores ni advertencias.
+- [x] [José] **Corrección y anulación del egreso** — corrección del año y anulación con motivo obligatorio; la anulación conserva la fila como historial y el alumno deja de contar como egresado. Repetir 8º anula el egreso vigente con el motivo «El estudiante repite 8º básico». **Comprobado** con pruebas automáticas del flujo (`RegistroEgresoTests`, 10 casos) y en el servidor de desarrollo.
+- [x] [José] **Constancia de egreso en PDF** — tabla `constancia_egreso` (paso 35), folio `CEG-año-id`, un solo botón en la ficha y descarga posterior. **Comprobado:** PDF de una página, descarga repetida del mismo archivo, rechazo sin egreso vigente y después de anular. Mientras Dirección no defina texto y firma, el PDF sale marcado como provisional.
+- [x] [José] **Egresado en el listado y filtro de estado** — el egresado se marca «Egresado» sólo si no tiene matrícula del año; la matrícula manda sobre el egreso. «Sin matrícula» deja de mezclarlo con quien nunca se matriculó. **Comprobado:** 276 alumnos antes y después, «Sin matrícula» de 3 a 2 y de vuelta a 3 al anular, curso 8° A en 15.
+- [x] [José] **[MAT-16 ampliado] Reporte de egresados por año** — pantalla `/Reportes/Egresados` y CSV con año, curso, nombre, RUN y fecha. Los egresos anulados no aparecen ni en filas ni en totales. **Comprobado** con egresos de prueba de 2026 y 2025: 2 y 1 filas, selector [2026, 2025], año sin egresos vacío.
+- [x] [José] **Suite de pruebas** — **256 de 256 en verde** el 09-12-2026, sin pruebas de restauración de base. La cifra de 215 de la sección 2 es histórica (03-12-2026): hoy la suite tiene 256 casos.
+
+### Documentación
+
+- [x] [José] **Política de retención** — `docs/politica-retencion-datos.md`, aprobada el 09-12-2026: 12 reglas (R1 a R12) sobre las decisiones 13 a 15, poda manual anual y bloque de firma de conocimiento del sostenedor vacío.
+- [x] [José] **Preparación de la base local** — `docs/migracion-base-local-preparacion.md`: inventario medido, criterios de respaldo como propuesta, plan de corte, plan de reversa y guion de medición. Nada ejecutado.
+- [x] [José] **Despliegue documentado** — `database/DESPLIEGUE.md` incluye los pasos 32 a 35 y su copia consolidada en `instalacion/07` a `10`.
+- [x] [José] **Manual del portal** — `03-secretaria.tex` (registrar egreso, constancia, repetición de 8º) y `08-certificados-reportes-alertas.tex` (reporte de egresados).
+
+### Pendiente o bloqueado
+
+- [ ] **Aplicar los pasos 32 a 35 en el servidor del colegio.** Hoy están sólo en la base de desarrollo. No se toca el servidor en esta misión.
+- [ ] **[BLOQUEADO] Texto y firma oficiales de la constancia, código de verificación en línea y quién la emite.** Depende de Dirección.
+- [ ] **[BLOQUEADO] Permiso del egreso: si Dirección registra, corrige y anula, o sólo lee.** Hoy sólo lee. Depende del colegio.
+- [ ] **[BLOQUEADO] Base local con PostgreSQL y decisiones de respaldo 1 a 3.** Depende de la autorización de instalación y del sostenedor.
+- [ ] **[BLOQUEADO] Prueba de restauración de base.** Depende de M6.3.
+- [ ] **[BLOQUEADO] Firma del sostenedor de la política de retención y designación de quién hace la poda anual.**
+- [ ] **[BLOQUEADO] Quién descarga el CSV de egresados y si los anulados se listan como historial aparte.** Hoy usa el mismo permiso que la pantalla y no lista anulados.

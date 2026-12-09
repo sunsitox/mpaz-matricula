@@ -4,6 +4,7 @@
     ViewData["Title"] = "Estudiantes";
 
     var puedeMatricula = User.HasClaim("permiso", "GENERAL:CREAR");
+    var notaVigente = Model.NotasRetiro.FirstOrDefault(n => n.EsVigente);
 }
 
 <div class="perfil">
@@ -28,11 +29,19 @@
                 <span class="admin__chip">@(Model.EstadoActual ?? $"Sin matrícula {Model.Anio}")</span>
                 @if (Model.EsEgresado)
                 {
-                    <span class="admin__chip admin__chip--alerta">Egresado de 8º básico</span>
+                    <span class="admin__chip admin__chip--alerta">
+                        Egresado de 8º básico@(Model.Egreso is not null ? $" · {Model.Egreso.Anio}" : "")
+                    </span>
                 }
                 @if (Model.Restricciones.Count > 0)
                 {
                     <span class="admin__chip admin__chip--alerta">Restricción vigente</span>
+                }
+                @if (notaVigente is not null)
+                {
+                    <a class="admin__chip admin__chip--alerta" href="#panel-retiro">
+                        ⚠ @notaVigente.Etiqueta vigente@(notaVigente.VigenteHasta is DateOnly hastaChip ? $" hasta {hastaChip:dd-MM-yyyy}" : "")
+                    </a>
                 }
             </div>
             @if (Model.ActualizadaEn is DateTimeOffset actualizada)
@@ -83,6 +92,9 @@
         <button type="button" role="tab" id="pestana-autorizaciones" class="perfil__pestana"
                 data-ux-pestana="autorizaciones" aria-selected="false" tabindex="-1"
                 aria-controls="panel-autorizaciones">Autorizaciones</button>
+        <button type="button" role="tab" id="pestana-retiro" class="perfil__pestana"
+                data-ux-pestana="retiro" aria-selected="false" tabindex="-1"
+                aria-controls="panel-retiro">Retiro</button>
         <button type="button" role="tab" id="pestana-documentos" class="perfil__pestana"
                 data-ux-pestana="documentos" aria-selected="false" tabindex="-1"
                 aria-controls="panel-documentos">Documentos</button>
@@ -349,6 +361,27 @@
                         <textarea class="acceso__input" id="observacion-validacion" name="observacion"
                                   rows="2" maxlength="500">@Model.ObservacionValidacion</textarea>
                     </div>
+                    @* VALIDADA exige fecha de firma y escaneo (ck_ficha_validada);
+                       sin ellos el guardado se rechaza y el estado queda PENDIENTE. *@
+                    @if (Model.FechaFirmaFicha is null || Model.FichaFirmadaDocumentoId is null)
+                    {
+                        <p class="admin__ayuda">
+                            Para marcar <strong>Validada</strong> faltan:
+                            @if (Model.FechaFirmaFicha is null)
+                            {
+                                <span>fecha de firma de la ficha registrada</span>
+                            }
+                            @if (Model.FechaFirmaFicha is null && Model.FichaFirmadaDocumentoId is null)
+                            {
+                                <span> y </span>
+                            }
+                            @if (Model.FichaFirmadaDocumentoId is null)
+                            {
+                                <span>escaneo de la ficha firmada subido en Documentos</span>
+                            }
+                            .
+                        </p>
+                    }
                     <button type="submit" class="admin__boton"
                             data-ux-confirmar="¿Registrar este estado de validación documental? Queda con su nombre y la fecha.">
                         Guardar validación documental
@@ -503,6 +536,156 @@
 
     <section class="admin__tarjeta">
         <h2 class="admin__titulo-seccion">Matrículas</h2>
+
+        @if (Model.Egreso is not null)
+        {
+            <h3 class="admin__subtitulo">Egreso de 8º básico</h3>
+            <div class="perfil__dato">
+                <span>Año de egreso</span>
+                <strong>@Model.Egreso.Anio</strong>
+            </div>
+            <div class="perfil__dato">
+                <span>Registrado</span>
+                <strong>@MarcelaPaz.Web.Servicios.HoraChile.AHoraLocal(Model.Egreso.RegistradoEn).ToString("dd-MM-yyyy HH:mm")</strong>
+            </div>
+            <div class="perfil__dato">
+                <span>Registrado por</span>
+                <strong>@(string.IsNullOrWhiteSpace(Model.Egreso.RegistradoPor) ? "—" : Model.Egreso.RegistradoPor)</strong>
+            </div>
+            @if (Model.PuedeEmitirConstancia)
+            {
+                <form method="post" asp-controller="Constancias" asp-action="Emitir" asp-route-id="@Model.Id"
+                      target="_blank" rel="noopener" data-ux-envio="Generando la constancia de egreso…">
+                    <button type="submit" class="admin__boton admin__boton--primario">Constancia de egreso</button>
+                </form>
+            }
+            @if (Model.Egreso.CorregidoEn is DateTimeOffset corregidoEn)
+            {
+                <p class="admin__ayuda">
+                    Año corregido el
+                    @MarcelaPaz.Web.Servicios.HoraChile.AHoraLocal(corregidoEn).ToString("dd-MM-yyyy HH:mm")
+                    @(string.IsNullOrWhiteSpace(Model.Egreso.CorregidoPor) ? "" : $"por {Model.Egreso.CorregidoPor}")
+                    · motivo: @(Model.Egreso.MotivoCorreccion ?? "—")
+                </p>
+            }
+
+            @if (Model.PuedeEditarEgreso)
+            {
+                <h3 class="admin__subtitulo">Corregir el año del egreso</h3>
+                <form method="post" asp-controller="Ficha" asp-action="CorregirEgreso" asp-route-id="@Model.Id"
+                      data-ux-envio="Guardando la corrección del egreso…">
+                    <div class="acceso__campo">
+                        <label class="acceso__etiqueta" for="egreso-anio">Año en que terminó 8º básico</label>
+                        <input class="acceso__input" id="egreso-anio" name="anio" type="number"
+                               min="2000" max="@Model.Anio" value="@Model.Egreso.Anio" required />
+                    </div>
+                    <div class="acceso__campo">
+                        <label class="acceso__etiqueta" for="egreso-motivo-correccion">Motivo de la corrección</label>
+                        <input class="acceso__input" id="egreso-motivo-correccion" name="motivo" type="text"
+                               maxlength="500" required placeholder="Ej: el año registrado no corresponde" />
+                    </div>
+                    <button type="submit" class="admin__boton">Guardar corrección</button>
+                </form>
+
+                <h3 class="admin__subtitulo">Anular el egreso</h3>
+                <p class="admin__ayuda">
+                    Use esta opción si el egreso se registró por error. El registro se conserva como historial y el alumno deja de aparecer como egresado.
+                </p>
+                <form method="post" asp-controller="Ficha" asp-action="AnularEgreso" asp-route-id="@Model.Id"
+                      data-ux-envio="Anulando el egreso…">
+                    <div class="acceso__campo">
+                        <label class="acceso__etiqueta" for="egreso-motivo-anulacion">Motivo de la anulación</label>
+                        <textarea class="acceso__input" id="egreso-motivo-anulacion" name="motivo" rows="2"
+                                  maxlength="500" required
+                                  placeholder="Ej: se registró el egreso por error; el alumno continúa en el colegio"></textarea>
+                    </div>
+                    <button type="submit" class="admin__boton"
+                            data-ux-confirmar="¿Anular este egreso? Queda registrado con su nombre, el motivo y la fecha.">
+                        Anular egreso
+                    </button>
+                </form>
+            }
+        }
+        else if (Model.PuedeRegistrarEgreso)
+        {
+            <h3 class="admin__subtitulo">Egreso de 8º básico</h3>
+            <p class="admin__ayuda">
+                El alumno terminó 8º básico@(Model.Matriculas.Count > 0 ? $" en {Model.Matriculas[0].Anio}" : "") y el egreso aún no está registrado.
+            </p>
+            <form method="post" asp-controller="Ficha" asp-action="Egresado" asp-route-id="@Model.Id"
+                  data-ux-envio="Registrando el egreso…">
+                <button type="submit" class="admin__boton">Registrar egreso de 8º básico</button>
+            </form>
+        }
+
+        @if (Model.PuedeVerConstancias && Model.Constancias.Count > 0)
+        {
+            <h3 class="admin__subtitulo">Constancias de egreso emitidas</h3>
+            <div class="tabla-envoltura" tabindex="0">
+                <table class="admin__tabla">
+                    <caption class="sr-only">Constancias de egreso emitidas, con folio, fecha y estado del texto.</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Folio</th>
+                            <th scope="col">Emitida</th>
+                            <th scope="col">Texto y firma</th>
+                            <th scope="col">Descargar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var constancia in Model.Constancias)
+                        {
+                            <tr>
+                                <td>@constancia.Folio</td>
+                                <td>@MarcelaPaz.Web.Servicios.HoraChile.AHoraLocal(constancia.EmitidaEn).ToString("dd-MM-yyyy HH:mm")</td>
+                                <td>@(constancia.Provisional ? "Provisional" : "Definitiva")</td>
+                                <td>
+                                    <a asp-controller="Constancias" asp-action="Descargar" asp-route-id="@constancia.Id">Descargar</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @if (Model.EgresosAnulados.Count > 0)
+        {
+            <h3 class="admin__subtitulo">Egresos anulados</h3>
+            <div class="tabla-envoltura" tabindex="0">
+                <table class="admin__tabla">
+                    <caption class="sr-only">Egresos anulados: año, registro, anulación y motivo.</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Año</th>
+                            <th scope="col">Registrado</th>
+                            <th scope="col">Anulado</th>
+                            <th scope="col">Quién lo anuló</th>
+                            <th scope="col">Motivo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var anulado in Model.EgresosAnulados)
+                        {
+                            <tr>
+                                <td>@anulado.Anio</td>
+                                <td>
+                                    @MarcelaPaz.Web.Servicios.HoraChile.AHoraLocal(anulado.RegistradoEn).ToString("dd-MM-yyyy HH:mm")
+                                    @(string.IsNullOrWhiteSpace(anulado.RegistradoPor) ? "" : $" · {anulado.RegistradoPor}")
+                                </td>
+                                <td>
+                                    @(anulado.AnuladoEn is DateTimeOffset cuando
+                                        ? MarcelaPaz.Web.Servicios.HoraChile.AHoraLocal(cuando).ToString("dd-MM-yyyy HH:mm")
+                                        : "—")
+                                </td>
+                                <td>@(string.IsNullOrWhiteSpace(anulado.AnuladoPor) ? "—" : anulado.AnuladoPor)</td>
+                                <td>@(anulado.MotivoAnulacion ?? "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
 
         @if (Model.Matriculas.Count == 0)
         {
@@ -692,71 +875,13 @@
             </div>
         }
 
-        @if (Model.NotasRetiro.Count > 0)
-        {
-            <h3 class="admin__subtitulo">Notas de retiro</h3>
-            <div class="tabla-envoltura" tabindex="0">
-                <table class="admin__tabla">
-                    <caption class="sr-only">Notas de retiro registradas: orden de alejamiento, retiro autorizado o no autorizado.</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">Situación</th>
-                            <th scope="col">Nota</th>
-                            <th scope="col">Vigencia</th>
-                            <th scope="col">Registrada</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var nota in Model.NotasRetiro)
-                        {
-                            <tr>
-                                <td>@nota.Etiqueta</td>
-                                <td>@nota.Detalle</td>
-                                <td>
-                                    @(nota.VigenteDesde?.ToString("dd-MM-yyyy") ?? "—")
-                                    @if (nota.VigenteHasta is DateOnly hasta)
-                                    {
-                                        <span> → @hasta.ToString("dd-MM-yyyy")</span>
-                                    }
-                                </td>
-                                <td>@nota.RegistradoEn.ToLocalTime().ToString("dd-MM-yyyy HH:mm")</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
+    </section>
 
-        @if (Model.PuedeNotaRetiro)
-        {
-            <h3 class="admin__subtitulo">Agregar nota de retiro</h3>
-            <form method="post" asp-action="AgregarNotaRetiro" asp-route-id="@Model.Id"
-                  data-ux-envio="Guardando la nota de retiro…">
-                <div class="acceso__campo">
-                    <label class="acceso__etiqueta" for="nota-retiro-tipo">Situación</label>
-                    <select class="acceso__input" id="nota-retiro-tipo" name="tipo" required>
-                        <option value="ORDEN_ALEJAMIENTO">Orden de alejamiento</option>
-                        <option value="AUTORIZADO">Retiro autorizado</option>
-                        <option value="NO_AUTORIZADO">Retiro no autorizado</option>
-                    </select>
-                </div>
-                <div class="acceso__campo">
-                    <label class="acceso__etiqueta" for="nota-retiro-detalle">Nota</label>
-                    <textarea class="acceso__input" id="nota-retiro-detalle" name="detalle" rows="3"
-                              maxlength="1000" required
-                              placeholder="Ej: orden judicial vigente; retiro sólo por el apoderado titular"></textarea>
-                </div>
-                <div class="acceso__campo">
-                    <label class="acceso__etiqueta" for="nota-retiro-vigencia">Vigente hasta (opcional)</label>
-                    <input class="acceso__input" id="nota-retiro-vigencia" name="vigenteHasta" type="date" />
-                </div>
-                <button type="submit" class="admin__boton admin__boton--primario">Guardar nota</button>
-            </form>
-        }
+    <section class="admin__tarjeta">
+        <h2 class="admin__titulo-seccion">Observaciones de situación familiar</h2>
 
         @if (Model.PuedeVerObservacionesFamiliares)
         {
-            <h3 class="admin__subtitulo">Observaciones de situación familiar</h3>
             @if (Model.ObservacionesFamiliares.Count == 0)
             {
                 <p class="admin__ayuda">Sin observaciones registradas.</p>
@@ -815,6 +940,145 @@
     </section>
 </div>
 
+<section class="admin__tarjeta" data-ux-grupo="retiro" role="tabpanel" id="panel-retiro"
+         aria-labelledby="pestana-retiro" tabindex="0">
+    <h2 class="admin__titulo-seccion">Retiro</h2>
+
+    @if (!Model.PuedeVerRetiro)
+    {
+        <p class="admin__ayuda">Su rol no incluye la consulta de las notas de retiro.</p>
+    }
+    else
+    {
+        @if (notaVigente is not null)
+        {
+            <div class="perfil__aviso">
+                <strong>Situación vigente: @notaVigente.Etiqueta</strong>
+                <p>@notaVigente.Detalle</p>
+                <p class="admin__ayuda">
+                    Desde @(notaVigente.VigenteDesde?.ToString("dd-MM-yyyy") ?? "—")
+                    @(notaVigente.VigenteHasta is DateOnly hastaVigente ? $"hasta {hastaVigente:dd-MM-yyyy}" : "sin vencimiento")
+                    · Registrada por @(string.IsNullOrWhiteSpace(notaVigente.RegistradoPorNombre) ? "—" : notaVigente.RegistradoPorNombre)
+                    el @notaVigente.RegistradoEn.ToLocalTime().ToString("dd-MM-yyyy HH:mm")
+                </p>
+                @if (Model.PuedeNotaRetiro)
+                {
+                    <form method="post" asp-action="LevantarNotaRetiro" asp-route-id="@Model.Id"
+                          data-ux-envio="Levantando la nota de retiro…">
+                        <input type="hidden" name="notaId" value="@notaVigente.Id" />
+                        <button type="submit" class="admin__boton"
+                                data-ux-confirmar="¿Levantar esta nota de retiro? Queda cerrada con la fecha de hoy y se conserva en el historial.">
+                            Levantar nota
+                        </button>
+                    </form>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="admin__ayuda">Sin situación de retiro vigente.</p>
+        }
+
+        @if (Model.PuedeNotaRetiro)
+        {
+            <h3 class="admin__subtitulo">Agregar nota de retiro</h3>
+            <form method="post" asp-action="AgregarNotaRetiro" asp-route-id="@Model.Id"
+                  data-ux-envio="Guardando la nota de retiro…">
+                <div class="acceso__campo">
+                    <label class="acceso__etiqueta" for="nota-retiro-tipo">Situación</label>
+                    <select class="acceso__input" id="nota-retiro-tipo" name="tipo" required>
+                        <option value="ORDEN_ALEJAMIENTO">Orden de alejamiento</option>
+                        <option value="AUTORIZADO">Retiro autorizado</option>
+                        <option value="NO_AUTORIZADO">Retiro no autorizado</option>
+                    </select>
+                </div>
+                <div class="acceso__campo">
+                    <label class="acceso__etiqueta" for="nota-retiro-detalle">Nota</label>
+                    <textarea class="acceso__input" id="nota-retiro-detalle" name="detalle" rows="3"
+                              maxlength="1000" required
+                              placeholder="Ej: orden judicial vigente; retiro sólo por el apoderado titular"></textarea>
+                </div>
+                <div class="acceso__campo">
+                    <label class="acceso__etiqueta" for="nota-retiro-vigencia">Vigente hasta (opcional)</label>
+                    <input class="acceso__input" id="nota-retiro-vigencia" name="vigenteHasta" type="date" />
+                </div>
+                <button type="submit" class="admin__boton admin__boton--primario">Guardar nota</button>
+            </form>
+        }
+
+        <h3 class="admin__subtitulo">Historial de notas de retiro</h3>
+        @if (Model.NotasRetiro.Count == 0)
+        {
+            <p class="admin__ayuda">Sin notas de retiro registradas.</p>
+        }
+        else
+        {
+            <div class="tabla-envoltura" tabindex="0">
+                <table class="admin__tabla">
+                    <caption class="sr-only">Historial de notas de retiro: situación, nota, vigencia, autor y estado.</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Situación</th>
+                            <th scope="col">Nota</th>
+                            <th scope="col">Vigencia</th>
+                            <th scope="col">Registrada por</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var nota in Model.NotasRetiro)
+                        {
+                            <tr>
+                                <td>@nota.Etiqueta</td>
+                                <td>@nota.Detalle</td>
+                                <td>
+                                    @(nota.VigenteDesde?.ToString("dd-MM-yyyy") ?? "—")
+                                    @if (nota.VigenteHasta is DateOnly hasta)
+                                    {
+                                        <span> → @hasta.ToString("dd-MM-yyyy")</span>
+                                    }
+                                </td>
+                                <td>
+                                    @(string.IsNullOrWhiteSpace(nota.RegistradoPorNombre) ? "—" : nota.RegistradoPorNombre)
+                                    <span class="admin__ayuda"> · @nota.RegistradoEn.ToLocalTime().ToString("dd-MM-yyyy HH:mm")</span>
+                                </td>
+                                <td>
+                                    @if (nota.EsVigente)
+                                    {
+                                        <span class="admin__chip admin__chip--alerta">Vigente</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin__chip">Cerrada</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (Model.PuedeNotaRetiro && nota.EsVigente)
+                                    {
+                                        <form method="post" asp-action="LevantarNotaRetiro" asp-route-id="@Model.Id"
+                                              data-ux-envio="Levantando la nota de retiro…">
+                                            <input type="hidden" name="notaId" value="@nota.Id" />
+                                            <button type="submit" class="admin__boton"
+                                                    data-ux-confirmar="¿Levantar esta nota de retiro? Queda cerrada con la fecha de hoy y se conserva en el historial.">
+                                                Levantar
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin__ayuda">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+</section>
+
 <section class="admin__tarjeta" data-ux-grupo="salud" role="tabpanel" id="panel-salud"
          aria-labelledby="pestana-salud" tabindex="0">
     <h2 class="admin__titulo-seccion">Salud y restricciones</h2>
@@ -837,20 +1101,6 @@
     <div class="perfil__dato">
         <span>Necesidades de atención</span>
         <strong>@(Model.NecesidadesAtencion ?? "—")</strong>
-    </div>
-    <div class="perfil__dato">
-        <span>Alergias</span>
-        <strong>@(Model.Alergias ?? "Sin alergias declaradas")</strong>
-    </div>
-    <div class="perfil__dato">
-        <span>Contacto ante urgencia sanitaria</span>
-        <strong>
-            @(Model.ContactoSanitarioNombre ?? "—")
-            @if (!string.IsNullOrWhiteSpace(Model.ContactoSanitarioTelefono))
-            {
-                <span> · @Model.ContactoSanitarioTelefono</span>
-            }
-        </strong>
     </div>
     }
 
@@ -925,7 +1175,7 @@
             <ul class="perfil__restricciones">
             @foreach (var d in Model.UltimasDosis)
             {
-                <li>@d.AdministradoEn.ToLocalTime().ToString("dd-MM-yyyy HH:mm") · @d.Medicamento · @d.Dosis @(string.IsNullOrWhiteSpace(d.Tens) ? "" : "· " + d.Tens)</li>
+                <li>@MarcelaPaz.Web.Servicios.HoraChile.AHoraLocal(d.AdministradoEn).ToString("dd-MM-yyyy HH:mm") · @d.Medicamento · @d.Dosis @(string.IsNullOrWhiteSpace(d.Tens) ? "" : "· " + d.Tens)</li>
             }
             </ul>
         }

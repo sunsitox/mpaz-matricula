@@ -4,14 +4,20 @@
 
 \begin{enumerate}[leftmargin=*,itemsep=0.2em]
 \item Abra la ficha del estudiante y pulse \textbf{Certificado alumno
-  regular}. Solo se emite si la matrícula está firmada, confirmada o validada.
-\item Complete los datos que pide el formulario. El portal asigna el folio y
-  el código de verificación.
+  regular}. Solo se emite con matrícula firmada, confirmada o validada (no
+  borrador ni anulada).
+\item Complete el propósito que pide el formulario. El portal asigna el folio
+  y el código de verificación.
 \item Descargue el PDF. Cada emisión queda registrada con su nombre y la
-  fecha.
+  fecha. El historial muestra los 50 más recientes.
 \end{enumerate}
 
-\subsection{Validar un certificado}
+Lo emite quien tiene creación o edición documental (\textbf{Secretaría}); la
+firma impresa es del cargo de \textbf{Dirección}, aunque no lo genere esa
+persona. Quien solo lee documentos ve el historial, pero el botón de emitir
+no le funciona.
+
+\subsection{Validar un certificado}\label{sec:validar-certificado}
 
 Quien recibe el certificado puede comprobarlo sin cuenta:
 
@@ -23,29 +29,54 @@ Quien recibe el certificado puede comprobarlo sin cuenta:
 
 Si un certificado se anula, la validación deja de reconocerlo.
 
-\section{Reportes}
+\section{Reportes}\label{sec:reportes}
 
 \captura{12-reportes}{0.95}{Reporte de matrículas con los filtros del año y curso.}
 
-Los reportes se descargan en CSV y cada descarga queda auditada:
+Se abren desde el botón \textbf{Reportes}, arriba a la derecha del listado de
+\textbf{Estudiantes}, y se ven en pantalla con el permiso de lectura general:
 
 \begin{itemize}[leftmargin=*,itemsep=0.2em]
-\item \textbf{Matrículas}: una fila por estudiante y año, con curso, estado y
-  fechas.
+\item \textbf{Matrículas}: una fila por estudiante y año, con curso, estado,
+  folio y documentos pendientes.
 \item \textbf{Faltantes}: los expedientes a los que les falta algún
-  documento.
+  documento (exige lectura documental).
+\item \textbf{Egresados por año}: los alumnos con egreso vigente de 8º básico,
+  con curso, RUN y fecha del registro (sección~\ref{sec:reporte-egresados}).
 \end{itemize}
 
-Para abrirlos en Excel, use la importación de datos y elija la coma como
-separador.
+La descarga en CSV exige el permiso de exportación y cada descarga queda
+auditada. Para abrirlos en Excel, use la importación de datos y elija la coma
+como separador.
 
-\section{Alertas}
+\subsection{Egresados por año}\label{sec:reporte-egresados}
+
+El reporte de egresados se abre desde el enlace \textbf{Ver egresados por año}
+del reporte de matrículas, o directo en \textbf{Reportes}.
+
+\begin{itemize}[leftmargin=*,itemsep=0.2em]
+\item El selector muestra sólo los años que tienen egresos vigentes, del más
+  reciente al más antiguo. Sin año elegido se abre el más reciente.
+\item Cada fila trae alumno, RUN, curso y fecha del registro. Arriba, un chip
+  por año muestra el total.
+\item Un egreso anulado no aparece: ni en las filas, ni en el total, ni en el
+  selector.
+\item Si el año elegido no tiene egresos, el reporte queda vacío con el aviso
+  correspondiente.
+\end{itemize}
+
+El botón \textbf{Descargar CSV} baja el año que está en pantalla. Usa el mismo
+permiso que la pantalla, y el archivo se abre en Excel con importación y coma
+como separador.
+
+\section{Alertas}\label{sec:alertas}
 
 \captura{10-alertas}{0.95}{Alertas de vencimiento de los próximos 30 días.}
 
 \textbf{Alertas} reúne las autorizaciones y las órdenes médicas vencidas y las
 que vencen dentro de los próximos 30 días. Primero aparece lo vencido y luego
-lo que vence antes.
+lo que vence antes. Cada rol ve solo su área: sin lectura de autorizaciones
+no ve autorizaciones, y sin lectura de medicación no ve órdenes médicas.
 
 El portal revisa los vencimientos \textbf{cada 15 minutos} y guarda un resumen
 de cada revisión. Las autorizaciones que pasan su fecha cambian solas a

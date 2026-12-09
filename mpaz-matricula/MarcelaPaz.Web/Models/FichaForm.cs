@@ -201,17 +201,6 @@ public class FichaForm
     public string? Medica3_Situacion { get; set; }
     public string? Medica3_Tratamiento { get; set; }
 
-    /// <summary>Alergias declaradas. Opcional: en blanco no aparece en la ficha impresa.</summary>
-    [StringLength(255, ErrorMessage = "Las alergias no pueden superar los 255 caracteres.")]
-    public string? Alergias { get; set; }
-
-    /// <summary>Persona a quien avisar ante una urgencia sanitaria.</summary>
-    [StringLength(150, ErrorMessage = "El contacto sanitario no puede superar los 150 caracteres.")]
-    public string? Contacto_Sanitario_Nombre { get; set; }
-
-    [StringLength(20, ErrorMessage = "El teléfono no puede superar los 20 caracteres.")]
-    public string? Contacto_Sanitario_Telefono { get; set; }
-
     // ¿Condición médica que amerite salir constantemente al baño? (Si / No)
     public string? SalidaBano { get; set; }
 

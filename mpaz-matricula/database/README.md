@@ -15,7 +15,7 @@ database/
   modulos/
     matricula/          Esquema de matrícula (implementado).
       instalacion/      01-estructura, 02-PL, 03-datos. Base nueva, en orden.
-      pasos/            01, 03, 04, 05, 06, 07. Fuente de mantenimiento.
+      pasos/            01 y 03 a 28. Fuente de mantenimiento.
       datos-prueba/     Sólo desarrollo: mocks y restablecer-a-usuarios.sql.
     asistencia/         Esquema de asistencia (semilla DDL, paso 10).
     _plantilla-modulo/  Esqueleto para copiar cuando se defina un módulo nuevo.

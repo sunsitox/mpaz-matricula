@@ -51,6 +51,26 @@ public class AlumnosController : Controller
     /// <summary>¿La sesión tiene el permiso de área indicado?</summary>
     private bool Puede(string area) => User.HasClaim("permiso", $"{area}:LEER");
 
+    /// <summary>Datos del egreso para la ficha, con el nombre de cada responsable.</summary>
+    private static PerfilAlumno.EgresoPerfil EgresoPerfil(
+        EgresoEstudiante egreso, IReadOnlyDictionary<int, string> nombres) =>
+        new()
+        {
+            Anio = egreso.Anio,
+            RegistradoEn = egreso.RegistradoEn,
+            RegistradoPor = nombres.GetValueOrDefault(egreso.RegistradoPor),
+            AnuladoEn = egreso.AnuladoEn,
+            AnuladoPor = egreso.AnuladoPor is int anuladoPor
+                ? nombres.GetValueOrDefault(anuladoPor)
+                : null,
+            MotivoAnulacion = egreso.MotivoAnulacion,
+            CorregidoEn = egreso.CorregidoEn,
+            CorregidoPor = egreso.CorregidoPor is int corregidoPor
+                ? nombres.GetValueOrDefault(corregidoPor)
+                : null,
+            MotivoCorreccion = egreso.MotivoCorreccion,
+        };
+
     [HttpGet]
     public async Task<IActionResult> Index(string? q, string? curso, string? estado, string? orden, string? dir, int? anio, bool pendientes = false, int pagina = 1, int tamano = 50)
     {
@@ -88,6 +108,15 @@ public class AlumnosController : Controller
         var delAnio = matriculas
             .GroupBy(m => m.EstudianteId)
             .ToDictionary(grupo => grupo.Key, grupo => grupo.First());
+
+        // Egresados: alumnos con un egreso vigente. Sólo cambia el estado de
+        // quien no tiene matrícula del año; el egreso no reemplaza una matrícula.
+        var idsEgresados = (await _db.EgresosEstudiante
+                .AsNoTracking()
+                .Where(e => e.AnuladoEn == null)
+                .Select(e => e.EstudianteId)
+                .ToListAsync())
+            .ToHashSet();
 
         // MAT-11: se marca como pendiente la matrícula sin ficha vigente o con
         // requisitos documentales todavía en PENDIENTE. Las dos consultas se
@@ -136,6 +165,7 @@ public class AlumnosController : Controller
                     Comuna = estudiante.Comuna?.Nombre,
                     SinFicha = matricula is not null && !conFicha.Contains(matricula.Id),
                     DocumentosPendientes = documentos,
+                    EsEgresado = matricula is null && idsEgresados.Contains(estudiante.Id),
                 };
             })
             .ToList();
@@ -162,18 +192,10 @@ public class AlumnosController : Controller
                 .Distinct()
                 .OrderBy(nombre => nombre, StringComparer.CurrentCulture)
                 .ToList(),
-            Estados = todos
-                .Where(a => a.TieneMatricula)
-                .Select(a => a.Estado!)
-                .Distinct()
-                .OrderBy(nombre => nombre)
-                .ToList(),
+            // Estados de matrícula, «Egresado» y «Sin matrícula», cada uno sólo
+            // si hay alumnos que lo cumplen.
+            Estados = EstadosListado.Opciones(todos),
         };
-
-        if (todos.Any(a => !a.TieneMatricula))
-        {
-            filtro.Estados.Add("Sin matrícula");
-        }
 
         var filas = todos.AsEnumerable();
 
@@ -201,10 +223,7 @@ public class AlumnosController : Controller
             filas = filas.Where(a => a.Curso == filtro.Curso);
         }
 
-        if (filtro.Estado is not null)
-        {
-            filas = filas.Where(a => a.EstadoTexto == filtro.Estado);
-        }
+        filas = EstadosListado.Filtrar(filas, filtro.Estado);
 
         if (filtro.SoloPendientes)
         {
@@ -392,14 +411,61 @@ public class AlumnosController : Controller
 
         var vigente = matriculas.FirstOrDefault(m => m.Anio == anioConsulta);
 
-        // Egresado de 8º básico: la última matrícula no anulada fue en el último
-        // nivel del colegio y no hay matrícula del año consultado (terminó y no
-        // renovó). Se deriva; no hay columna propia.
+        // Egreso de 8º básico: el registro formal fija el año, la fecha y quien
+        // lo registró. Si aún no se registró, se deriva de la última matrícula
+        // no anulada (último nivel del colegio y sin matrícula del año).
+        var egresos = await _db.EgresosEstudiante
+            .AsNoTracking()
+            .Where(e => e.EstudianteId == id)
+            .OrderByDescending(e => e.RegistradoEn)
+            .ThenByDescending(e => e.Id)
+            .ToListAsync();
+
+        // Un solo egreso vigente; los anulados se conservan como historial.
+        var egreso = egresos.FirstOrDefault(e => e.AnuladoEn is null);
+
+        var idsFuncionariosEgreso = egresos
+            .SelectMany(e => new[] { e.RegistradoPor, e.AnuladoPor, e.CorregidoPor })
+            .Where(funcionario => funcionario is not null)
+            .Select(funcionario => funcionario!.Value)
+            .Distinct()
+            .ToList();
+
+        var nombresEgreso = idsFuncionariosEgreso.Count == 0
+            ? new Dictionary<int, string>()
+            : await _db.Funcionarios
+                .AsNoTracking()
+                .Where(f => idsFuncionariosEgreso.Contains(f.Id))
+                .ToDictionaryAsync(f => f.Id, f => f.Nombre);
+
+        // Constancias de egreso emitidas: se pueden volver a descargar mientras
+        // el egreso siga vigente.
+        var constancias = await _db.ConstanciasEgreso
+            .AsNoTracking()
+            .Where(c => c.EstudianteId == id && c.AnuladoEn == null)
+            .OrderByDescending(c => c.Id)
+            .Take(10)
+            .ToListAsync();
+
         var ultimaNoAnulada = matriculas.FirstOrDefault(m => m.Estado != "ANULADA");
 
-        var esEgresado = ultimaNoAnulada is not null
-            && ultimaNoAnulada.Anio < anioConsulta.Value
+        var ultimoCursoEsOctavo = ultimaNoAnulada is not null
             && NivelesCurso.EsUltimo(NivelesCurso.DesdeNombre(ultimaNoAnulada.Curso?.Nombre));
+
+        // Si hay registro, manda el registro: vigente es egresado y anulado no lo
+        // es, aunque la última matrícula sea de 8º. Sin registro se deriva.
+        var esEgresado = egresos.Count > 0
+            ? egreso is not null
+            : ultimoCursoEsOctavo && ultimaNoAnulada!.Anio < anioConsulta.Value;
+
+        // Registrar el egreso sin pasar por «Renovar»: el alumno ya terminó 8º en
+        // un año anterior y no tiene un egreso vigente.
+        var anioActivo = await _anios.ActivoAsync();
+
+        var puedeRegistrarEgreso = User.HasClaim("permiso", "EGRESO:CREAR")
+            && egreso is null
+            && ultimoCursoEsOctavo
+            && ultimaNoAnulada!.Anio < (anioActivo ?? anioConsulta.Value);
 
         var ficha = vigente is null
             ? null
@@ -558,6 +624,22 @@ public class AlumnosController : Controller
                 .Where(f => idsTens.Contains(f.Id))
                 .ToDictionaryAsync(f => f.Id, f => (string?)f.Nombre);
 
+        // Quién registró cada nota de retiro (UTP/Convivencia): se muestra en
+        // la ficha para saber quién la escribió y cuándo.
+        var idsNotasRetiro = notasRetiro
+            .Select(n => n.RegistradoPor)
+            .Where(id => id is int)
+            .Select(id => id!.Value)
+            .Distinct()
+            .ToList();
+
+        var nombresNotasRetiro = idsNotasRetiro.Count == 0
+            ? new Dictionary<int, string>()
+            : await _db.Funcionarios
+                .AsNoTracking()
+                .Where(f => idsNotasRetiro.Contains(f.Id))
+                .ToDictionaryAsync(f => f.Id, f => f.Nombre);
+
         var perfil = new PerfilAlumno
         {
             Anio = anioConsulta.Value,
@@ -613,12 +695,18 @@ public class AlumnosController : Controller
             NotasRetiro = notasRetiro
                 .Select(n => new PerfilAlumno.NotaRetiroPerfil
                 {
+                    Id = n.Id,
                     Tipo = n.Tipo,
                     Etiqueta = EtiquetaNotaRetiro(n.Tipo),
                     Detalle = n.Detalle,
                     VigenteDesde = n.VigenteDesde,
                     VigenteHasta = n.VigenteHasta,
+                    RegistradoPorNombre = n.RegistradoPor is int autorId
+                        ? nombresNotasRetiro.GetValueOrDefault(autorId)
+                        : null,
                     RegistradoEn = n.RegistradoEn,
+                    EsVigente = (n.VigenteDesde is null || n.VigenteDesde <= hoy)
+                        && (n.VigenteHasta is null || n.VigenteHasta >= hoy),
                 })
                 .ToList(),
             PuedeNotaRetiro = puedeNotaRetiro,
@@ -660,12 +748,6 @@ public class AlumnosController : Controller
             PieParticipa = apoyo?.ParticipaPie,
             PieDiagnostico = apoyo?.TieneDiagnostico,
             PieApoyos = apoyo?.ApoyosInformados,
-            Alergias = situaciones
-                .Where(s => s.Tipo == "ALERGIA")
-                .Select(s => s.Descripcion)
-                .FirstOrDefault(),
-            ContactoSanitarioNombre = salud?.ContactoSanitarioNombre,
-            ContactoSanitarioTelefono = salud?.ContactoSanitarioTelefono,
             Versiones = versiones
                 .Select(v => new PerfilAlumno.VersionPerfil
                 {
@@ -750,6 +832,25 @@ public class AlumnosController : Controller
             // Tras una anulación se permite iniciar una matrícula nueva: el
             // índice único de la base ignora las anuladas.
             EsEgresado = esEgresado,
+            Egreso = egreso is null ? null : EgresoPerfil(egreso, nombresEgreso),
+            EgresosAnulados = egresos
+                .Where(e => e.AnuladoEn is not null)
+                .Select(e => EgresoPerfil(e, nombresEgreso))
+                .ToList(),
+            PuedeEditarEgreso = User.HasClaim("permiso", "EGRESO:EDITAR"),
+            PuedeRegistrarEgreso = puedeRegistrarEgreso,
+            PuedeEmitirConstancia = egreso is not null && User.HasClaim("permiso", "EGRESO:CREAR"),
+            PuedeVerConstancias = User.HasClaim("permiso", "EGRESO:LEER")
+                || User.HasClaim("permiso", "EGRESO:CREAR"),
+            Constancias = constancias
+                .Select(c => new PerfilAlumno.ConstanciaPerfil
+                {
+                    Id = c.Id,
+                    Folio = c.Folio,
+                    EmitidaEn = c.EmitidoEn,
+                    Provisional = c.Provisional,
+                })
+                .ToList(),
             // El asistente se abre mientras la matrícula del año no esté cerrada:
             // un borrador se completa con los datos del estudiante y una anulada
             // se reemplaza. Con ficha ya generada el camino es «Corregir ficha».
@@ -761,6 +862,7 @@ public class AlumnosController : Controller
             UbicacionOriginalFisico = ficha?.UbicacionOriginalFisico,
             EstadoValidacion = ficha?.EstadoValidacion ?? "PENDIENTE",
             ObservacionValidacion = ficha?.ObservacionValidacion,
+            FechaFirmaFicha = ficha?.FechaFirma,
             FichaFirmadaDocumentoId = fichaFirmada?.Id,
             FichaFirmadaNombre = fichaFirmada?.NombreOriginal,
             FichaFirmadaSubidaEn = fichaFirmada?.SubidoEn,
@@ -1448,13 +1550,13 @@ public class AlumnosController : Controller
         if (!tiposValidos.Contains(tipoLimpio))
         {
             TempData["Aviso"] = "Seleccione una situación de retiro válida.";
-            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-general-contactos");
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-retiro");
         }
 
         if (string.IsNullOrWhiteSpace(detalle))
         {
             TempData["Aviso"] = "Escriba el detalle de la nota de retiro.";
-            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-general-contactos");
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-retiro");
         }
 
         var funcionarioId = int.TryParse(User.FindFirstValue("funcionario_id"), out var valor)
@@ -1464,7 +1566,7 @@ public class AlumnosController : Controller
         if (funcionarioId is null)
         {
             TempData["Aviso"] = "Inicie sesión como funcionario para registrar la nota de retiro.";
-            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-general-contactos");
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-retiro");
         }
 
         var nota = new NotaRetiro
@@ -1494,7 +1596,63 @@ public class AlumnosController : Controller
 
         TempData["Notificacion"] = "Nota de retiro registrada.";
 
-        return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-general-contactos");
+        return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-retiro");
+    }
+
+    /// <summary>
+    /// Levanta (cierra) una nota de retiro vigente: fija su VigenteHasta en
+    /// hoy. No borra la nota; queda en el historial como cerrada. La escriben
+    /// UTP/Convivencia con RETIRO:EDITAR y queda auditada.
+    /// </summary>
+    [HttpPost]
+    [Authorize(Policy = PermisoPolicyProvider.Prefijo + "RETIRO:EDITAR")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> LevantarNotaRetiro(int id, int notaId)
+    {
+        var nota = await _db.NotasRetiro
+            .FirstOrDefaultAsync(n => n.Id == notaId && n.EstudianteId == id);
+
+        if (nota is null)
+        {
+            TempData["Aviso"] = "La nota de retiro no existe para este estudiante.";
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-retiro");
+        }
+
+        var hoy = DateOnly.FromDateTime(DateTime.Today);
+
+        if (nota.VigenteHasta is DateOnly hasta && hasta < hoy)
+        {
+            TempData["Aviso"] = "La nota ya venció; no hay nada que levantar.";
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-retiro");
+        }
+
+        var funcionarioId = int.TryParse(User.FindFirstValue("funcionario_id"), out var valor)
+            ? valor
+            : (int?)null;
+
+        if (funcionarioId is null)
+        {
+            TempData["Aviso"] = "Inicie sesión como funcionario para levantar la nota de retiro.";
+            return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-retiro");
+        }
+
+        await _escritura.EjecutarAsync(funcionarioId.Value, ct =>
+        {
+            nota.VigenteHasta = hoy;
+            return Task.CompletedTask;
+        }, HttpContext.RequestAborted);
+
+        await _auditoria.RegistrarAsync(
+            "EDITAR",
+            "RETIRO",
+            "nota_retiro",
+            detalle: "{\"evento\":\"nota_retiro_levantada\"}",
+            estudianteId: id,
+            recursoId: nota.Id);
+
+        TempData["Notificacion"] = "Nota de retiro levantada.";
+
+        return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-retiro");
     }
 
     /// <summary>
@@ -1590,10 +1748,8 @@ public class AlumnosController : Controller
             return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-medicacion");
         }
 
-        if (!DateTimeOffset.TryParse(administradoEn, out var cuando))
-        {
-            cuando = DateTimeOffset.Now;
-        }
+        // La fecha del formulario es hora de Chile, aunque el servidor esté en UTC.
+        var cuando = HoraChile.Interpretar(administradoEn);
 
         try
         {

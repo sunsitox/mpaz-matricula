@@ -3,8 +3,9 @@
 **19-11-2026 · Documento de trabajo (actualizado 26-11-2026).** Contiene *sólo* lo que
 queda pendiente o inconcluso. Todo lo ya resuelto —UTP y Convivencia como
 perfiles separados; firmante del certificado (subrogante, cargo «Director»);
-documentos obligatorios retirados del alcance (26-11-2026); conservación sin borrar
-expediente ni auditoría (por ley se conservan) y poda de alertas a 24 meses (dec. 13); observaciones
+documentos obligatorios retirados del alcance (26-11-2026); conservación con plazos
+propios (dec. 14 y 15: constancia académica permanente, expediente 5 años tras el egreso,
+auditoría y alertas 12 meses); observaciones
 de situación familiar (área `SITUACION_FAMILIAR`, dec. 19 por defecto); notas
 de retiro (UTP y Convivencia escriben, Secretaría e Inspectoría leen);
 Pre-kínder/Kínder sin letra— quedó aplicado en desarrollo y **no se repite
@@ -16,14 +17,18 @@ valida y exporta; Inspectoría lee y edita; PIE lee; UTP lee y exporta; Conviven
 TENS y Docente leen. La autorización de paracetamol vive en la ficha de matrícula y
 la responde el apoderado. El formato del certificado de alumno regular está aprobado.
 Los documentos obligatorios se retiran del alcance (se definen caso a caso) y la
-conservación de datos no se planifica: por ley se conservan.
+conservación de datos ya tiene plazos propuestos (dec. 14 y 15, `docs/revision-ley-21719.md` §4),
+pendientes de firma del sostenedor.
 
 | # | Qué falta | Propuesta por defecto (aplicada en desarrollo) | Pendiente del colegio |
 | --- | --- | --- | --- |
-| 1 | **Matriz de permisos en la base del colegio** | La matriz vigente en el repositorio (ver `docs/roles-permisos-actuales.md`) | Aprobarla y cargarla en la base del colegio, con respaldo previo. Sin ella, las pantallas responden 403 tras el login. |
-| 2 | **Protocolo de medicación por TENS** (MAT-05), custodia y qué hacer si el TENS no está (dec. 3) | Medicación habilitada el 25-11-2026 por orden expresa (`Medicacion:Habilitada=true`) | Protocolo escrito aprobado (sigue pendiente). |
-| 3 | **Textos legales de autorizaciones** de imagen y convivencia (dec. 4) | Texto vigente guardado como «Pendiente de aprobación (Dirección)», versión 1 | Aprobación con nombre de quien aprueba. |
+| 1 | **Matriz de permisos en la base del colegio** | Matriz vigente aprobada como base (ver `docs/roles-permisos-actuales.md`); seguirá ajustándose por implementaciones aún no aplicadas del todo | Cargarla en la base del colegio, con respaldo previo. Sin ella, las pantallas responden 403 tras el login. |
+| 2 | **Protocolo de medicación por TENS** (MAT-05), custodia y qué hacer si el TENS no está (dec. 3) | Medicación habilitada el 25-11-2026 por orden expresa (`Medicacion:Habilitada=true`); información del TENS ya recibida | Protocolo en formalización (ya no bloqueado por el colegio; no se marca como listo). |
+| 3 | **Textos legales de autorizaciones** de imagen y convivencia (dec. 4) | Textos vigentes aprobados verbalmente (se mantienen como están) | Formalización en papel pendiente (nombre y firma de quien aprueba). |
 | 5 | **Observaciones de situación familiar** (dec. 19, en detalle) | Área propia `SITUACION_FAMILIAR`; UTP y Convivencia leen/crean/editan, Dirección lee; sin adjuntos | Decidir si llevarán adjuntos (`documento_id`) y quién los autoriza. |
 | 6 | **Ficha médica del personal de 7 secciones** | Ficha médica general implementada en el apartado *Personal* (UTP + Dirección) | Entregar los campos por sección de la ficha oficial; al recibirla se implementa. |
-| 7 | **Cumplimiento legal** (hoy Ley 19.628; Ley 21.719 desde el 15-10-2027 por la Ley 21.855) | Revisión completa en `docs/revision-legal-portal-mpaz.md` (14 hallazgos): base de licitud por categoría, consentimiento de salud/PIE/judicial, aviso, derechos, retención y contratos con Neon/Cloudflare | Aprobar la base de licitud de cada dato, el texto de aviso y consentimiento, la tabla de retención y el alcance de la ficha médica escolar. Dictamen sobre el art. 16 bis antes de habilitar medicación. La conservación indefinida es una decisión del sostenedor, no una obligación legal. |
+| 7 | **Cumplimiento legal** (hoy Ley 19.628; Ley 21.719 desde el 15-10-2027 por la Ley 21.855) | Revisión completa en `docs/revision-legal-portal-mpaz.md` (14 hallazgos): base de licitud por categoría, consentimiento de salud/PIE/judicial, aviso, derechos, retención y contratos con Neon/Cloudflare | Aprobar la base de licitud de cada dato, el texto de aviso y consentimiento, la tabla de retención (ya vigente en `docs/politica-retencion-datos.md`, sobre §4 de `docs/revision-ley-21719.md`, dec. 14 y 15) y el alcance de la ficha médica escolar. Dictamen sobre el art. 16 bis antes de habilitar medicación. La conservación indefinida es una decisión del sostenedor, no una obligación legal. |
 | 8 | **Membrete del certificado de alumno regular** | Folio, código de validación pública y 30 días; firmante subrogante con cargo «Director» | El formato está aprobado (26-11-2026). Falta precisar el dato identificatorio del colegio que debe aparecer y hacerlo más visible. |
+| 9 | **Constancia de egreso de 8º básico** | PDF emitido con folio `CEG-año-id` y marca visible «Texto y firma provisionales» mientras falte la definición | Texto y firma oficiales, si lleva código de verificación en línea como el certificado de alumno regular, y quién puede emitirla (hoy `EGRESO:CREAR`). |
+| 10 | **Permiso del egreso para Dirección** | Dirección lee el egreso; Secretaría e Inspectoría lo registran, corrigen y anulan (`EGRESO:LEER/CREAR/EDITAR`) | Decidir si Dirección también registra, corrige y anula el egreso. |
+| 11 | **Reporte de egresados por año** | Pantalla `/Reportes/Egresados` con descarga CSV, mismo permiso `EGRESO:LEER` para ver y descargar; no lista egresos anulados | Decidir si la descarga exige un permiso aparte (`EXPORTAR`, como los otros reportes) y si los anulados se listan como historial aparte. |

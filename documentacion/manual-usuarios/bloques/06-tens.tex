@@ -1,32 +1,88 @@
-\section{TENS: medicación}
+\section{Enfermería escolar: atenciones y medicación}\label{sec:tens}
 
-El rol TENS registra la administración de medicamentos en el colegio. Solo se
-puede registrar una dosis si existe una \textbf{orden médica vigente} para ese
-estudiante y ese medicamento.
+El rol TENS trabaja desde el m\'odulo \textbf{Enfermer\'ia} del men\'u, sin abrir
+la ficha completa del estudiante. El panel muestra solo lo necesario para
+atender: identidad, curso, alertas de salud vigentes y a qui\'en llamar. Solo
+un TENS registra atenciones y dosis; los dem\'as roles autorizados solo miran.
 
-\subsection{Ver la información de salud}
+\captura{20-tens-panel}{0.95}{Panel de Enfermer\'ia: lista de estudiantes con sus alertas y el bot\'on Atender.}
+
+\subsection{Lista de estudiantes}\label{sec:tens-lista}
 
 \begin{enumerate}[leftmargin=*,itemsep=0.2em]
-\item Entre a \textbf{Estudiantes} y busque al estudiante.
-\item Abra la pestaña \textbf{Salud}: situación médica declarada, alergias,
-  salida al baño y contacto de emergencia.
+\item La lista parte ordenada por riesgo: primero alergias, luego salud o
+  medicaci\'on vigente, luego atendidos hoy.
+\item Las columnas \textbf{Estudiante}, \textbf{Curso}, \textbf{Alertas} y
+  \textbf{Atenciones hoy} se ordenan pulsando su encabezado; la flecha indica
+  el sentido del orden.
+\item Bajo los encabezados est\'an los filtros: nombre, curso y alerta
+  (\textbf{Todas}, \textbf{Con alerta de salud}, \textbf{Medicaci\'on vigente},
+  \textbf{Atendidos hoy}). Se aplican con \textbf{Filtrar} y se quitan con
+  \textbf{Limpiar}.
+\item Cada fila marca \textbf{Alergia}, \textbf{Salud} y \textbf{Medicaci\'on
+  vigente}; si no hay nada, dice \textbf{Sin alertas}. La columna
+  \textbf{Atenciones hoy} cuenta las atenciones ya registradas en el d\'ia.
+\item \textbf{Atender} abre la ficha de ese estudiante (siguiente secci\'on).
 \end{enumerate}
 
-\captura{16-tens-estudiantes}{0.95}{Búsqueda del estudiante desde el rol TENS.}
-
-\captura{17-tens-salud}{0.95}{Pestaña de salud: lo declarado por el apoderado en la ficha.}
-
-\subsection{Registrar una dosis}
+\subsection{Atender a un estudiante}\label{sec:tens-atender}
 
 \begin{enumerate}[leftmargin=*,itemsep=0.2em]
-\item Con la orden médica a la vista, registre la dosis indicando la hora y la
-  cantidad administrada.
-\item El portal deja el registro en la auditoría: no se puede editar ni
-  borrar después.
+\item Arriba, la cabecera con nombre, curso y las alertas vigentes, y el bot\'on
+  \textbf{+ Registrar nueva atenci\'on}.
+\item Si hay alergias declaradas, una franja destacada las muestra antes que
+  cualquier otra cosa.
+\item A la derecha, en vertical: \textbf{Llamar ahora} (contacto principal con
+  tel\'efono directo y los dem\'as contactos), \textbf{Salud a tener en cuenta}
+  (situaciones, necesidades de atenci\'on, salida al ba\~no, contacto sanitario)
+  y \textbf{Medicaci\'on vigente}.
+\item Debajo del bot\'on de registro queda el \textbf{historial} de atenciones y
+  dosis, con fecha, tipo, qui\'en lo registr\'o y un bot\'on \textbf{Ver} que
+  abre el detalle completo del registro.
+\end{enumerate}
+
+\captura{21-tens-atender}{0.95}{Ficha Atender: registro, contactos, salud, medicaci\'on e historial.}
+
+La ficha completa sigue en \textbf{Estudiantes}: el panel de Enfermer\'ia no la
+reemplaza ni la abre.
+
+\subsection{Lo que el TENS ve en Estudiantes}\label{sec:tens-estudiantes}
+
+Como el TENS tambi\'en tiene lectura general, puede buscar en
+\textbf{Estudiantes} igual que Secretar\'ia (secci\'on~\ref{sec:buscar}) y abrir
+la pesta\~na \textbf{Salud} de la ficha: situaci\'on m\'edica declarada, alergias,
+salida al ba\~no y contacto de emergencia. Es solo lectura.
+
+\captura{16-tens-estudiantes}{0.95}{Listado de estudiantes visto desde el rol TENS.}
+
+\captura{17-tens-salud}{0.95}{Pesta\~na Salud de la ficha: lo declarado por el apoderado en la matr\'icula.}
+
+\subsection{Registrar una atenci\'on del libro}\label{sec:tens-atencion}
+
+\begin{enumerate}[leftmargin=*,itemsep=0.2em]
+\item Pulse \textbf{+ Registrar nueva atenci\'on}: se abre una ventana sobre la
+  ficha, sin perder de vista los datos del estudiante.
+\item Revise la \textbf{fecha y hora} (viene la del momento) y escriba el
+  \textbf{motivo (por qu\'e lleg\'o)}.
+\item En \textbf{tratamiento aplicado} describa lo que hizo, la evoluci\'on y lo
+  que deba saber quien lea el libro. Los botones \textbf{N} y \textbf{K}
+  resaltan en negrita o cursiva la selecci\'on.
+\item Pulse \textbf{Registrar atenci\'on}. El registro es solo-inserci\'on: no se
+  puede editar ni borrar despu\'es, y queda en la auditor\'ia.
+\end{enumerate}
+
+\subsection{Registrar una dosis}\label{sec:tens-dosis}
+
+\begin{enumerate}[leftmargin=*,itemsep=0.2em]
+\item El bloque \textbf{+ Registrar dosis} aparece solo si el estudiante tiene
+  una orden m\'edica \textbf{VIGENTE} y la sesi\'on tiene permiso para
+  registrarla.
+\item Elija la prescripci\'on, confirme la hora y anote las incidencias, si las
+  hubo.
 \item Si no hay orden vigente, el portal no permite registrar: hay que pedir
   la receta actualizada.
 \end{enumerate}
 
-\pendiente{Mientras el colegio no apruebe por escrito el protocolo de
-medicación, la habilitación sigue siendo una orden expresa de Dirección y no
-un procedimiento institucional.}
+\nota{La habilitaci\'on de medicaci\'on sigue siendo una orden expresa de Direcci\'on mientras el
+protocolo TENS termina su formalizaci\'on: ya no est\'a bloqueado por el colegio, pero tampoco
+se marca como procedimiento cerrado.}

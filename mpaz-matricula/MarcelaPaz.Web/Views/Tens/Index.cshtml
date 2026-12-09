@@ -1,0 +1,222 @@
+@model MarcelaPaz.Web.Models.TensPanel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Enfermería";
+    var ord = Model.Orden ?? "prioridad";
+    var etiquetaEstudiantes = Model.TotalEstudiantes == 1 ? "estudiante" : "estudiantes";
+    string Sig(string asc) => ord == asc ? asc.Replace("_asc", "_desc") : asc;
+    string Marca(string asc) => ord == asc ? " ▲" : (ord == asc.Replace("_asc", "_desc") ? " ▼" : "");
+    string Aria(string asc) => ord == asc ? "ascending" : (ord == asc.Replace("_asc", "_desc") ? "descending" : "none");
+
+    // Los enlaces de página conservan los filtros y el orden activos.
+    Func<int, string> enlacePagina = numero => Url.Action("Index", new
+    {
+        q = Model.Busqueda,
+        curso = Model.Curso,
+        alerta = Model.Alerta,
+        orden = ord,
+        pagina = numero,
+    })!;
+
+    // Ventana compacta de páginas: 1 … actual-1, actual, actual+1 … última.
+    var paginas = new List<int?>();
+    if (Model.TotalPaginas > 1)
+    {
+        var numeros = new SortedSet<int> { 1, Model.TotalPaginas };
+        for (var n = Model.Pagina - 1; n <= Model.Pagina + 1; n++)
+        {
+            if (n >= 1 && n <= Model.TotalPaginas)
+            {
+                numeros.Add(n);
+            }
+        }
+        var anterior = 0;
+        foreach (var n in numeros)
+        {
+            if (anterior > 0 && n - anterior > 1)
+            {
+                paginas.Add(null);
+            }
+            paginas.Add(n);
+            anterior = n;
+        }
+    }
+}
+
+<div class="admin__tarjeta" id="tens-resultado" data-ux-region="Panel Enfermería">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
+        <div style="max-width:46rem;">
+            <h1 class="admin__titulo-seccion">Enfermería escolar</h1>
+            <p class="admin__ayuda">Libro de atenciones y dosis. Pulse «Atender» para ver la ficha de un estudiante y registrar.</p>
+        </div>
+    </div>
+
+    @{ var conFiltros = !string.IsNullOrWhiteSpace(Model.Busqueda) || !string.IsNullOrWhiteSpace(Model.Curso) || (Model.Alerta is not null and not "todos"); }
+    <p class="tens__conteo" role="status">
+        @if (Model.TotalPaginas > 1)
+        {
+            <text>Mostrando <strong>@Model.Desde–@Model.Hasta</strong> de <strong>@Model.TotalEstudiantes</strong> @etiquetaEstudiantes</text>
+        }
+        else
+        {
+            <strong>@Model.TotalEstudiantes</strong> <text>@etiquetaEstudiantes</text>
+        }
+        @if (conFiltros)
+        {
+            <span class="admin__ayuda">con filtros aplicados · <a asp-action="Index" asp-route-orden="@ord">Limpiar</a></span>
+        }
+    </p>
+
+    @if (Model.TotalEstudiantes == 0 && string.IsNullOrWhiteSpace(Model.Busqueda) && string.IsNullOrWhiteSpace(Model.Curso) && (Model.Alerta is null or "todos"))
+    {
+        <p class="admin__ayuda">No hay estudiantes matriculados este año.</p>
+    }
+    else
+    {
+        <form method="get" asp-action="Index" data-ux-tabla="tens-resultado">
+            <input type="hidden" name="orden" value="@ord" />
+            <input type="hidden" name="pagina" value="1" />
+            <div class="tabla-envoltura" tabindex="0">
+                <table class="admin__tabla tens__tabla">
+                    <caption class="sr-only">Estudiantes para atención de enfermería. Use los filtros bajo cada encabezado y pulse los encabezados para ordenar.</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" aria-sort="@Aria("nombre_asc")">
+                                <a class="tens__orden" asp-action="Index" asp-route-q="@Model.Busqueda" asp-route-curso="@Model.Curso" asp-route-alerta="@Model.Alerta" asp-route-orden="@Sig("nombre_asc")">Estudiante<span aria-hidden="true">@Marca("nombre_asc")</span></a>
+                            </th>
+                            <th scope="col" aria-sort="@Aria("curso_asc")">
+                                <a class="tens__orden" asp-action="Index" asp-route-q="@Model.Busqueda" asp-route-curso="@Model.Curso" asp-route-alerta="@Model.Alerta" asp-route-orden="@Sig("curso_asc")">Curso<span aria-hidden="true">@Marca("curso_asc")</span></a>
+                            </th>
+                            <th scope="col" aria-sort="@Aria("senales_asc")">
+                                <a class="tens__orden" asp-action="Index" asp-route-q="@Model.Busqueda" asp-route-curso="@Model.Curso" asp-route-alerta="@Model.Alerta" asp-route-orden="@Sig("senales_asc")">Alertas<span aria-hidden="true">@Marca("senales_asc")</span></a>
+                            </th>
+                            <th scope="col" aria-sort="@(ord == "hoy_desc" ? "descending" : (ord == "hoy_asc" ? "ascending" : "none"))">
+                                <a class="tens__orden" asp-action="Index" asp-route-q="@Model.Busqueda" asp-route-curso="@Model.Curso" asp-route-alerta="@Model.Alerta" asp-route-orden="@(ord == "hoy_desc" ? "hoy_asc" : "hoy_desc")">Atenciones hoy<span aria-hidden="true">@(ord == "hoy_desc" ? " ▼" : (ord == "hoy_asc" ? " ▲" : ""))</span></a>
+                            </th>
+                            <th scope="col"><span class="sr-only">Acciones</span></th>
+                        </tr>
+                        <tr class="tens__filtros">
+                            <th scope="col">
+                                <label class="sr-only" for="tens-q">Filtrar por estudiante</label>
+                                <input class="acceso__input tens__filtro" id="tens-q" name="q" type="search" value="@Model.Busqueda"
+                                       placeholder="Nombre…" autocomplete="off" />
+                            </th>
+                            <th scope="col">
+                                <label class="sr-only" for="tens-curso">Filtrar por curso</label>
+                                <select class="acceso__input tens__filtro" id="tens-curso" name="curso">
+                                    <option value="">Todos</option>
+                                    @foreach (var curso in Model.Cursos)
+                                    {
+                                        <option value="@curso" selected="@(Model.Curso == curso)">@curso</option>
+                                    }
+                                </select>
+                            </th>
+                            <th scope="col">
+                                <label class="sr-only" for="tens-alerta">Filtrar por alerta</label>
+                                <select class="acceso__input tens__filtro" id="tens-alerta" name="alerta">
+                                    <option value="todos" selected="@(Model.Alerta == "todos")">Todas</option>
+                                    <option value="alerta" selected="@(Model.Alerta == "alerta")">⚠ Con alerta de salud</option>
+                                    <option value="medicacion" selected="@(Model.Alerta == "medicacion")">Medicación vigente</option>
+                                    <option value="hoy" selected="@(Model.Alerta == "hoy")">Atendidos hoy</option>
+                                </select>
+                            </th>
+                            <th scope="col" colspan="2">
+                                <span class="tens__filtros-acciones">
+                                    <button type="submit" class="admin__boton admin__boton--primario">Filtrar</button>
+                                    <a asp-action="Index" asp-route-orden="@ord" class="alumnos__limpiar">Limpiar</a>
+                                </span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var e in Model.Estudiantes)
+                    {
+                        <tr>
+                            <td>@e.Nombre</td>
+                            <td>@(string.IsNullOrWhiteSpace(e.Curso) ? "—" : e.Curso)</td>
+                            <td>
+                                @if (e.TieneAlergia)
+                                {
+                                    <span class="admin__chip admin__chip--alerta" title="Alergia declarada en la matrícula">⚠ Alergia</span>
+                                }
+                                @if (e.TieneSituacionMedica)
+                                {
+                                    <span class="admin__chip admin__chip--salud" title="Situación médica declarada; el detalle está en la ficha">Salud</span>
+                                }
+                                @if (e.ConPrescripcionVigente)
+                                {
+                                    <span class="admin__chip admin__chip--med" title="Tiene prescripción médica vigente">Medicación vigente</span>
+                                }
+                                @if (!e.TieneAlergia && !e.TieneSituacionMedica && !e.ConPrescripcionVigente)
+                                {
+                                    <span class="admin__ayuda">Sin alertas</span>
+                                }
+                            </td>
+                            <td class="tens__hoy">
+                                @if (e.AtencionesHoy > 0)
+                                {
+                                    <span class="admin__chip admin__chip--hoy" title="Atenciones registradas hoy">@e.AtencionesHoy hoy</span>
+                                }
+                                else
+                                {
+                                    <span aria-hidden="true">—</span>
+                                }
+                            </td>
+                            <td><a class="admin__boton" asp-action="Atender" asp-route-id="@e.Id">Atender</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </form>
+
+        @if (Model.TotalPaginas > 1)
+        {
+            <nav class="alumnos__paginacion" aria-label="Paginación de estudiantes">
+                <span class="alumnos__paginacion-info">Página @Model.Pagina de @Model.TotalPaginas</span>
+                <ul class="alumnos__paginacion-lista">
+                    <li>
+                        @if (Model.HayAnterior)
+                        {
+                            <a class="alumnos__paginacion-enlace" href="@enlacePagina(Model.Pagina - 1)" rel="prev">‹ Anterior</a>
+                        }
+                        else
+                        {
+                            <span class="alumnos__paginacion-enlace alumnos__paginacion-enlace--apagado" aria-disabled="true">‹ Anterior</span>
+                        }
+                    </li>
+                    @foreach (var numero in paginas)
+                    {
+                        if (numero is null)
+                        {
+                            <li><span class="alumnos__paginacion-enlace alumnos__paginacion-enlace--apagado" aria-hidden="true">…</span></li>
+                        }
+                        else if (numero.Value == Model.Pagina)
+                        {
+                            <li><span class="alumnos__paginacion-enlace alumnos__paginacion-enlace--actual" aria-current="page">@numero.Value</span></li>
+                        }
+                        else
+                        {
+                            <li><a class="alumnos__paginacion-enlace" href="@enlacePagina(numero.Value)">@numero.Value</a></li>
+                        }
+                    }
+                    <li>
+                        @if (Model.HaySiguiente)
+                        {
+                            <a class="alumnos__paginacion-enlace" href="@enlacePagina(Model.Pagina + 1)" rel="next">Siguiente ›</a>
+                        }
+                        else
+                        {
+                            <span class="alumnos__paginacion-enlace alumnos__paginacion-enlace--apagado" aria-disabled="true">Siguiente ›</span>
+                        }
+                    </li>
+                </ul>
+            </nav>
+        }
+
+        @if (Model.TotalEstudiantes == 0)
+        {
+            <p class="admin__ayuda">Sin resultados con los filtros aplicados. <a asp-action="Index" asp-route-orden="@ord">Limpiar filtros</a>.</p>
+        }
+    }
+</div>

@@ -1,4 +1,4 @@
-\section{Introducción}
+\section{Introducción}\label{sec:introduccion}
 
 Este manual explica cómo usar el Portal de Matrícula de la Escuela Básica
 «Escritora Marcela Paz» en el trabajo diario. Está dirigido a los funcionarios
@@ -8,34 +8,44 @@ PIE, TENS, docentes y Administración TI.
 El portal es \textbf{interno}: solo entra personal del colegio con su correo
 institucional. Los apoderados no tienen cuenta; firman la ficha impresa.
 
-\subsection{Cómo está organizado}
+\subsection{Cómo usar este manual}\label{sec:como-usar}
 
 Cada sección corresponde a lo que un rol hace con el sistema. Si su rol no
 aparece en una sección, esa pantalla no forma parte de su trabajo: el menú
 muestra solo lo autorizado y el servidor rechaza el resto.
 
+Las pantallas corresponden al portal en funcionamiento; los nombres, RUN y
+correos de las capturas son de ejemplo y se reemplazan al generarlas. Las
+capturas se regeneran con
+\codigo{mpaz-matricula/pruebas-visuales/capturar-manual.mjs}.
+
+Las cajas \textbf{«Pendiente:»} marcan decisiones que el colegio aún no
+aprueba por escrito: describen el comportamiento actual, no el definitivo.
+
+\subsection{Qué hace cada rol}\label{sec:roles}
+
 \begin{longtable}{@{}p{0.26\textwidth}p{0.64\textwidth}@{}}
 \toprule
 \textbf{Rol} & \textbf{Qué hace en el portal}\\
 \midrule
-SECRETARIA & Crea y formaliza matrículas, sube documentos, registra autorizaciones y exporta.\\
-DIRECCION & Lee todo, valida matrículas, emite certificados y exporta.\\
+SECRETARIA & Crea y formaliza matrículas, sube documentos, registra autorizaciones, emite certificados y exporta.\\
+DIRECCION & Lee todo, valida matrículas, firma los certificados, configura el año escolar y exporta.\\
 INSPECTORIA & Lee todo y edita los datos personales del estudiante.\\
-UTP & Lee, exporta y mantiene la ficha de salud del personal.\\
-CONVIVENCIA & Lee familia, retiro, autorizaciones y documentos (sin salud ni PIE).\\
+UTP & Lee todo, exporta, registra notas de retiro y observaciones de situación familiar, y mantiene la ficha de salud del personal.\\
+CONVIVENCIA & Lee familia, retiro, autorizaciones, documentos y situación familiar; registra notas de retiro y observaciones (sin salud ni PIE).\\
 EQUIPO\_PIE & Lee los antecedentes del programa de integración.\\
-TENS & Registra la administración de medicamentos.\\
+TENS & Atiende desde su panel (libro de atenciones y dosis) con la salud vigente de matrícula.\\
 DOCENTE & Ve solo la identificación y el curso del estudiante.\\
-ADMIN\_TI & Crea cuentas, define roles y configura el año escolar.\\
+ADMIN\_TI & Crea cuentas, define roles y consulta la actividad del sistema. No ve alumnos.\\
 \bottomrule
 \end{longtable}
 
-\section{Acceso al portal}
+\section{Acceso al portal}\label{sec:acceso}
 
-\subsection{Ingresar}
+\subsection{Ingresar}\label{sec:ingresar}
 
 \begin{enumerate}[leftmargin=*,itemsep=0.2em]
-\item Abra el navegador en la dirección que le entregó Administración TI.
+\item Abra en el navegador la dirección que le entregó Administración TI.
 \item Escriba su \textbf{correo institucional} y su \textbf{contraseña}.
 \item Pulse \textbf{Ingresar}. El portal abre el panel principal.
 \end{enumerate}
@@ -46,7 +56,7 @@ La primera vez que ingresa, el portal le pide cambiar la contraseña temporal.
 Debe tener al menos 10 caracteres, con una mayúscula, una minúscula y un
 número.
 
-\subsection{Si no puede entrar}
+\subsection{Si no puede entrar}\label{sec:sin-acceso}
 
 \begin{itemize}[leftmargin=*,itemsep=0.2em]
 \item Tras \textbf{cinco intentos fallidos} la cuenta se bloquea 15 minutos;
@@ -57,7 +67,7 @@ número.
   pantalla. Solicítela a Administración TI.
 \end{itemize}
 
-\subsection{Cerrar sesión}
+\subsection{Cerrar sesión}\label{sec:salir}
 
 Pulse \textbf{Cerrar sesión} en la barra superior, sobre la derecha. La sesión
 dura como máximo ocho horas y no se renueva sola: si deja el computador,

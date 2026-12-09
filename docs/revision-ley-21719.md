@@ -22,7 +22,7 @@ ley y qué falta para cumplirla. No sustituye asesoría legal.
 | Auditoría de cada lectura y cambio | Sí: `registros_acceso` (lecturas) e `historial_cambios` (cambios, por trigger). Las fichas médicas del personal y las observaciones familiares también auditan. |
 | Datos sensibles con protección reforzada | Sí: salud, PIE, judicial y medicación son áreas separadas; los archivos de documentos y fichas médicas se guardan fuera de `wwwroot`, con hash y descarga solo desde la ficha. |
 | Sin cesión a terceros | Sí: no hay correo ni servicios externos de envío; el único canal externo es el web service de respaldo con token. |
-| Conservación sin borrado indiscriminado | Sí, con la decisión 13 aplicada: expediente y auditoría no se borran; solo se poda `alerta_revision` a 24 meses (paso 22). |
+| Conservación con plazos definidos | Sí, decisiones 13 a 15: la constancia académica es permanente; el expediente y los datos sensibles se conservan la matrícula vigente + 5 años; la auditoría y las alertas operativas, 12 meses (tabla en §4). |
 | Documentos anteriores nunca se borran | Sí: un documento reemplazado queda inactivo, no se elimina. |
 | Requisitos documentales no bloquean | Sí (decisión 11): `requisito_documental` con estado PENDIENTE no impide formalizar la matrícula (MAT-07). |
 
@@ -35,10 +35,11 @@ ley y qué falta para cumplirla. No sustituye asesoría legal.
    flujo en el portal para que un apoderado o funcionario pida acceso,
    corrección o eliminación de sus datos; hoy todo pasa por Secretaría
    en papel. Hay que definir el procedimiento y los plazos.
-3. **Plazos formales de conservación.** La decisión 13 define “no borrar
-   nada” para expediente y auditoría, pero la ley pide plazos definidos
-   por tipo de dato. Falta una tabla de retención aprobada por el
-   sostenedor (p. ej. fichas de egresados, licencias del personal).
+3. **Plazos formales de conservación.** Resuelto en la propuesta del §4
+   (decisiones 14 y 15, 03-12-2026): una tabla con plazo y destino por
+   tipo de dato. Falta la firma del sostenedor y habilitar la poda de
+   auditoría, porque `registros_acceso` y `historial_cambios` son hoy de
+   solo inserción (triggers `trg_*_solo_insercion`).
 4. **Responsable de datos.** No está designado un encargado de protección
    de datos ni un canal de contacto para solicitudes. Debe nombrarlo el
    sostenedor, no el portal.
@@ -58,11 +59,49 @@ ley y qué falta para cumplirla. No sustituye asesoría legal.
 
 1. Aprobar el aviso de privacidad y publicarlo en el portal.
 2. Definir el procedimiento ARCO con plazos y responsable.
-3. Aprobar la tabla de retención por tipo de documento (decisión 13).
+3. Firmar la tabla de retención de §4 (decisiones 13 a 15). Ya aprobada como política el 09-12-2026 en `docs/politica-retencion-datos.md`: falta la firma de conocimiento del sostenedor.
 4. Nombrar al responsable de datos del sostenedor.
 5. Documentar la evaluación de impacto de salud/PIE/judicial.
 6. Prueba de restauración de respaldo y revisión de sesiones.
 
 Cuando el colegio apruebe los puntos 1–4, se implementan en el portal;
 mientras tanto, el tratamiento actual (acceso por rol, auditoría,
-sin cesión y sin borrado) es la postura por defecto.
+sin cesión y con plazos de conservación) es la postura por defecto.
+
+## 4. Tabla de retención propuesta
+
+**Decisiones 14 y 15 · 03-12-2026.** Plazos definidos con criterio propio
+del sostenedor, porque la ley exige fijarlos y publicarlos (art. 14 ter),
+pero no impone una cifra general. Rigen en el portal apenas se aprueban y
+se publican junto al aviso de privacidad.
+
+| Dato | Se conserva | Al vencer | Motivo |
+|---|---|---|---|
+| **Constancia académica**: nombre, RUT, años, cursos, notas, situación final y folio de matrícula | **Permanente** | Nada: nunca se elimina | Es la prueba de los estudios cursados y el respaldo del libro de matrícula; un exalumno pide certificados décadas después |
+| **Expediente de matrícula**: identificación, grupo familiar, apoderados, domicilio, contactos, documentos de identidad y autorizaciones | **Matrícula vigente + 5 años** desde el egreso o retiro | Se elimina, dejando intacta la constancia académica | Cinco años cubren la prescripción ordinaria de las acciones civiles (art. 2515 del Código Civil) y los certificados que se piden al salir; después ningún trámite del portal lo necesita |
+| **Salud, PIE y situación familiar** de alumnos | Matrícula vigente + 5 años. Si el colegio presta atenciones de salud: **15 años** desde el último registro | Se elimina o se bloquea | Ley 20.584 art. 13 (15 años) solo si hay ficha clínica; si no, se rige por el expediente |
+| **Medicación administrada** (registro administrativo) | Matrícula vigente + 5 años | Se elimina con el expediente | Es respaldo de la administración, no ficha clínica |
+| **Ficha médica del personal** | Relación laboral + 5 años | Se elimina | Dato sensible del trabajador; cubre los plazos de reclamo laboral |
+| **Auditoría**: `registros_acceso` y `historial_cambios` | **12 meses** | Se poda **una vez al año** | No hay plazo legal; 12 meses bastan para investigar un incidente del año en curso |
+| **Resumen técnico de alertas** (`alerta_revision`) | **12 meses** | Se poda una vez al año (paso 22) | Es telemetría operativa, no evidencia |
+| **Documento reemplazado** en el expediente | Igual que el expediente | Se elimina con él | Ya no se borra al reemplazarse: queda inactivo y auditable |
+
+**Por qué el expediente en 5 años y no más.** Es el único plazo que
+combina tres cosas: cubre la ventana en que todavía se puede reclamar por
+una matrícula, alcanza para los certificados que se piden al egresar y
+—al separar la constancia académica— deja el historial disponible para
+siempre. Con 5 años ningún trámite del portal se afecta: la ficha del
+egresado sigue mostrando su historial, su insignia y sus certificados,
+porque eso vive en la constancia académica y no en el expediente.
+
+**Cómo se aplica sin romper nada.** El plazo no se ejecuta borrando
+filas: el expediente se marca como vencido, se eliminan sus anexos
+(documentos, salud, PIE, autorizaciones) y se conserva la constancia
+académica y la auditoría del propio borrado. La poda se revisa una vez al
+año, junto con la de alertas, y la decide el sostenedor, no el portal.
+
+**Pendiente de implementación.** Hoy el portal no elimina nada: la
+auditoría es de solo inserción y no existe el proceso de vencimiento del
+expediente. Falta un paso SQL que habilite la poda anual de auditoría y un
+proceso programado que marque los expedientes vencidos. Ambos se
+desarrollan cuando el sostenedor firme la tabla.

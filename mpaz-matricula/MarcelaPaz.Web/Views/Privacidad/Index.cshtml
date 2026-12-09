@@ -1,0 +1,64 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "Aviso de privacidad";
+    var avisoHtml = ViewData["AvisoHtml"] as string;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aviso de privacidad · Portal Marcela Paz</title>
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/acceso.css" asp-append-version="true" />
+    <link rel="icon" type="image/x-icon" href="~/images/logo-mpaz-simplificado.ico" />
+</head>
+<body class="acceso">
+    <div class="acceso__grid">
+        <aside class="acceso__panel">
+            <img src="~/images/logo-mpaz.svg"
+                 alt="Logo Escuela Escritora Marcela Paz"
+                 class="acceso__logo-img"
+                 width="112" />
+            <div class="acceso__panel-texto">
+                <h1 class="acceso__titulo">Aviso<br />de privacidad</h1>
+                <div class="acceso__regla" aria-hidden="true"></div>
+                <p class="acceso__panel-parrafo">
+                    Portal de uso exclusivo de funcionarios de la escuela.
+                </p>
+            </div>
+            <footer class="acceso__panel-pie">
+                Ley 19.628 vigente · Ley 21.719 rige el 15-10-2027
+            </footer>
+        </aside>
+        <main class="acceso__form-area">
+            <div class="acceso__card">
+                @if (!string.IsNullOrWhiteSpace(avisoHtml))
+                {
+                    @Html.Raw(avisoHtml)
+                }
+                else
+                {
+                    <h2 class="acceso__subtitulo">Aviso de privacidad en elaboración</h2>
+                    <p>
+                        Este portal trata datos de estudiantes y funcionarios sólo para la
+                        matrícula y la gestión escolar, con acceso restringido por rol y
+                        auditoría de cada consulta. Los datos sensibles (salud, PIE y
+                        antecedentes judiciales) se tratan bajo la Ley 19.628 vigente y,
+                        desde el 15-10-2027, bajo la Ley 21.719.
+                    </p>
+                    <p>
+                        El texto definitivo de este aviso y los consentimientos están
+                        pendientes de aprobación por Dirección y el sostenedor. Para ejercer
+                        sus derechos de acceso, rectificación u oposición, diríjase a
+                        Secretaría, que registra la solicitud y su respuesta.
+                    </p>
+                }
+                <p>
+                    <a asp-controller="Cuenta" asp-action="Login">Volver al inicio de sesión</a>
+                </p>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

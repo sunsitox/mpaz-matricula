@@ -355,9 +355,6 @@ public class FichaEtapa1Tests
         {
             TieneSituacionMedica = "Si",
             Medica1_Identificacion = "Asma",
-            Alergias = "Ninguna",
-            Contacto_Sanitario_Nombre = "Pedro",
-            Contacto_Sanitario_Telefono = "+56912345678",
             ParticipaPie = "No",
         });
 
@@ -372,9 +369,6 @@ public class FichaEtapa1Tests
         var sinDiagnostico = ValidadorFicha.Validar(6, new FichaForm
         {
             TieneSituacionMedica = "No",
-            Alergias = "Ninguna",
-            Contacto_Sanitario_Nombre = "Pedro",
-            Contacto_Sanitario_Telefono = "+56912345678",
             ParticipaPie = "Si",
         });
 
@@ -383,9 +377,6 @@ public class FichaEtapa1Tests
         var sinApoyos = ValidadorFicha.Validar(6, new FichaForm
         {
             TieneSituacionMedica = "No",
-            Alergias = "Ninguna",
-            Contacto_Sanitario_Nombre = "Pedro",
-            Contacto_Sanitario_Telefono = "+56912345678",
             ParticipaPie = "Si",
             PieDiagnostico = "Si",
         });
@@ -466,9 +457,6 @@ public class FichaEtapa1Tests
             Medica1_Identificacion = "Asma",
             Medica1_Situacion = "Controlada",
             Medica1_Tratamiento = "Si",
-            Alergias = "Ninguna",
-            Contacto_Sanitario_Nombre = "Apoderado",
-            Contacto_Sanitario_Telefono = "+56912345678",
             ParticipaPie = "No",
         });
 
@@ -497,7 +485,7 @@ public class FichaEtapa1Tests
             });
         }
         await db.SaveChangesAsync();
-        var controller = new MarcelaPaz.Web.Controllers.FichaController(db, null!, null!, new RegistroFicha(db), null!, null!, null!);
+        var controller = new MarcelaPaz.Web.Controllers.FichaController(db, null!, null!, new RegistroFicha(db), null!, null!, null!, new MarcelaPaz.Web.Servicios.RegistroEgreso(db));
         var precargar = typeof(MarcelaPaz.Web.Controllers.FichaController).GetMethod(
             "CompletarDesdeBaseAsync", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
         var datos = new Dictionary<string, string>
@@ -523,7 +511,6 @@ public class FichaEtapa1Tests
         var datos = new Dictionary<string, string>
         {
             ["nombres"] = "Antonia",
-            ["alergias"] = "Ninguna",
             ["restricción madre (SI/NO)"] = "No",
             ["restricción madre: tipo"] = "Judicial",
             ["situación médica (SI/NO)"] = "No",
@@ -541,7 +528,6 @@ public class FichaEtapa1Tests
         Assert.DoesNotContain("Ninguno", valores);
         Assert.DoesNotContain("Judicial", valores);
         Assert.DoesNotContain("Asma", valores);
-        Assert.DoesNotContain(etiquetas, etiqueta => etiqueta.Contains("Alergias"));
         Assert.DoesNotContain(etiquetas, etiqueta => etiqueta.Contains("Restricción:"));
         Assert.Contains(etiquetas, etiqueta => etiqueta == "Restricción Madre");
         Assert.Contains("No", valores);
@@ -553,7 +539,6 @@ public class FichaEtapa1Tests
         var datos = new Dictionary<string, string>
         {
             ["nombres"] = "Antonia",
-            ["alergias"] = "Penicilina",
             ["situación médica (SI/NO)"] = "Si",
             ["situación médica 01: identificación"] = "Asma",
             ["PIE: participa (SI/NO/PENDIENTE)"] = "Si",
@@ -563,7 +548,6 @@ public class FichaEtapa1Tests
         var documento = FichaImpresion.DesdeBorrador(datos, 2027, new DateTime(2026, 11, 7, 10, 30, 0));
         var valores = documento.Secciones.SelectMany(seccion => seccion.Campos).Select(campo => campo.Valor).ToList();
 
-        Assert.Contains("Penicilina", valores);
         Assert.Contains("Asma", valores);
     }
 

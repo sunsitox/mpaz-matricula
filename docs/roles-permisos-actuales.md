@@ -1,6 +1,6 @@
 # Roles y permisos actuales del portal · Matrícula MPAZ
 
-**19-11-2026 (actualizado).** Describe lo que el sistema permite **hoy** con la
+**07-12-2026 (actualizado).** Describe lo que el sistema permite **hoy** con la
 matriz cargada en la base de desarrollo (`mpaz_matricula`, Neon) y escrita en
 el repositorio (`docker/db-init/04-datos-gestion-expediente.sql` y
 `database/modulos/matricula/pasos/24-retiro-utp-convivencia.sql`).
@@ -41,12 +41,12 @@ el repositorio (`docker/db-init/04-datos-gestion-expediente.sql` y
 | Certificado: ver historial | `DOCUMENTOS:LEER` |
 | Certificado: firma impresa | no depende del permiso: firma el funcionario con rol `DIRECCION` vigente, aunque lo genere Secretaría |
 | Validación pública de certificado por folio | sin sesión (página pública) |
-| Reportes en pantalla | `GENERAL:LEER` |
+| Reportes en pantalla | `GENERAL:EXPORTAR` (el código exige exportar para abrir el reporte) |
 | Reportes en CSV | `GENERAL:EXPORTAR` o `DOCUMENTOS:EXPORTAR` |
 | Reporte de faltantes documentales | `DOCUMENTOS:LEER` |
 | Alertas de vencimiento | `AUTORIZACIONES:LEER` y/o `MEDICACION:LEER` |
 | Cuentas de funcionarios (`/admin/funcionarios`) | `ADMIN:ADMINISTRAR` |
-| Actividad y auditoría (`/Home/Actividad`) | `AUDITORIA:LEER` |
+| Actividad y auditoría (`/Home/Actividad`) | `AUDITORIA:LEER` (Secretaría, Dirección, Inspectoría y Administración TI) |
 | Año escolar (`/Configuracion`, activar año) | roles `SECRETARIA` o `DIRECCION` (por nombre de rol, no por permiso) |
 | Inicio (`/`) | solo estar autenticado; cada indicador aparece si la sesión tiene el área |
 
@@ -68,7 +68,7 @@ Leyenda: **L** = leer · **C** = crear · **E** = editar · **V** = validar ·
 | Documentos | L C E X | L V X | L | L | L X | L | L | — | — |
 | Medicación | — | L | L | — | L | — | L C | — | — |
 | Administración | — | — | — | — | — | — | — | — | L A |
-| Auditoría | — | — | — | — | — | — | — | — | L |
+| Auditoría | L | L | L | — | — | — | — | — | L |
 | **Fichas médicas del personal** | — | **Sí** | — | — | **Sí** | — | — | — | — |
 
 Notas: el área `RETIRO` cubre notas de retiro (orden de alejamiento, retiro
@@ -79,7 +79,7 @@ personal* es por nombre de rol (UTP y Dirección), no por permiso de área.
 
 | Rol | Puede | No puede |
 | --- | --- | --- |
-| **Secretaría / matrícula** | Crear alumnos y matrículas, capturar y editar los pasos de la ficha, subir documentos, revocar autorizaciones, confirmar y anular, exportar matrículas y CSV, ver salud, antecedentes judiciales y **notas de retiro (solo lectura)** | Escribir notas de retiro, validar, validar documentación, ver PIE, situación familiar o medicación, administrar cuentas, ver fichas médicas del personal |
+| **Secretaría / matrícula** | Crear alumnos y matrículas, capturar y editar los pasos de la ficha, subir documentos, revocar autorizaciones, confirmar y anular, exportar matrículas y CSV, ver salud, antecedentes judiciales, **notas de retiro (solo lectura)** y la actividad del sistema | Escribir notas de retiro, validar, validar documentación, ver PIE, situación familiar o medicación, administrar cuentas, ver fichas médicas del personal |
 | **Dirección** | Ver todo el expediente (salud, PIE, judicial, medicación, situación familiar), validar matrícula/autorizaciones/documentación, exportar, ver fichas médicas del personal y **notas de retiro (solo lectura)** | Crear o editar matrículas y notas de retiro; registrar firma; revocar autorizaciones |
 | **Inspectoría** | Ver el expediente y editar datos del estudiante (General, Familia), ver notas de retiro (solo lectura) | Crear/confirmar matrículas, escribir notas de retiro, validar, exportar, revocar autorizaciones |
 | **Equipo PIE** | Ver datos generales, familia, PIE y documentos | Ver salud, judicial, autorizaciones, retiro, situación familiar o medicación; cualquier escritura |
@@ -99,11 +99,10 @@ personal* es por nombre de rol (UTP y Dirección), no por permiso de área.
 3. **Fichas médicas del personal** viven en el apartado *Personal*, fuera de
    UTP, con acceso por rol a **UTP y Dirección**.
 4. **La medicación está habilitada por configuración** (`Medicacion:Habilitada=true`, por orden expresa del 25-11-2026),
-   así que TENS ve el panel y puede registrar dosis (con orden VIGENTE validada + autorización otorgada); el protocolo escrito sigue pendiente.
+   así que TENS ve el panel y puede registrar dosis (con orden VIGENTE validada + autorización otorgada); el protocolo está en formalización (información del TENS recibida, ya no bloqueado).
 5. **Configuración → Año escolar usa nombres de rol**, no permisos.
 6. **Administración TI no puede ver alumnos**, por diseño.
-7. En la base del **colegio** la matriz aún no está cargada: queda pendiente
-   según `docs/decisiones-pendientes-colegio.md`.
+7. Matriz aprobada como base, pero evolutiva: seguirá ajustándose por implementaciones aún no aplicadas del todo. En la base del **colegio** aún no está cargada: queda pendiente según `docs/decisiones-pendientes-colegio.md`.
 8. **Confirmado por el colegio el 26-11-2026:** la matrícula la crea y formaliza
    **Secretaría**; sobre el área `General` la matriz vigente ya coincide con lo
    confirmado (Secretaría L C E X · Dirección L V X · Inspectoría L E · PIE L ·

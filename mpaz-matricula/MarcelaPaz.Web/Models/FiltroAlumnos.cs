@@ -62,3 +62,50 @@ public class FiltroAlumnos
         || !string.IsNullOrWhiteSpace(Estado)
         || SoloPendientes;
 }
+
+/// <summary>
+/// Estados del listado de alumnos y su filtro. El egresado no es un estado de
+/// matrícula: se agrega al final de la lista y se distingue de «Sin matrícula».
+/// </summary>
+public static class EstadosListado
+{
+    public const string Egresado = "Egresado";
+
+    public const string SinMatricula = "Sin matrícula";
+
+    /// <summary>
+    /// Opciones del selector de estado: los estados de matrícula presentes en el
+    /// año, después «Egresado» y al final «Sin matrícula». Cada uno aparece sólo
+    /// si hay al menos un alumno que lo cumple, para que ningún filtro quede vacío.
+    /// </summary>
+    public static List<string> Opciones(IEnumerable<AlumnoListado> alumnos)
+    {
+        var lista = alumnos.ToList();
+
+        var estados = lista
+            .Where(alumno => alumno.TieneMatricula)
+            .Select(alumno => alumno.Estado!)
+            .Distinct()
+            .OrderBy(estado => estado, StringComparer.CurrentCulture)
+            .ToList();
+
+        if (lista.Any(alumno => alumno.EsEgresado))
+        {
+            estados.Add(Egresado);
+        }
+
+        // «Sin matrícula» no incluye a los egresados: tienen su propio estado.
+        if (lista.Any(alumno => !alumno.TieneMatricula && !alumno.EsEgresado))
+        {
+            estados.Add(SinMatricula);
+        }
+
+        return estados;
+    }
+
+    /// <summary>Aplica el filtro de estado; vacío no filtra.</summary>
+    public static IEnumerable<AlumnoListado> Filtrar(IEnumerable<AlumnoListado> alumnos, string? estado) =>
+        string.IsNullOrWhiteSpace(estado)
+            ? alumnos
+            : alumnos.Where(alumno => alumno.EstadoTexto == estado);
+}

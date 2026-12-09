@@ -21,7 +21,13 @@
     // MAT-17: las alertas son por área; basta con una para ver esa parte.
     var puedeAlertas = User.HasClaim("permiso", "AUTORIZACIONES:LEER")
                        || User.HasClaim("permiso", "MEDICACION:LEER");
+    // Panel de trabajo del TENS: lista y atención sin abrir la ficha completa.
+    var puedeTens = User.HasClaim("permiso", "MEDICACION:LEER");
     var puedeFuncionarios = User.HasClaim("permiso", "ADMIN:ADMINISTRAR");
+    // Actividad es auditoría: si se muestra sin el permiso, el clic termina en denegado.
+    var puedeActividad = User.HasClaim("permiso", "AUDITORIA:LEER");
+    // Historial de certificados: el servidor exige DOCUMENTOS:LEER, no un rol.
+    var puedeCertificados = User.HasClaim("permiso", "DOCUMENTOS:LEER");
     var puedeConfigurarAnio = User.IsInRole("SECRETARIA") || User.IsInRole("DIRECCION");
     // Las fichas médicas del personal son información sensible: sección
     // «Personal», fuera de UTP, con acceso UTP + Dirección.
@@ -121,11 +127,12 @@
             {
                 <a class="@Clase("Alumnos")" aria-current="@Actual("Alumnos")"
                    asp-controller="Alumnos" asp-action="Index">Estudiantes</a>
-                @if (User.IsInRole("DIRECCION"))
-                {
-                    <a class="@Clase("Certificados")" aria-current="@Actual("Certificados")"
-                       asp-controller="Certificados" asp-action="Index">Certificados</a>
-                }
+            }
+
+            @if (puedeCertificados)
+            {
+                <a class="@Clase("Certificados")" aria-current="@Actual("Certificados")"
+                   asp-controller="Certificados" asp-action="Index">Certificados</a>
             }
 
             @if (puedeAlertas)
@@ -134,8 +141,17 @@
                    asp-controller="Alertas" asp-action="Index">Alertas</a>
             }
 
-            <a class="@Clase("Home", "Actividad")" aria-current="@Actual("Home", "Actividad")"
-               asp-controller="Home" asp-action="Actividad">Actividad</a>
+            @if (puedeTens)
+            {
+                <a class="@Clase("Tens")" aria-current="@Actual("Tens")"
+                   asp-controller="Tens" asp-action="Index">Enfermería</a>
+            }
+
+            @if (puedeActividad)
+            {
+                <a class="@Clase("Home", "Actividad")" aria-current="@Actual("Home", "Actividad")"
+                   asp-controller="Home" asp-action="Actividad">Actividad</a>
+            }
 
             @if (puedeFichasMedicas)
             {

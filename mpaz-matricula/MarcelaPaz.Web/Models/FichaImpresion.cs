@@ -60,8 +60,6 @@ public static class FichaImpresion
         ("Antecedentes médicos", new[]
         {
             "situación médica (SI/NO)",
-            "alergias",
-            "contacto sanitario: nombre", "contacto sanitario: teléfono",
             "situación médica 01: identificación", "situación médica 01: detalle", "situación médica 01: en tratamiento",
             "situación médica 02: identificación", "situación médica 02: detalle", "situación médica 02: en tratamiento",
             "situación médica 03: identificación", "situación médica 03: detalle", "situación médica 03: en tratamiento",
@@ -72,7 +70,7 @@ public static class FichaImpresion
         }),
     };
 
-    /// <summary>Textos de las autorizaciones mientras Dirección aprueba los definitivos.</summary>
+    /// <summary>Textos de las autorizaciones vigentes: aprobados verbalmente (se mantienen como están; formalización en papel pendiente).</summary>
     public const string TextoParacetamol =
         "Autorizo que se administre paracetamol a mi hijo/a en el establecimiento, únicamente con "
         + "indicación médica y conforme al protocolo TENS aprobado, con indicación y supervigilancia médica "
@@ -99,27 +97,29 @@ public static class FichaImpresion
 
     /// <summary>
     /// Consentimientos que se imprimen con la ficha. La casilla marcada sale de la
-    /// respuesta del formulario; los textos quedan pendientes de la revisión de
-    /// Dirección y Convivencia.
+    /// respuesta del formulario; los textos están aprobados verbalmente y se mantienen.
     /// </summary>
     private static IReadOnlyList<AutorizacionFicha> AutorizacionesDe(IReadOnlyDictionary<string, string> datos) =>
     [
         new AutorizacionFicha
         {
             Titulo = "Autorización de paracetamol",
-            Texto = TextoParacetamol,
+            Texto = "Autorizo la administración de paracetamol solo con indicación médica y bajo supervigilancia médica, conforme al protocolo TENS aprobado "
+                + "(Código Sanitario). Esta respuesta no es una orden médica ni permite administrarlo sin esos requisitos.",
             Respuesta = RespuestaSiNo(datos, "autorización de paracetamol (SI/NO)"),
         },
         new AutorizacionFicha
         {
             Titulo = "Autorización de uso de imagen",
-            Texto = TextoImagen,
+            Texto = "Autorizo el registro y uso de imágenes de mi hijo/a con fines institucionales (registro interno, web y redes sociales), "
+                + "sin datos sensibles. Revocable por escrito en cualquier momento.",
             Respuesta = RespuestaSiNo(datos, ClaveImagen),
         },
         new AutorizacionFicha
         {
             Titulo = "Autorización para el trabajo con Convivencia Escolar",
-            Texto = TextoConvivencia,
+            Texto = "Autorizo el acompañamiento y la intervención del equipo de Convivencia Escolar cuando sea necesario, "
+                + "con comunicación previa a la familia. Revocable por escrito.",
             Respuesta = RespuestaSiNo(datos, ClaveConvivencia),
         },
         new AutorizacionFicha
@@ -157,9 +157,6 @@ public static class FichaImpresion
         ["restricción madre: detalle"] = "Restricción: detalle",
         ["restricción padre: tipo"] = "Restricción: tipo",
         ["restricción padre: detalle"] = "Restricción: detalle",
-        ["alergias"] = "Alergias",
-        ["contacto sanitario: nombre"] = "Contacto sanitario",
-        ["contacto sanitario: teléfono"] = "Teléfono del contacto sanitario",
     };
 
     public static DocumentoFicha DesdeBorrador(
@@ -215,8 +212,7 @@ public static class FichaImpresion
 
     /// <summary>
     /// Decide si una clave del borrador se imprime: con respuesta «No» el
-    /// detalle no aparece; sin respuesta tampoco; «Ninguna» en alergias
-    /// equivale a sin respuesta.
+    /// detalle no aparece; sin respuesta tampoco.
     /// </summary>
     private static bool Visible(
         string clave,
@@ -229,11 +225,6 @@ public static class FichaImpresion
         var valor = datos.GetValueOrDefault(clave);
 
         if (string.IsNullOrWhiteSpace(valor))
-        {
-            return false;
-        }
-
-        if (clave == "alergias" && EsNegacion(valor))
         {
             return false;
         }
@@ -264,16 +255,6 @@ public static class FichaImpresion
     private static bool EsNo(IReadOnlyDictionary<string, string> datos, string clave) =>
         datos.GetValueOrDefault(clave)?.Trim().StartsWith('N') == true
         || datos.GetValueOrDefault(clave)?.Trim().StartsWith('n') == true;
-
-    /// <summary>«Ninguna», «ninguno», «no», «sin alergias»: no hay nada que imprimir.</summary>
-    private static bool EsNegacion(string valor)
-    {
-        var limpio = valor.Trim().Trim('«', '»', '"', '.', ' ').ToLowerInvariant();
-
-        return limpio is "no" or "ninguna" or "ninguno"
-            || limpio.StartsWith("ningun", StringComparison.Ordinal)
-            || limpio.StartsWith("sin alerg", StringComparison.Ordinal);
-    }
 
     /// <summary>«madre: cédula identidad» → «Cédula identidad».</summary>
     private static string Etiqueta(string clave)

@@ -44,12 +44,13 @@ public class RegistroWebServiceTests
         }
     }
 
-    private static RegistroWebService Crear(ManejadorFalso manejador, bool conToken = true)
+    private static RegistroWebService Crear(ManejadorFalso manejador, bool conToken = true, bool enviarContrasena = true)
     {
         var configuracion = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["WebService:BaseUrl"] = "https://api.empaz.cl",
             ["WebService:Token"] = conToken ? "token-de-prueba" : null,
+            ["WebService:EnviarContrasena"] = enviarContrasena ? "true" : "false",
         }).Build();
 
         return new RegistroWebService(
@@ -98,6 +99,22 @@ public class RegistroWebServiceTests
         var registrado = await servicio.RegistrarAsync("Ana Prueba", "ana@mpaz.cl", "Clave2027x");
 
         Assert.False(registrado);
+    }
+
+    [Fact]
+    public async Task PorDefecto_NoEnviaContrasena()
+    {
+        var configuracion = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["WebService:BaseUrl"] = "https://api.empaz.cl",
+            ["WebService:Token"] = "token-de-prueba",
+        }).Build();
+        var servicio = new RegistroWebService(
+            new HttpClient(new ManejadorFalso(HttpStatusCode.Created)),
+            configuracion,
+            NullLogger<RegistroWebService>.Instance);
+
+        Assert.False(await servicio.RegistrarAsync("Ana Prueba", "ana@mpaz.cl", "Clave2027x"));
     }
 
     [Fact]

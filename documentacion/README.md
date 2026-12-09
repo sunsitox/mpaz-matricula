@@ -26,7 +26,7 @@ técnica**; la carpeta conserva el nombre del proyecto.
 - `_herramientas/`: `mermaid-cli` instalado sólo para esta carpeta. No se
   versiona: está en `.gitignore` y se recrea con `npm install`.
 
-## `manual-usuarios/` — Manual de uso (27-11-2026)
+## `manual-usuarios/` — Manual de uso (07-12-2026)
 
 - `manual-usuarios.tex`: documento principal (preámbulo + `\input`).
   Compilar con `pdflatex manual-usuarios.tex` (2 pasadas).
@@ -35,10 +35,23 @@ técnica**; la carpeta conserva el nombre del proyecto.
   `04-direccion-inspectoria`, `05-roles-consulta` (PIE/UTP/Convivencia/
   Docente), `06-tens`, `07-admin-ti`,
   `08-certificados-reportes-alertas`, `09-faq-glosario-soporte`.
-- `capturas/`: 19 capturas del portal en funcionamiento, con nombres y RUN de
+- `capturas/`: 21 capturas del portal en funcionamiento, con nombres y RUN de
   ejemplo (Ley 19.628 y 21.719). Se regeneran con
   `mpaz-matricula/pruebas-visuales/capturar-manual.mjs` sobre el portal
   levantado en `http://localhost:5199`.
+
+## `cierre-portal-matricula` — Acta de cierre (3-12-2026)
+
+Documento para la reunión con el colegio: qué se verificó y con qué evidencia,
+las 10 decisiones por responder (con espacio para escribir la respuesta), los
+documentos que debe entregar el colegio, el trabajo pendiente con criterio de
+aceptación, la puesta en marcha y las firmas.
+
+- `cierre-portal-matricula.md`: versión para llevar y anotar (checklists y tablas
+  en blanco).
+- `cierre-portal-matricula.tex` + `.pdf`: misma acta en formato imprimible con la
+  paleta institucional. Se compila con `pdflatex cierre-portal-matricula.tex`
+  (2 pasadas) desde esta carpeta.
 
 ## `presentacion-colegio.md`
 

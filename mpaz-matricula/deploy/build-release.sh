@@ -17,11 +17,25 @@ dotnet publish "$PROJECT/MarcelaPaz.Web/MarcelaPaz.Web.csproj" \
   -o "$STAGE/app"
 
 dotnet tool restore --tool-manifest "$PROJECT/dotnet-tools.json"
+
+# El proyecto tiene tres contextos de datos, así que cada bundle declara el
+# suyo: sin --context, EF aborta con «More than one DbContext was found».
+# Dominio e Identity viajan juntos en MatriculaDbContext; las tablas del
+# emisor SSO viven en SsoDbContext y se aplican sólo si el colegio usa el
+# login único.
 dotnet ef migrations bundle \
+  --context MatriculaDbContext \
   --project "$PROJECT/MarcelaPaz.Infrastructure" \
   --startup-project "$PROJECT/MarcelaPaz.Web" \
   --configuration Release --self-contained -r linux-x64 --force \
   -o "$STAGE/efbundle"
+
+dotnet ef migrations bundle \
+  --context SsoDbContext \
+  --project "$PROJECT/MarcelaPaz.Infrastructure" \
+  --startup-project "$PROJECT/MarcelaPaz.Web" \
+  --configuration Release --self-contained -r linux-x64 --force \
+  -o "$STAGE/efbundle-sso"
 
 rm -f \
   "$STAGE/app/appsettings.Development.json" \

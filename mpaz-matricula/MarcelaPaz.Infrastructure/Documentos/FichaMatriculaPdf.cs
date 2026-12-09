@@ -35,8 +35,8 @@ public sealed class FichaMatriculaPdf
             documento.Page(pagina =>
             {
                 pagina.Size(PageSizes.Letter);
-                pagina.Margin(0.9f, Unit.Centimetre);
-                pagina.DefaultTextStyle(estilo => estilo.FontSize(7.7f).FontColor(Texto));
+                pagina.Margin(0.7f, Unit.Centimetre);
+                pagina.DefaultTextStyle(estilo => estilo.FontSize(8.2f).FontColor(Texto));
 
                 pagina.Header().Element(contenedor => Encabezado(contenedor, ficha));
                 pagina.Content().Element(contenedor => Contenido(contenedor, ficha));
@@ -65,25 +65,25 @@ public sealed class FichaMatriculaPdf
                 {
                     titulo.Item()
                         .Text("ESCUELA ESCRITORA MARCELA PAZ")
-                        .FontSize(12).Bold().FontColor(Azul);
+                        .FontSize(12.5f).Bold().FontColor(Azul);
                     titulo.Item()
                         .Text("San Bernardo · Región Metropolitana")
-                        .FontSize(6.4f).FontColor(Gris);
+                        .FontSize(7.8f).FontColor(Gris);
                     titulo.Item()
                         .Text("Ficha de matrícula del estudiante")
-                        .FontSize(7).SemiBold().FontColor(Dorado);
+                        .FontSize(7.8f).SemiBold().FontColor(Dorado);
                 });
 
                 fila.ConstantItem(44, Unit.Millimetre).AlignMiddle().Border(0.7f)
                     .BorderColor(Azul).Padding(3).Column(identificacion =>
                     {
                         identificacion.Item()
-                            .Text("FOLIO").FontSize(5.6f).SemiBold().FontColor(Gris);
+                            .Text("FOLIO").FontSize(6.8f).SemiBold().FontColor(Gris);
                         identificacion.Item()
                             .Text(string.IsNullOrWhiteSpace(ficha.Folio) ? "Sin folio" : ficha.Folio)
-                            .FontSize(8).Bold().FontColor(Azul);
+                            .FontSize(8.5f).Bold().FontColor(Azul);
                         identificacion.Item()
-                            .Text($"Año escolar {ficha.Anio}").FontSize(6).FontColor(Gris);
+                            .Text($"Año escolar {ficha.Anio}").FontSize(7.3f).FontColor(Gris);
 
                         // La versión es una frase completa («versión 1 · vigente»,
                         // «matrícula 2026 · activa»); se imprime tal cual, sin
@@ -91,7 +91,7 @@ public sealed class FichaMatriculaPdf
                         if (!string.IsNullOrWhiteSpace(ficha.Version))
                         {
                             identificacion.Item()
-                                .Text(MayusculaInicial(ficha.Version)).FontSize(6).FontColor(Gris);
+                                .Text(MayusculaInicial(ficha.Version)).FontSize(7.3f).FontColor(Gris);
                         }
                     });
             });
@@ -104,27 +104,27 @@ public sealed class FichaMatriculaPdf
                 {
                     banda.RelativeItem()
                         .Text($"FICHA DE MATRÍCULA · AÑO ESCOLAR {ficha.Anio}")
-                        .FontSize(8.8f).Bold().FontColor(Colors.White);
+                        .FontSize(9.5f).Bold().FontColor(Colors.White);
 
                     banda.ConstantItem(70, Unit.Millimetre).AlignRight()
                         .Text($"Trámite: {ficha.TipoTramite}")
-                        .FontSize(6.9f).FontColor(Colors.White);
+                        .FontSize(8.4f).FontColor(Colors.White);
                 });
 
             columna.Item().PaddingTop(2).Row(meta =>
             {
                 meta.RelativeItem()
                     .Text($"Generado el {ficha.GeneradoEn:dd-MM-yyyy} a las {ficha.GeneradoEn:HH:mm}")
-                    .FontSize(6).FontColor(GrisClaro);
+                    .FontSize(7.3f).FontColor(GrisClaro);
 
                 meta.RelativeItem().AlignRight()
                     .Text("Documento para revisión y firma del apoderado")
-                    .FontSize(6).FontColor(GrisClaro);
+                    .FontSize(7.3f).FontColor(GrisClaro);
             });
 
             if (!string.IsNullOrWhiteSpace(ficha.Detalle))
             {
-                columna.Item().Text(ficha.Detalle).FontSize(6).FontColor(Gris);
+                columna.Item().Text(ficha.Detalle).FontSize(7.3f).FontColor(Gris);
             }
 
             columna.Item().PaddingTop(4);
@@ -170,7 +170,7 @@ public sealed class FichaMatriculaPdf
             // ScaleToFit reduce el contenido proporcionalmente sólo si no cabe en la
             // hoja: así la ficha completa (todos los bloques y autorizaciones) queda
             // siempre en una página tamaño carta, sin cortar datos.
-            columna.Item().Border(0.8f).BorderColor(Borde).Padding(5).ScaleToFit().Column(marco =>
+            columna.Item().Border(0.8f).BorderColor(Borde).Padding(4).ScaleToFit().Column(marco =>
             {
                 marco.Item().Row(fila =>
                 {
@@ -197,39 +197,39 @@ public sealed class FichaMatriculaPdf
                 {
                     foreach (var pareja in ficha.Autorizaciones.Chunk(2))
                     {
-                        marco.Item().PaddingTop(3).Row(fila =>
+                    marco.Item().PaddingTop(3).Row(fila =>
+                    {
+                        for (var i = 0; i < pareja.Length; i++)
                         {
-                            for (var i = 0; i < pareja.Length; i++)
+                            if (i > 0)
                             {
-                                if (i > 0)
-                                {
-                                    fila.ConstantItem(6);
-                                }
-
-                                var autorizacion = pareja[i];
-
-                                fila.RelativeItem().Column(texto =>
-                                {
-                                    texto.Item().Row(titulo =>
-                                    {
-                                        titulo.RelativeItem().Text(autorizacion.Titulo)
-                                            .FontSize(6.7f).SemiBold().FontColor(Azul);
-
-                                        titulo.AutoItem().Element(marca =>
-                                            Opcion(marca, "Sí", autorizacion.Respuesta == true));
-                                        titulo.ConstantItem(5);
-                                        titulo.AutoItem().Element(marca =>
-                                            Opcion(marca, "No", autorizacion.Respuesta == false));
-                                    });
-                                    texto.Item().Text(autorizacion.Texto).FontSize(6.3f).FontColor(Gris);
-                                });
+                                fila.ConstantItem(6);
                             }
-                        });
+
+                            var autorizacion = pareja[i];
+
+                            fila.RelativeItem().Column(texto =>
+                            {
+                                texto.Item().Row(titulo =>
+                                {
+                                    titulo.RelativeItem().Text(autorizacion.Titulo)
+                                        .FontSize(7.5f).SemiBold().FontColor(Azul);
+
+                                    titulo.AutoItem().Element(marca =>
+                                        Opcion(marca, "Sí", autorizacion.Respuesta == true));
+                                    titulo.ConstantItem(5);
+                                    titulo.AutoItem().Element(marca =>
+                                        Opcion(marca, "No", autorizacion.Respuesta == false));
+                                });
+                                texto.Item().Text(autorizacion.Texto).FontSize(7f).FontColor(Gris);
+                            });
+                        }
+                    });
                     }
 
                     marco.Item().PaddingTop(1)
                         .Text("La firma del apoderado/a al pie de esta ficha respalda las autorizaciones marcadas.")
-                        .FontSize(5.8f).FontColor(GrisClaro);
+                        .FontSize(7f).FontColor(GrisClaro);
                 }
             });
         });
@@ -240,9 +240,9 @@ public sealed class FichaMatriculaPdf
     {
         contenedor.Row(fila =>
         {
-            fila.AutoItem().AlignMiddle().Text(texto).FontSize(6.2f).FontColor(Texto);
+            fila.AutoItem().AlignMiddle().Text(texto).FontSize(7f).FontColor(Texto);
             fila.ConstantItem(2);
-            fila.ConstantItem(9).Height(9).Border(0.7f).BorderColor(Gris)
+            fila.ConstantItem(7.5f).Height(7.5f).Border(0.7f).BorderColor(Gris)
                 .AlignCenter().AlignMiddle()
                 .Text(marcada ? "X" : string.Empty)
                 .FontSize(6).Bold().FontColor(Azul);
@@ -251,16 +251,16 @@ public sealed class FichaMatriculaPdf
 
     private static void Seccion(IContainer contenedor, SeccionFicha seccion)
     {
-        contenedor.PaddingBottom(4.2f).Column(columna =>
+        contenedor.PaddingBottom(3f).Column(columna =>
         {
             columna.Item()
                 .Background(FondoSeccion)
                 .BorderLeft(1.6f)
                 .BorderColor(Azul)
-                .PaddingVertical(2.3f)
-                .PaddingHorizontal(4.5f)
+                .PaddingVertical(1.8f)
+                .PaddingHorizontal(4f)
                 .Text(seccion.Titulo.ToUpperInvariant())
-                .FontSize(7.9f)
+                .FontSize(8.2f)
                 .Bold()
                 .FontColor(Azul);
 
@@ -275,19 +275,19 @@ public sealed class FichaMatriculaPdf
                 foreach (var campo in seccion.Campos)
                 {
                     tabla.Cell()
-                        .PaddingVertical(2f)
-                        .PaddingHorizontal(4)
+                        .PaddingVertical(1.4f)
+                        .PaddingHorizontal(3.5f)
                         .Background("#F7F9FC")
                         .Text(campo.Etiqueta)
-                        .FontSize(6.7f)
+                        .FontSize(8.1f)
                         .SemiBold()
                         .FontColor(Gris);
 
                     tabla.Cell()
-                        .PaddingVertical(2f)
-                        .PaddingHorizontal(4)
+                        .PaddingVertical(1.6f)
+                        .PaddingHorizontal(3.5f)
                         .Text(campo.Valor)
-                        .FontSize(8.2f)
+                        .FontSize(9.8f)
                         .FontColor(Texto);
                 }
             });
@@ -302,7 +302,7 @@ public sealed class FichaMatriculaPdf
         {
             columna.Item()
                 .Text("Declaro que los datos registrados en esta ficha son fieles a la información entregada al establecimiento.")
-                .FontSize(6.2f)
+                .FontSize(7f)
                 .FontColor(Gris);
 
             columna.Item().PaddingTop(3).Row(fila =>
@@ -320,19 +320,20 @@ public sealed class FichaMatriculaPdf
             columna.Item()
                 .PaddingTop(3)
                 .Text("Este documento no acredita matrícula formalizada hasta su firma y registro en Secretaría.")
-                .FontSize(5.8f)
+                .FontSize(6.5f)
                 .FontColor(GrisClaro);
         });
     }
 
     private static void BloqueFirma(IContainer contenedor, string titulo, string ayuda)
     {
-        contenedor.Border(0.6f).BorderColor(Borde).Padding(4).Column(columna =>
+        contenedor.Border(0.6f).BorderColor(Borde).Padding(3).Column(columna =>
         {
-            columna.Item().Text(titulo).FontSize(6.6f).SemiBold().FontColor(Azul);
+            columna.Item().Text(titulo).FontSize(7.5f).SemiBold().FontColor(Azul);
+            // Espacio en blanco para firmar a mano sobre la línea.
             columna.Item().PaddingTop(34).LineHorizontal(0.7f).LineColor(Gris);
-            columna.Item().PaddingTop(2).Text(ayuda).FontSize(5.8f).FontColor(GrisClaro);
-            columna.Item().PaddingTop(8).Text("Fecha:").FontSize(5.8f).FontColor(GrisClaro);
+            columna.Item().PaddingTop(2).Text(ayuda).FontSize(6.8f).FontColor(GrisClaro);
+            columna.Item().PaddingTop(5).Text("Fecha:").FontSize(6.8f).FontColor(GrisClaro);
         });
     }
 
@@ -348,12 +349,12 @@ public sealed class FichaMatriculaPdf
                     .Text(string.IsNullOrWhiteSpace(ficha.Folio)
                         ? $"Escuela Escritora Marcela Paz · Ficha de matrícula {ficha.Anio} · Borrador sin folio"
                         : $"Escuela Escritora Marcela Paz · Ficha de matrícula {ficha.Anio} · Folio {ficha.Folio}")
-                    .FontSize(6)
+                                            .FontSize(6.8f)
                     .FontColor(GrisClaro);
 
                 fila.ConstantItem(90).AlignRight().Text(texto =>
                 {
-                    texto.DefaultTextStyle(estilo => estilo.FontSize(6).FontColor(GrisClaro));
+                    texto.DefaultTextStyle(estilo => estilo.FontSize(6.8f).FontColor(GrisClaro));
                     texto.Span("Página ");
                     texto.CurrentPageNumber();
                     texto.Span(" de ");

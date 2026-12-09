@@ -61,6 +61,15 @@ public class ConfiguracionController : Controller
 
         var error = await _anios.AgregarAsync(anio, inicio, termino);
 
+        if (error is null)
+        {
+            await _auditoria.RegistrarAsync(
+                "REEMPLAZAR",
+                "GENERAL",
+                "anio_escolar",
+                detalle: $"{{\"evento\":\"agregar_anio\",\"anio\":{anio}}}");
+        }
+
         TempData[error is null ? "Notificacion" : "Aviso"] = error
             ?? $"El año escolar {anio} quedó registrado. Actívelo cuando corresponda.";
 

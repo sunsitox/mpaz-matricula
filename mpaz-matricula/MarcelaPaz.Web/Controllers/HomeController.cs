@@ -1,5 +1,6 @@
 using System.Data.Common;
 using MarcelaPaz.Web.Models;
+using MarcelaPaz.Web.Seguridad;
 using MarcelaPaz.Web.Servicios;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,11 +12,13 @@ public class HomeController : Controller
 {
     private readonly PanelIndicadores _panel;
     private readonly AnioEscolar _anios;
+    private readonly IAuditoriaAcceso _auditoria;
 
-    public HomeController(PanelIndicadores panel, AnioEscolar anios)
+    public HomeController(PanelIndicadores panel, AnioEscolar anios, IAuditoriaAcceso auditoria)
     {
         _panel = panel;
         _anios = anios;
+        _auditoria = auditoria;
     }
 
     /// <summary>
@@ -65,6 +68,12 @@ public class HomeController : Controller
         // exige el permiso de auditoría, no basta con tener sesión.
         if (!User.HasClaim("permiso", "AUDITORIA:LEER"))
         {
+            await _auditoria.RegistrarAsync(
+                "DENEGADO",
+                "AUDITORIA",
+                "home_actividad",
+                detalle: "{\"permiso_requerido\":\"AUDITORIA:LEER\"}");
+
             return Forbid();
         }
 

@@ -36,6 +36,7 @@ public class FichaController : Controller
     private readonly IAuditoriaAcceso _auditoria;
     private readonly AnioEscolar _anios;
     private readonly EscrituraAuditada _escritura;
+    private readonly RegistroEgreso _egresos;
 
     public FichaController(
         MatriculaDbContext db,
@@ -44,7 +45,8 @@ public class FichaController : Controller
         RegistroFicha registro,
         IAuditoriaAcceso auditoria,
         AnioEscolar anios,
-        EscrituraAuditada escritura)
+        EscrituraAuditada escritura,
+        RegistroEgreso egresos)
     {
         _db = db;
         _pdf = pdf;
@@ -53,6 +55,7 @@ public class FichaController : Controller
         _auditoria = auditoria;
         _anios = anios;
         _escritura = escritura;
+        _egresos = egresos;
     }
 
     // El parámetro de ruta por defecto se llama 'id' (Program.cs), así que se ocupa ese nombre:
@@ -390,9 +393,6 @@ public class FichaController : Controller
                 GuardarCampo(datos, "situación médica 03: detalle", form.Medica3_Situacion);
                 GuardarCampo(datos, "situación médica 03: en tratamiento", form.Medica3_Tratamiento);
                 GuardarCampo(datos, "autorización de paracetamol (SI/NO)", form.AutorizaParacetamol);
-                GuardarCampo(datos, "alergias", form.Alergias);
-                GuardarCampo(datos, "contacto sanitario: nombre", form.Contacto_Sanitario_Nombre);
-                GuardarCampo(datos, "contacto sanitario: teléfono", form.Contacto_Sanitario_Telefono);
                 GuardarCampo(datos, "salida al baño (SI/NO)", form.SalidaBano);
                 GuardarCampo(datos, "PIE: participa (SI/NO/PENDIENTE)", form.ParticipaPie);
                 GuardarCampo(datos, "PIE: diagnosticado (SI/NO)", form.PieDiagnostico);
@@ -411,7 +411,7 @@ public class FichaController : Controller
                 if (!form.Confirmo_Revision)
                 {
                     ModelState.AddModelError(nameof(FichaForm.Confirmo_Revision),
-                        "Para guardar la ficha, marque la confirmación de que revisó todos los datos.");
+                        "Para guardar la ficha, marque la confirmación de lectura, verificación y aprobación de todos los datos.");
                     MostrarPaso(8, datos);
                     TempData[ClaveBorrador] = JsonSerializer.Serialize(datos);
                     return PasoConErrores(8, form);
@@ -788,6 +788,13 @@ public class FichaController : Controller
             });
         }
 
+        // Repite 8º: si antes se había registrado el egreso, deja de estar
+        // vigente para que la ficha no lo siga mostrando como egresado.
+        if (repite)
+        {
+            await AnularEgresoPorRepeticionAsync(id);
+        }
+
         var datos = new Dictionary<string, string>();
         GuardarCampo(datos, "tipo identificador", estudiante.TipoIdentificador);
         GuardarCampo(datos, "nombres", estudiante.Nombres);
@@ -825,16 +832,22 @@ public class FichaController : Controller
 
     /// <summary>
     /// Egreso de 8º básico: la renovación es solo una propuesta. Si el
-    /// estudiante ya terminó el último nivel del colegio, esta acción no
-    /// crea ningún expediente: queda derivado en su ficha (fin de su vida en
-    /// el portal) sin tocar la base.
+    /// estudiante ya terminó el último nivel del colegio, esta acción no crea
+    /// ningún expediente: deja el registro del egreso (año, fecha y
+    /// funcionario) y lo muestra en su ficha.
     /// </summary>
     [HttpPost]
-    [Authorize(Policy = "Permiso:GENERAL:CREAR")]
+    [Authorize(Policy = "Permiso:GENERAL:LEER")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Egresado(int id)
     {
+        if (!PuedeRegistrarEgreso())
+        {
+            return Forbid();
+        }
+
         var estudiante = await _db.Estudiantes
+            .AsNoTracking()
             .FirstOrDefaultAsync(e => e.Id == id);
 
         if (estudiante is null)
@@ -843,10 +856,183 @@ public class FichaController : Controller
             return RedirectToAction(nameof(Buscar));
         }
 
-        TempData["Aviso"] =
-            "El estudiante egresó de 8º básico: no se abrió un expediente nuevo.";
+        var funcionarioId = FuncionarioId();
+
+        if (funcionarioId is null)
+        {
+            TempData["Aviso"] = "Inicie sesión como funcionario para registrar el egreso.";
+            return RedirectToAction("Detalle", "Alumnos", new { id });
+        }
+
+        var anioActivo = await _anios.ActivoAsync();
+
+        if (anioActivo is null)
+        {
+            return SinAnioActivo();
+        }
+
+        var resultado = await _egresos.RegistrarAsync(
+            id, anioActivo.Value, funcionarioId.Value, DateTimeOffset.UtcNow);
+
+        if (!resultado.Hecho)
+        {
+            TempData["Aviso"] = resultado.Mensaje;
+            return RedirectToAction("Detalle", "Alumnos", new { id });
+        }
+
+        await _escritura.EjecutarAsync(
+            funcionarioId.Value, ct => Task.CompletedTask, HttpContext.RequestAborted);
+
+        await _auditoria.RegistrarAsync(
+            "CREAR",
+            "MATRICULA",
+            "egreso_estudiante",
+            detalle: $"{{\"evento\":\"registrar_egreso\",\"anio\":{resultado.Anio}}}",
+            estudianteId: id);
+
+        TempData["Notificacion"] = resultado.Mensaje;
 
         return RedirectToAction("Detalle", "Alumnos", new { id });
+    }
+
+    /// <summary>
+    /// Corrige el año del egreso vigente, con motivo. No borra el registro: deja
+    /// quién lo corrigió y cuándo.
+    /// </summary>
+    [HttpPost]
+    [Authorize(Policy = "Permiso:GENERAL:LEER")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CorregirEgreso(int id, short anio, string? motivo)
+    {
+        if (!PuedeEditarEgreso())
+        {
+            return Forbid();
+        }
+
+        var funcionarioId = FuncionarioId();
+
+        if (funcionarioId is null)
+        {
+            TempData["Aviso"] = "Inicie sesión como funcionario para corregir el egreso.";
+            return RedirectToAction("Detalle", "Alumnos", new { id });
+        }
+
+        var anioActivo = await _anios.ActivoAsync();
+
+        if (anioActivo is null)
+        {
+            return SinAnioActivo();
+        }
+
+        var resultado = await _egresos.CorregirAsync(
+            id, anio, motivo, anioActivo.Value, funcionarioId.Value, DateTimeOffset.UtcNow);
+
+        if (!resultado.Hecho)
+        {
+            TempData["Aviso"] = resultado.Mensaje;
+            return RedirectToAction("Detalle", "Alumnos", new { id });
+        }
+
+        await _escritura.EjecutarAsync(
+            funcionarioId.Value, ct => Task.CompletedTask, HttpContext.RequestAborted);
+
+        await _auditoria.RegistrarAsync(
+            "REEMPLAZAR",
+            "MATRICULA",
+            "egreso_estudiante",
+            detalle: $"{{\"evento\":\"corregir_egreso\",\"anio\":{anio}}}",
+            estudianteId: id,
+            recursoId: resultado.Egreso?.Id);
+
+        TempData["Notificacion"] = resultado.Mensaje;
+
+        return RedirectToAction("Detalle", "Alumnos", new { id });
+    }
+
+    /// <summary>
+    /// Anula el egreso vigente con motivo. La fila se conserva como historial y
+    /// el estudiante deja de aparecer como egresado.
+    /// </summary>
+    [HttpPost]
+    [Authorize(Policy = "Permiso:GENERAL:LEER")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AnularEgreso(int id, string? motivo)
+    {
+        if (!PuedeEditarEgreso())
+        {
+            return Forbid();
+        }
+
+        var funcionarioId = FuncionarioId();
+
+        if (funcionarioId is null)
+        {
+            TempData["Aviso"] = "Inicie sesión como funcionario para anular el egreso.";
+            return RedirectToAction("Detalle", "Alumnos", new { id });
+        }
+
+        var resultado = await _egresos.AnularAsync(
+            id, motivo, funcionarioId.Value, DateTimeOffset.UtcNow);
+
+        if (!resultado.Hecho)
+        {
+            TempData["Aviso"] = resultado.Mensaje;
+            return RedirectToAction("Detalle", "Alumnos", new { id });
+        }
+
+        await _escritura.EjecutarAsync(
+            funcionarioId.Value, ct => Task.CompletedTask, HttpContext.RequestAborted);
+
+        await _auditoria.RegistrarAsync(
+            "ANULAR",
+            "MATRICULA",
+            "egreso_estudiante",
+            detalle: "{\"evento\":\"anular_egreso\"}",
+            estudianteId: id,
+            recursoId: resultado.Egreso?.Id);
+
+        TempData["Notificacion"] = resultado.Mensaje;
+
+        return RedirectToAction("Detalle", "Alumnos", new { id });
+    }
+
+    /// <summary>Secretaría e Inspectoría registran el egreso (área EGRESO).</summary>
+    private bool PuedeRegistrarEgreso() => User.HasClaim("permiso", "EGRESO:CREAR");
+
+    /// <summary>Secretaría e Inspectoría corrigen o anulan el egreso registrado.</summary>
+    private bool PuedeEditarEgreso() => User.HasClaim("permiso", "EGRESO:EDITAR");
+
+    /// <summary>
+    /// Anula el egreso vigente cuando el estudiante repite 8º básico: si sigue
+    /// en el colegio, no puede quedar como egresado.
+    /// </summary>
+    private async Task AnularEgresoPorRepeticionAsync(int estudianteId)
+    {
+        var funcionarioId = FuncionarioId();
+
+        if (funcionarioId is null)
+        {
+            return;
+        }
+
+        var egreso = await _egresos.AnularPorRepeticionAsync(
+            estudianteId, funcionarioId.Value, DateTimeOffset.UtcNow);
+
+        if (egreso is null)
+        {
+            return;
+        }
+
+        await _escritura.EjecutarAsync(
+            funcionarioId.Value, ct => Task.CompletedTask, HttpContext.RequestAborted);
+
+        await _auditoria.RegistrarAsync(
+            "ANULAR",
+            "MATRICULA",
+            "egreso_estudiante",
+            detalle: "{\"evento\":\"anular_egreso\",\"motivo\":\"repite_8\"}",
+            estudianteId: estudianteId,
+            recursoId: egreso.Id);
     }
 
     /// <summary>Matrícula nueva para un estudiante sin matrícula anterior.</summary>
@@ -1059,9 +1245,6 @@ public class FichaController : Controller
         {
             copia.Remove("autorización de paracetamol (SI/NO)");
             copia.Remove("situación médica (SI/NO)");
-            copia.Remove("alergias");
-            copia.Remove("contacto sanitario: nombre");
-            copia.Remove("contacto sanitario: teléfono");
             copia.Remove("salida al baño (SI/NO)");
             QuitarPrefijo(copia, "situación médica ");
         }
@@ -1209,8 +1392,7 @@ public class FichaController : Controller
             nameof(FichaForm.Medica1_Identificacion), nameof(FichaForm.Medica1_Situacion), nameof(FichaForm.Medica1_Tratamiento),
             nameof(FichaForm.Medica2_Identificacion), nameof(FichaForm.Medica2_Situacion), nameof(FichaForm.Medica2_Tratamiento),
             nameof(FichaForm.Medica3_Identificacion), nameof(FichaForm.Medica3_Situacion), nameof(FichaForm.Medica3_Tratamiento),
-            nameof(FichaForm.Alergias), nameof(FichaForm.Contacto_Sanitario_Nombre),
-            nameof(FichaForm.Contacto_Sanitario_Telefono), nameof(FichaForm.SalidaBano),
+            nameof(FichaForm.SalidaBano),
             nameof(FichaForm.ParticipaPie), nameof(FichaForm.PieDiagnostico), nameof(FichaForm.PieApoyos),
         },
         [7] = new[]
@@ -1581,22 +1763,12 @@ public class FichaController : Controller
             agregados += PonerSiFalta(datos, "situación médica (SI/NO)", tieneSituacion ? "Si" : "No");
         }
 
-        agregados += PonerSiFalta(datos, "contacto sanitario: nombre", salud?.ContactoSanitarioNombre);
-        agregados += PonerSiFalta(datos, "contacto sanitario: teléfono", salud?.ContactoSanitarioTelefono);
-
         // Se leen las situaciones médicas del estudiante en una sola consulta.
         var situacionesMedicas = await _db.SituacionesMedicas
             .AsNoTracking()
             .Where(s => s.EstudianteId == estudiante.Id && s.VigenteHasta == null)
             .OrderBy(s => s.Id)
             .ToListAsync();
-
-        var alergias = situacionesMedicas.FirstOrDefault(s => s.Tipo == "ALERGIA")?.Descripcion;
-
-        if (!string.IsNullOrWhiteSpace(alergias))
-        {
-            agregados += PonerSiFalta(datos, "alergias", alergias);
-        }
 
         var autorizaciones = await _db.Autorizaciones
             .AsNoTracking()
@@ -1804,10 +1976,6 @@ public class FichaController : Controller
         Medica3_Identificacion = datos.GetValueOrDefault("situación médica 03: identificación"),
         Medica3_Situacion = datos.GetValueOrDefault("situación médica 03: detalle"),
         Medica3_Tratamiento = datos.GetValueOrDefault("situación médica 03: en tratamiento"),
-
-        Alergias = datos.GetValueOrDefault("alergias"),
-        Contacto_Sanitario_Nombre = datos.GetValueOrDefault("contacto sanitario: nombre"),
-        Contacto_Sanitario_Telefono = datos.GetValueOrDefault("contacto sanitario: teléfono"),
 
         SalidaBano = datos.GetValueOrDefault("salida al baño (SI/NO)"),
 

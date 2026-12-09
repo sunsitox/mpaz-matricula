@@ -27,8 +27,15 @@
             <a class="admin__boton admin__boton--primario" asp-controller="Reportes" asp-action="MatriculasCsv"
                asp-route-anio="@Model.Anio">Descargar CSV</a>
         }
-        <a class="admin__boton" asp-controller="Reportes" asp-action="Faltantes"
-           asp-route-anio="@Model.Anio">Ver faltantes documentales</a>
+        @if (User.HasClaim("permiso", "DOCUMENTOS:LEER"))
+        {
+            <a class="admin__boton" asp-controller="Reportes" asp-action="Faltantes"
+               asp-route-anio="@Model.Anio">Ver faltantes documentales</a>
+        }
+        @if (User.HasClaim("permiso", "EGRESO:LEER"))
+        {
+            <a class="admin__boton" asp-controller="Reportes" asp-action="Egresados">Ver egresados por año</a>
+        }
     </form>
 
     <div>

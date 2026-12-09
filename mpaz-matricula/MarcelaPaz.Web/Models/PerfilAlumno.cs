@@ -96,9 +96,31 @@ public class PerfilAlumno
     public bool PuedeValidar { get; set; }
 
     /// <summary>Terminó 8º básico (último nivel del colegio) en un año anterior
-    /// al consultado: egresado. Se deriva de la última matrícula no anulada,
-    /// sin columna propia.</summary>
+    /// al consultado: egresado. Se toma del registro del egreso y, si aún no
+    /// existe, se deriva de la última matrícula no anulada.</summary>
     public bool EsEgresado { get; set; }
+
+    /// <summary>Registro formal del egreso de 8º básico vigente: año, fecha y
+    /// funcionario que lo registró. Null si no se registró o fue anulado.</summary>
+    public EgresoPerfil? Egreso { get; set; }
+
+    /// <summary>Egresos anulados: se conservan como historial, del más reciente al más antiguo.</summary>
+    public List<EgresoPerfil> EgresosAnulados { get; set; } = new();
+
+    /// <summary>La sesión puede corregir el año o anular el egreso.</summary>
+    public bool PuedeEditarEgreso { get; set; }
+
+    /// <summary>La sesión puede registrar el egreso del alumno (área EGRESO).</summary>
+    public bool PuedeRegistrarEgreso { get; set; }
+
+    /// <summary>La sesión puede emitir la constancia del egreso vigente.</summary>
+    public bool PuedeEmitirConstancia { get; set; }
+
+    /// <summary>La sesión puede consultar y descargar las constancias emitidas.</summary>
+    public bool PuedeVerConstancias { get; set; }
+
+    /// <summary>Constancias de egreso emitidas, la más reciente primero.</summary>
+    public List<ConstanciaPerfil> Constancias { get; set; } = new();
 
     /// <summary>Fecha y responsable de la validación institucional (MAT-12).</summary>
     public DateTimeOffset? ValidadaEn { get; set; }
@@ -133,12 +155,6 @@ public class PerfilAlumno
     public bool? PieDiagnostico { get; set; }
 
     public string? PieApoyos { get; set; }
-
-    public string? Alergias { get; set; }
-
-    public string? ContactoSanitarioNombre { get; set; }
-
-    public string? ContactoSanitarioTelefono { get; set; }
 
     /// <summary>Requisitos documentales de la matrícula del año (MAT-06/07/09).</summary>
     public List<DocumentoPerfil> Documentos { get; set; } = new();
@@ -180,6 +196,9 @@ public class PerfilAlumno
     /// (firmada, confirmada o validada). Habilita el botón de emisión.</summary>
     public bool PuedeEmitirCertificado { get; set; }
 
+    /// <summary>Fecha de firma de la ficha vigente (MAT-10): requisito para VALIDADA.</summary>
+    public DateOnly? FechaFirmaFicha { get; set; }
+
     /// <summary>Escaneo vigente de la ficha firmada (MAT-09), si existe.</summary>
     public int? FichaFirmadaDocumentoId { get; set; }
 
@@ -214,6 +233,41 @@ public class PerfilAlumno
 
         /// <summary>Fin del vínculo, cuando ya no está vigente.</summary>
         public DateOnly? Hasta { get; set; }
+    }
+
+    public class ConstanciaPerfil
+    {
+        public int Id { get; set; }
+
+        public string Folio { get; set; } = string.Empty;
+
+        public DateTimeOffset EmitidaEn { get; set; }
+
+        /// <summary>Se emitió antes de que Dirección aprobara el texto y la firma.</summary>
+        public bool Provisional { get; set; }
+    }
+
+    public class EgresoPerfil
+    {
+        /// <summary>Año escolar en que terminó 8º básico.</summary>
+        public int Anio { get; set; }
+
+        public DateTimeOffset RegistradoEn { get; set; }
+
+        /// <summary>Nombre del funcionario que registró el egreso.</summary>
+        public string? RegistradoPor { get; set; }
+
+        public DateTimeOffset? AnuladoEn { get; set; }
+
+        public string? AnuladoPor { get; set; }
+
+        public string? MotivoAnulacion { get; set; }
+
+        public DateTimeOffset? CorregidoEn { get; set; }
+
+        public string? CorregidoPor { get; set; }
+
+        public string? MotivoCorreccion { get; set; }
     }
 
     public class AutorizacionPerfil
@@ -279,6 +333,8 @@ public class PerfilAlumno
 
     public class NotaRetiroPerfil
     {
+        public int Id { get; set; }
+
         public string Tipo { get; set; } = string.Empty;
 
         public string Etiqueta { get; set; } = string.Empty;
@@ -289,7 +345,13 @@ public class PerfilAlumno
 
         public DateOnly? VigenteHasta { get; set; }
 
+        /// <summary>Nombre del funcionario que la registró (UTP/Convivencia).</summary>
+        public string? RegistradoPorNombre { get; set; }
+
         public DateTimeOffset RegistradoEn { get; set; }
+
+        /// <summary>Rige hoy: desde ya comenzó y aún no venció.</summary>
+        public bool EsVigente { get; set; }
     }
 
     public class ObservacionFamiliarPerfil

@@ -101,13 +101,16 @@ independientes a propósito y el único puente es \codigo{alumnos}.
 
 \codigo{RegistroWebService} (\codigo{Web/Servicios}) sincroniza funcionarios
 con el web service externo: \codigo{POST \{WebService:BaseUrl\}/api/registro/}
-con cabecera \codigo{Authorization: Token ...} y cuerpo JSON
-\codigo{\{nombre, correo, contrasena\}}. La base por defecto es
+con cabecera \codigo{Authorization: Token ...}. Por protección de datos
+(L-07) por defecto NO se envía la contraseña
+(\codigo{WebService:EnviarContrasena=false}); con el valor por defecto el
+método no llama al servicio y devuelve \codigo{false}. La base por defecto es
 \codigo{https://api.empaz.cl/api/registro/}; el token vive en
 \codigo{WebService:Token} (user-secrets o entorno, nunca en el repo).
 \codigo{Configurado} indica si hay base y token. Si el web service está caído,
-no configurado o rechaza, el método devuelve \codigo{false} y el funcionario
-ya quedó cargado en Neon: la base del portal es el respaldo.
+no configurado, desactivado o rechaza, el método devuelve \codigo{false} y el
+funcionario ya quedó cargado en Neon: la base del portal es el respaldo.
+Reactivar el envío exige decisión escrita del sostenedor.
 
 \subsection{Estructura por módulos y componentes de despliegue}
 

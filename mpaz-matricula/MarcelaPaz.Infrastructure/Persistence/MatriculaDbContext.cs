@@ -90,6 +90,12 @@ public class MatriculaDbContext : IdentityDbContext<IdentityUser>
 
     public DbSet<AdministracionMedicamento> AdministracionesMedicamento => Set<AdministracionMedicamento>();
 
+    public DbSet<AtencionTens> AtencionesTens => Set<AtencionTens>();
+
+    public DbSet<EgresoEstudiante> EgresosEstudiante => Set<EgresoEstudiante>();
+
+    public DbSet<ConstanciaEgreso> ConstanciasEgreso => Set<ConstanciaEgreso>();
+
     public DbSet<FichaMedicaFuncionario> FichasMedicasFuncionario => Set<FichaMedicaFuncionario>();
 
     public DbSet<FichaSaludFuncionario> FichasSaludFuncionario => Set<FichaSaludFuncionario>();
@@ -595,8 +601,66 @@ public class MatriculaDbContext : IdentityDbContext<IdentityUser>
             e.Ignore(x => x.TensNombre);
         });
 
+        builder.Entity<AtencionTens>(e =>
+        {
+            e.ToTable("atencion_tens", Esquema, t => t.ExcludeFromMigrations());
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.EstudianteId).HasColumnName("estudiante_id");
+            e.Property(x => x.AtendidoEn).HasColumnName("atendido_en");
+            e.Property(x => x.Motivo).HasColumnName("motivo").IsRequired();
+            e.Property(x => x.Tratamiento).HasColumnName("tratamiento").IsRequired();
+            e.Property(x => x.TensId).HasColumnName("tens_id");
+            e.Ignore(x => x.TensNombre);
+        });
+
         // Certificados de alumno regular emitidos (pasos/08): los crea el
         // portal al emitir; la anulación les quita validez en /Validar.
+        // Egreso de 8º básico (pasos/32): una fila por estudiante con el año,
+        // la fecha y el funcionario que lo registró.
+        builder.Entity<EgresoEstudiante>(e =>
+        {
+            e.ToTable("egreso_estudiante", Esquema, t => t.ExcludeFromMigrations());
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.EstudianteId).HasColumnName("estudiante_id");
+            e.Property(x => x.Anio).HasColumnName("anio");
+            e.Property(x => x.RegistradoEn).HasColumnName("registrado_en").HasDefaultValueSql("now()");
+            e.Property(x => x.RegistradoPor).HasColumnName("registrado_por");
+            e.Property(x => x.Observacion).HasColumnName("observacion");
+            // Anulación y corrección: la fila se conserva y deja de estar vigente.
+            e.Property(x => x.AnuladoEn).HasColumnName("anulado_en");
+            e.Property(x => x.AnuladoPor).HasColumnName("anulado_por");
+            e.Property(x => x.MotivoAnulacion).HasColumnName("motivo_anulacion");
+            e.Property(x => x.CorregidoEn).HasColumnName("corregido_en");
+            e.Property(x => x.CorregidoPor).HasColumnName("corregido_por");
+            e.Property(x => x.MotivoCorreccion).HasColumnName("motivo_correccion");
+            e.Ignore(x => x.EsVigente);
+            // La base exige un solo egreso vigente por estudiante con un índice
+            // parcial (ux_egreso_estudiante_vigente).
+        });
+
+        // Constancias de egreso emitidas (pasos/35): folio único y firmante, con
+        // la marca de provisional mientras Dirección no apruebe el texto.
+        builder.Entity<ConstanciaEgreso>(e =>
+        {
+            e.ToTable("constancia_egreso", Esquema, t => t.ExcludeFromMigrations());
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.Folio).HasColumnName("folio").HasMaxLength(30).IsRequired();
+            e.Property(x => x.EgresoId).HasColumnName("egreso_id");
+            e.Property(x => x.EstudianteId).HasColumnName("estudiante_id");
+            e.Property(x => x.Anio).HasColumnName("anio");
+            e.Property(x => x.EmitidoPor).HasColumnName("emitido_por");
+            e.Property(x => x.EmitidoEn).HasColumnName("emitido_en").HasDefaultValueSql("now()");
+            e.Property(x => x.FirmanteNombre).HasColumnName("firmante_nombre").HasMaxLength(150);
+            e.Property(x => x.FirmanteCargo).HasColumnName("firmante_cargo").HasMaxLength(120);
+            e.Property(x => x.Provisional).HasColumnName("provisional");
+            e.Property(x => x.AnuladoEn).HasColumnName("anulado_en");
+            e.Property(x => x.AnuladoPor).HasColumnName("anulado_por");
+            e.HasIndex(x => x.Folio).IsUnique();
+        });
+
         builder.Entity<CertificadoEmitido>(e =>
         {
             e.ToTable("certificado_emitido", Esquema, t => t.ExcludeFromMigrations());

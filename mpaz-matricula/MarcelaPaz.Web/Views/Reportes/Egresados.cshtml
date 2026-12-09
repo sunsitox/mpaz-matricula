@@ -1,0 +1,126 @@
+@model MarcelaPaz.Web.Models.ReporteEgresados
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = Model.Anio is int anioTitulo
+        ? $"Reporte de egresados {anioTitulo}"
+        : "Reporte de egresados";
+
+    // El año pedido puede no tener egresos: se muestra igual, para que el
+    // selector refleje lo que se está mirando.
+    var opciones = new List<int>(Model.Anios);
+    if (Model.Anio is int anioElegido && !opciones.Contains(anioElegido))
+    {
+        opciones.Insert(0, anioElegido);
+    }
+}
+
+<div id="reporte-egresados" data-ux-region="Reporte de egresados">
+<section class="admin__tarjeta">
+    <div class="alumnos__encabezado">
+        <div>
+            <h1 class="admin__titulo-seccion">
+                @(Model.Anio is int anio ? $"Reporte de egresados {anio}" : "Reporte de egresados")
+            </h1>
+            <p class="admin__ayuda">Egresados de 8º básico con egreso vigente. Un egreso anulado no aparece.</p>
+        </div>
+        @if (Model.Anio is int anioBadge)
+        {
+            <span class="alumnos__insignia">Año de egreso @anioBadge</span>
+        }
+    </div>
+
+    <form method="get" asp-controller="Reportes" asp-action="Egresados" class="alumnos__filtros"
+          data-ux-tabla="reporte-egresados">
+        @if (opciones.Count > 0)
+        {
+            <div class="acceso__campo">
+                <label class="acceso__etiqueta" for="anio">Año de egreso</label>
+                <select class="acceso__input" id="anio" name="anio" data-ux-enviar-al-cambiar>
+                    @foreach (var anio in opciones)
+                    {
+                        <option value="@anio" selected="@(anio == Model.Anio ? "selected" : null)">@anio</option>
+                    }
+                </select>
+            </div>
+
+            @if (Model.Anio is int anioCsv)
+            {
+                <a class="admin__boton admin__boton--primario" asp-controller="Reportes" asp-action="EgresadosCsv"
+                   asp-route-anio="@anioCsv">Descargar CSV</a>
+            }
+        }
+        <a class="admin__boton" asp-controller="Reportes" asp-action="Matriculas">Ver reporte de matrículas</a>
+    </form>
+
+    @if (Model.Resumen.Count == 0)
+    {
+        <p class="admin__ayuda">No hay egresos registrados. El egreso se registra desde la ficha del alumno que terminó 8º básico.</p>
+    }
+    else
+    {
+        <div>
+            @foreach (var grupo in Model.Resumen)
+            {
+                <span class="admin__chip">@grupo.Anio: @grupo.Total</span>
+            }
+        </div>
+    }
+</section>
+
+@if (Model.Anio is int anioTabla)
+{
+    <section class="admin__tarjeta">
+        <p class="alumnos__conteo">
+            @if (Model.Total == 0)
+            {
+                <strong>0 egresados</strong>
+            }
+            else
+            {
+                <text><strong>@Model.Total</strong> egresados en @anioTabla</text>
+            }
+        </p>
+
+        @if (Model.Total == 0)
+        {
+            <p class="admin__ayuda">El año @anioTabla no tiene egresos vigentes registrados.</p>
+        }
+        else
+        {
+            <div class="alumnos__tabla-envoltura" tabindex="0">
+                <table class="admin__tabla alumnos__tabla">
+                    <caption class="sr-only">
+                        Egresados de 8º básico del año @anioTabla, con documento, curso y fecha del registro.
+                    </caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Alumno</th>
+                            <th scope="col">Documento</th>
+                            <th scope="col">Curso</th>
+                            <th scope="col">Registrado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var fila in Model.Filas)
+                        {
+                            <tr>
+                                <td>
+                                    <a class="alumnos__nombre" asp-controller="Alumnos" asp-action="Detalle"
+                                       asp-route-id="@fila.EstudianteId">
+                                        @fila.Estudiante
+                                    </a>
+                                </td>
+                                <td class="alumnos__dato">@fila.Rut</td>
+                                <td class="alumnos__dato">@(fila.Curso ?? "—")</td>
+                                <td class="alumnos__dato">
+                                    @MarcelaPaz.Web.Servicios.HoraChile.AHoraLocal(fila.RegistradoEn).ToString("dd-MM-yyyy")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
+</div>

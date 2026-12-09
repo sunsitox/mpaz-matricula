@@ -15,12 +15,13 @@ casos y cambia de rol cuando el módulo lo exige:
 | SECRETARIA | `prueba.secretaria@mpaz.cl` | acceso, panel, estudiantes, ficha, documentos, matrícula nueva, reportes, certificados, configuración |
 | DIRECCION | `prueba.direccion@mpaz.cl` | validación institucional y documental, fichas médicas del personal |
 | ADMIN_TI | `admin.palma@mpaz.cl` | administración de funcionarios |
-| TENS | `prueba.tens@mpaz.cl` | panel de medicación y protocolo pendiente |
+| TENS | `prueba.tens@mpaz.cl` | Enfermería: lista, ficha Atender, atenciones y dosis |
+| UTP | `prueba.utp@mpaz.cl` | lectura amplia, notas de retiro, fichas médicas del personal |
 | DOCENTE | `prueba.docente@mpaz.cl` | vista limitada: demuestra la ausencia de paneles sensibles |
 
 Las claves no viven en el repositorio: cada rol se toma de `CLAVE_SECRETARIA`,
-`CLAVE_DIRECCION`, `CLAVE_ADMIN`, `CLAVE_TENS` y `CLAVE_DOCENTE` (con
-`CLAVE` como respaldo para Secretaría).
+`CLAVE_DIRECCION`, `CLAVE_ADMIN`, `CLAVE_TENS`, `CLAVE_UTP` y `CLAVE_DOCENTE`
+(con `CLAVE` como respaldo para Secretaría).
 
 ## Requisitos
 

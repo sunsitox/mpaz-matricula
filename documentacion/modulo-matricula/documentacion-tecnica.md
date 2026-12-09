@@ -284,6 +284,8 @@ sequenceDiagram
 - Anular exige motivo y libera el año; no borra la fila.
 - El PDF se genera desde el `datos_snapshot` congelado: la ficha impresa no
   cambia aunque después se edite el expediente.
+- La ficha está pensada para una sola hoja e idealmente se imprime en tamaño
+  carta (8,5 × 11 pulgadas) a escala 100 %, sin ajustar a la página.
 
 ### 4.3 Certificado de alumno regular
 
@@ -603,7 +605,7 @@ erDiagram
   fecha de revocación y conserva la firma original.
 - `prescripcion` exige `validada_por` y `validada_en` para estar `VIGENTE`.
 - `historial_cambios` y `registros_acceso` rechazan `UPDATE` y `DELETE` por
-  trigger; solo se poda el resumen técnico de alertas a 24 meses.
+  trigger; solo se poda el resumen técnico de alertas a 12 meses (decisiones 13 y 14).
 
 ---
 
@@ -733,7 +735,7 @@ la ley que va a regir el próximo, y no sólo contra la 19.628.
 | Mínimo necesario por rol y área | Matriz `rol_permiso` (11 áreas × 6 acciones); sin permiso el bloque ni se consulta |
 | Trazabilidad de lecturas y cambios | `registros_acceso` e `historial_cambios`, ambos sólo-inserción |
 | Datos sensibles separados | Salud, PIE, judicial y medicación son áreas propias; los archivos viven fuera de `wwwroot` |
-| Sin cesión a terceros | No hay correo ni analítica de terceros; el único canal externo es el web service con token |
+| Sin cesión a terceros | No hay correo ni analítica de terceros; el web service externo no recibe la contraseña por defecto (`WebService:EnviarContrasena=false`, 3-12-2026) |
 | Conservación sin borrado | Expediente y auditoría no se eliminan; sólo se poda el resumen técnico de alertas |
 | Documentos reemplazados | Quedan inactivos, no se borran |
 
@@ -760,7 +762,10 @@ aprueba.
 Cuando el colegio apruebe los puntos 1 a 4, en el portal quedaría:
 
 1. Una página pública de aviso de privacidad (accesible sin sesión), enlazada
-   desde el login y desde el pie de las fichas.
+   desde el login y desde el pie de las fichas. **Mecanismo ya implementado
+   el 3-12-2026** (`PrivacidadController`, ruta `/privacidad`, texto configurable
+   en `Privacidad:AvisoHtml`): mientras el sostenedor no apruebe el texto
+   definitivo se muestra el pendiente institucional.
 2. Un formulario de solicitud ARSOP que registre la petición, el plazo y la
    respuesta, con su fila en `registros_acceso`.
 3. La tabla de retención como parámetro de configuración, no como código.
@@ -821,7 +826,7 @@ requisitos apuntando a documentos inexistentes.
 | Protocolo TENS sin aprobar | La medicación no debería habilitarse en producción | Abierto |
 | Matriz de permisos sin cargar en la base del colegio | Tras el login, las pantallas responden 403 | Abierto |
 | SSO en prototipo | `/connect/authorize` no está probado con clientes reales | Fuera de alcance de esta etapa |
-| Ley 21.719 | Falta aviso de privacidad y procedimiento ARSOP; detalle en la sección 10 | Rige el 15-10-2027 |
+| Ley 21.719 | Mecanismo de aviso implementado (`/privacidad` configurable); falta el texto definitivo y el procedimiento ARSOP; detalle en la sección 10 | Rige el 15-10-2027 |
 
 ---
 

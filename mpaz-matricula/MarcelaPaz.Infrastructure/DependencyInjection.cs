@@ -62,7 +62,7 @@ public static class DependencyInjection
         Func<IServiceProvider, string> caminoActual =
             proveedor => proveedor.GetRequiredService<ConexionViva>().CadenaActual;
 
-        Registrar<MatriculaDbContext>(caminoActual);
+       Registrar<MatriculaDbContext>(caminoActual);
         Registrar<CuentasDbContext>(conexionCuentas is null ? caminoActual : _ => conexionCuentas);
 
         // Emisor SSO (prototipo del login único): comparte la conexión de las
@@ -143,6 +143,7 @@ public static class DependencyInjection
     {
         servicios.AddSingleton<FichaMatriculaPdf>();
         servicios.AddSingleton<CertificadoAlumnoRegularPdf>();
+        servicios.AddSingleton<ConstanciaEgresoPdf>();
         servicios.AddSingleton<FichaSaludFuncionarioPdf>();
 
         return servicios;

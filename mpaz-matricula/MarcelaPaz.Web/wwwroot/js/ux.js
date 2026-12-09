@@ -210,6 +210,21 @@
         if (formulario.dataset.uxEnvio) {
             mostrarVelo(formulario.dataset.uxEnvio);
         }
+
+        // Con target="_blank" (certificado) la página no recarga: sin esto
+        // el velo y el bloqueo quedarían para siempre. Se liberan solos.
+        if (formulario.target === '_blank') {
+            window.setTimeout(() => {
+                velo.classList.remove('ux-cargando--visible');
+                terminar();
+                delete formulario.dataset.enviando;
+                formulario.removeAttribute('aria-busy');
+                if (boton) {
+                    boton.classList.remove('is-loading');
+                    boton.removeAttribute('aria-disabled');
+                }
+            }, 4000);
+        }
     }, true);
 
     // Descargas generadas al vuelo (PDF): spinner mientras el archivo se genera.
@@ -434,6 +449,7 @@
         const panelDePestana = nombre => ({
             general: 'panel-general-ficha',
             autorizaciones: 'panel-autorizaciones',
+            retiro: 'panel-retiro',
             documentos: 'panel-documentos',
             salud: 'panel-salud',
             pie: 'panel-pie',
@@ -443,6 +459,7 @@
             const hash = (window.location.hash || '').replace(/^#/, '');
             if (!hash) return null;
             if (hash === 'panel-autorizaciones') return 'autorizaciones';
+            if (hash === 'panel-retiro') return 'retiro';
             if (hash === 'panel-documentos') return 'documentos';
             if (hash === 'panel-pie') return 'pie';
             if (hash === 'panel-salud' || hash === 'panel-medicacion') return 'salud';
@@ -582,6 +599,104 @@
 
         opciones.forEach(opcion => opcion.addEventListener('change', () => aplicar(true)));
         aplicar(false);
+    });
+
+    // Ventanas modales de Enfermería: abrir, cerrar y armar el detalle del
+    // historial. Van aquí porque la CSP de producción no admite <script> en
+    // la vista (VistasSinInlineTests).
+    document.querySelectorAll('[data-ux-abrir]').forEach(boton => {
+        const dialogo = document.getElementById(boton.getAttribute('data-ux-abrir') || '');
+
+        if (dialogo) {
+            boton.addEventListener('click', () => dialogo.showModal());
+        }
+    });
+
+    document.querySelectorAll('dialog[data-ux-modal]').forEach(dialogo => {
+        dialogo.querySelectorAll('[data-ux-cerrar]').forEach(boton => {
+            boton.addEventListener('click', () => dialogo.close());
+        });
+
+        // El fondo oscuro del <dialog> es el propio elemento: pulsarlo cierra.
+        dialogo.addEventListener('click', evento => {
+            if (evento.target === dialogo) {
+                dialogo.close();
+            }
+        });
+    });
+
+    // Resaltado del tratamiento: envuelve la selección con ** o *.
+    document.querySelectorAll('[data-ux-formato]').forEach(boton => {
+        boton.addEventListener('click', () => {
+            const marca = boton.getAttribute('data-ux-formato') || '';
+            const destino = document.getElementById(boton.getAttribute('data-ux-formato-destino') || '');
+
+            if (!destino || !marca) {
+                return;
+            }
+
+            const inicio = destino.selectionStart ?? destino.value.length;
+            const fin = destino.selectionEnd ?? destino.value.length;
+            const seleccion = destino.value.slice(inicio, fin);
+
+            destino.setRangeText(marca + (seleccion || 'texto') + marca, inicio, fin, 'end');
+            destino.focus();
+
+            if (!seleccion) {
+                destino.setSelectionRange(inicio + marca.length, inicio + marca.length + 5);
+            }
+        });
+    });
+
+    // Detalle de un registro del historial: vuelca los datos del botón en el
+    // modal y copia el texto con formato desde la plantilla de esa fila.
+    document.querySelectorAll('[data-ux-ver-detalle]').forEach(boton => {
+        boton.addEventListener('click', () => {
+            const dialogo = document.getElementById('modal-historial');
+            const plantilla = document.getElementById(boton.getAttribute('data-ux-ver-detalle') || '');
+
+            if (!dialogo) {
+                return;
+            }
+
+            const poner = (campo, texto) => {
+                const destino = dialogo.querySelector('[data-h-' + campo + ']');
+
+                if (destino) {
+                    destino.textContent = texto ?? '';
+                }
+            };
+
+            poner('fecha', boton.dataset.fecha);
+            poner('tipo', boton.dataset.tipo);
+            poner('por', boton.dataset.por);
+            poner('motivo', boton.dataset.motivo);
+            poner('motivo-et', boton.dataset.etiquetaMotivo);
+            poner('detalle-et', boton.dataset.etiquetaDetalle);
+
+            const detalle = dialogo.querySelector('[data-h-detalle]');
+
+            if (detalle) {
+                detalle.innerHTML = plantilla ? plantilla.innerHTML : '';
+            }
+
+            dialogo.showModal();
+        });
+    });
+
+    // Fecha y hora del registro: se propone el momento actual para no escribirla
+    // a mano en cada atención o dosis. El servidor usa la hora del envío si el
+    // campo queda vacío.
+    document.querySelectorAll('[data-ux-ahora]').forEach(campo => {
+        if (campo.value) {
+            return;
+        }
+
+        const ahora = new Date();
+        const dos = numero => String(numero).padStart(2, '0');
+
+        campo.value = ahora.getFullYear() + '-' + dos(ahora.getMonth() + 1) + '-' + dos(ahora.getDate())
+            + 'T' + dos(ahora.getHours()) + ':' + dos(ahora.getMinutes());
     });
 
     // Imprimir sin manejadores inline: la CSP de producción sólo permite

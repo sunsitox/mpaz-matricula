@@ -6,10 +6,15 @@ namespace MarcelaPaz.Web.Servicios;
 
 /// <summary>
 /// Sincroniza el registro de funcionarios con el web service externo
-/// (<c>https://api.empaz.cl/api/registro/</c>): envía <c>nombre</c>,
-/// <c>correo</c> y <c>contrasena</c> con cabecera <c>Authorization: Token …</c>.
+/// (<c>https://api.empaz.cl/api/registro/</c>) con cabecera <c>Authorization: Token …</c>.
 /// El token vive en <c>WebService:Token</c> (variable de entorno o user-secrets,
 /// nunca en el repositorio).
+///
+/// Protección de datos (L-07, Ley 19.628 art. 23; Ley 21.719 art. 14 quinquies):
+/// por defecto NO se envía la contraseña (<c>WebService:EnviarContrasena=false</c>).
+/// Con el valor por defecto el método no llama al servicio externo y devuelve
+/// <c>false</c>; el funcionario queda sólo en Neon. Enviar la contraseña exige
+/// una decisión escrita del sostenedor y <c>WebService:EnviarContrasena=true</c>.
 ///
 /// Si el web service está caído o responde error, el método devuelve <c>false</c>
 /// y el funcionario ya quedó cargado en Neon: la base del portal es el respaldo.
@@ -19,6 +24,7 @@ public sealed class RegistroWebService
     private readonly HttpClient _http;
     private readonly string? _baseUrl;
     private readonly string? _token;
+    private readonly bool _enviarContrasena;
     private readonly ILogger<RegistroWebService> _log;
 
     public RegistroWebService(
@@ -29,6 +35,7 @@ public sealed class RegistroWebService
         _http = http;
         _baseUrl = configuracion["WebService:BaseUrl"]?.TrimEnd('/');
         _token = configuracion["WebService:Token"];
+        _enviarContrasena = configuracion.GetValue("WebService:EnviarContrasena", false);
         _log = log;
     }
 
@@ -51,6 +58,14 @@ public sealed class RegistroWebService
         {
             _log.LogWarning(
                 "Web service sin configurar (WebService:BaseUrl/Token); el funcionario {Correo} quedó en Neon.",
+                correo);
+            return false;
+        }
+
+        if (!_enviarContrasena)
+        {
+            _log.LogWarning(
+                "Sincronización externa desactivada por protección de datos (WebService:EnviarContrasena=false); el funcionario {Correo} queda sólo en Neon. Activarla exige decisión escrita del sostenedor.",
                 correo);
             return false;
         }

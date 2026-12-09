@@ -512,8 +512,6 @@ public class RegistroFicha
         // La salida al baño tiene su propia columna: antes se escribía dentro de
         // "necesidades de atención", que perdía su contenido y decía otra cosa.
         antecedente.SaleAlBano = saleAlBano ?? antecedente.SaleAlBano;
-        antecedente.ContactoSanitarioNombre = Texto(datos, "contacto sanitario: nombre") ?? antecedente.ContactoSanitarioNombre;
-        antecedente.ContactoSanitarioTelefono = Texto(datos, "contacto sanitario: teléfono") ?? antecedente.ContactoSanitarioTelefono;
 
         var declaradas = new List<SituacionMedica>();
 
@@ -574,40 +572,6 @@ public class RegistroFicha
             }
 
             _db.SituacionesMedicas.AddRange(declaradas);
-        }
-
-        // Alergias: se guardan como situación médica de tipo ALERGIA.
-        var alergias = Texto(datos, "alergias");
-        if (alergias is not null)
-        {
-            var alergiasAnteriores = await _db.SituacionesMedicas
-                .Where(s => s.EstudianteId == estudiante.Id && s.VigenteHasta == null && s.Tipo == "ALERGIA")
-                .ToListAsync(ct);
-
-            // Misma regla que las condiciones: se cierra lo que dejó de
-            // declararse y se conserva el historial. Si el texto es el mismo, no
-            // se duplica la fila.
-            var mismaAlergia = alergiasAnteriores.FirstOrDefault(a => a.Descripcion == alergias);
-
-            foreach (var anterior in alergiasAnteriores)
-            {
-                if (anterior != mismaAlergia)
-                {
-                    anterior.VigenteHasta = hoy;
-                }
-            }
-
-            if (mismaAlergia is null && !SinAlergias(alergias))
-            {
-                _db.SituacionesMedicas.Add(new SituacionMedica
-                {
-                    EstudianteId = estudiante.Id,
-                    Tipo = "ALERGIA",
-                    Descripcion = alergias,
-                    EnTratamiento = false,
-                    VigenteDesde = DateOnly.FromDateTime(DateTime.Now),
-                });
-            }
         }
 
         // PIE y apoyos: un único registro por estudiante.
@@ -677,8 +641,8 @@ public class RegistroFicha
 
     /// <summary>
     /// Guarda la respuesta a cada autorización con su estado (OTORGADA/RECHAZADA)
-    /// y sus alcances. Si el colegio todavía no aprueba el texto, la plantilla queda
-    /// registrada como pendiente de aprobación para no bloquear la captura.
+    /// y sus alcances. Si no hay plantilla vigente, se crea con el texto vigente
+    /// (aprobado verbalmente; formalización en papel pendiente).
     /// </summary>
     private async Task GuardarAutorizacionesAsync(
         IReadOnlyDictionary<string, string> datos,
@@ -711,7 +675,7 @@ public class RegistroFicha
                     Tipo = tipo,
                     Version = (short)(ultima + 1),
                     Texto = texto,
-                    AprobadoPor = "Pendiente de aprobación (Dirección)",
+                    AprobadoPor = "Aprobado verbalmente (Dirección/Convivencia); formalización en papel pendiente",
                     VigenteDesde = hoy,
                 };
 
@@ -879,7 +843,10 @@ public class RegistroFicha
             return null;
         }
 
-        var persona = await _db.Personas.FirstOrDefaultAsync(p => p.Identificador == rut, ct);
+        // La misma persona puede aparecer como madre/padre y apoderado antes
+        // de SaveChanges: SQL aún no ve las entidades Added del contexto.
+        var persona = _db.Personas.Local.FirstOrDefault(p => p.Identificador == rut)
+            ?? await _db.Personas.FirstOrDefaultAsync(p => p.Identificador == rut, ct);
 
         if (persona is null)
         {
@@ -919,15 +886,17 @@ public class RegistroFicha
         List<string> avisos,
         CancellationToken ct)
     {
-        var relaciones = await _db.EstudiantesPersonas
+        await _db.EstudiantesPersonas
             .Where(r => r.EstudianteId == estudianteId && r.VigenteHasta == null)
-            .ToListAsync(ct);
+            .LoadAsync(ct);
+        var relaciones = _db.EstudiantesPersonas.Local
+            .Where(r => r.EstudianteId == estudianteId && r.VigenteHasta == null)
+            .ToList();
 
         // Si la persona ya está vinculada (por ejemplo, la madre es además la
         // apoderada principal), se reutiliza ese vínculo en vez de duplicarlo.
-        var relacion = persona.Id == 0
-            ? null
-            : relaciones.FirstOrDefault(r => r.PersonaId == persona.Id);
+        var relacion = relaciones.FirstOrDefault(r => ReferenceEquals(r.Persona, persona)
+            || (persona.Id != 0 && r.PersonaId == persona.Id));
 
         relacion ??= tipoApoderado is null
             ? relaciones.FirstOrDefault(r => r.Parentesco == parentesco)
@@ -1632,15 +1601,6 @@ public class RegistroFicha
         tipo == "RUN"
             ? RutChileno.EsValido(documento)
             : IdentificadorAttribute.EsValido(documento, tipo);
-
-    private static bool SinAlergias(string texto)
-    {
-        var limpio = SinTildes(texto);
-
-        return limpio.StartsWith("ningun", StringComparison.Ordinal)
-            || limpio.StartsWith("sin alerg", StringComparison.Ordinal)
-            || limpio is "no" or "ninguna";
-    }
 
     private static string? Texto(IReadOnlyDictionary<string, string> datos, string clave)
     {

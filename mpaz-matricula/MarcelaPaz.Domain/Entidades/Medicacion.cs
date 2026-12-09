@@ -36,11 +36,37 @@ public class Prescripcion
 }
 
 /// <summary>
+/// Atención/evolución registrada por un TENS (tabla <c>atencion_tens</c>,
+/// solo-inserción): fecha, alumno que llegó, motivo y tratamiento aplicado.
+/// Es el libro de enfermería en la base; cubre las atenciones fuera de la
+/// medicación con orden (curaciones, controles, malestares). Como la dosis,
+/// es un registro administrativo, no una ficha clínica: el colegio no es
+/// prestador de salud (Ley 20.584 y Decreto 41 no le aplican como régimen
+/// propio). Conservación y acceso los define el sostenedor.
+/// </summary>
+public class AtencionTens
+{
+    public int Id { get; set; }
+
+    public int EstudianteId { get; set; }
+
+    public DateTimeOffset AtendidoEn { get; set; }
+
+    public string Motivo { get; set; } = string.Empty;
+
+    public string Tratamiento { get; set; } = string.Empty;
+
+    public int TensId { get; set; }
+
+    public string? TensNombre { get; set; }
+}
+
+/// <summary>
 /// Dosis efectivamente administrada por un TENS (tabla
 /// <c>administracion_medicamento</c>, solo-inserción, MAT-05). Es un registro
-/// de ficha clínica: Ley 20.584 arts. 12-13 y Decreto 41 (datos sensibles,
-/// conservación de al menos 15 años, acceso solo de quien participa en la
-/// atención).
+/// administrativo de administración de medicamentos, no una ficha clínica:
+/// el colegio no es prestador de salud (Ley 20.584 y Decreto 41 no le aplican
+/// como régimen propio). Conservación y acceso los define el sostenedor.
 /// </summary>
 public class AdministracionMedicamento
 {

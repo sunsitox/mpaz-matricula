@@ -53,3 +53,10 @@ documentacion/**/*.out
 documentacion/**/*.toc
 documentacion/**/*.lof
 documentacion/**/*.lot
+
+# Carpetas locales de trabajo del agente y worktrees de Git: no se publican.
+.freebuff/
+.worktrees/
+
+# Informes personales de práctica profesional: no se publican.
+Entregable duoc practita( no borrar)/

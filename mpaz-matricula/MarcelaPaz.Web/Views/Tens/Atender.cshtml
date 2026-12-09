@@ -1,0 +1,302 @@
+@model MarcelaPaz.Web.Models.TensAtencion
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Atención de enfermería";
+    var principal = Model.ContactosEmergencia.FirstOrDefault();
+    var otros = Model.ContactosEmergencia.Skip(1).ToList();
+    var atencionesHoy = Model.Historial.Count(h => h.EsHoy);
+    var sinSenales = Model.Alergias.Count == 0 && Model.Situaciones.Count == 0
+        && string.IsNullOrWhiteSpace(Model.NecesidadesAtencion)
+        && Model.PrescripcionesVigentes.Count == 0;
+}
+
+@functions {
+    /// <summary>Muestra el texto tal cual, resaltando **negrita** y *cursiva*.</summary>
+    string ConFormato(string? texto)
+    {
+        if (string.IsNullOrWhiteSpace(texto)) return "—";
+        var seguro = System.Net.WebUtility.HtmlEncode(texto);
+        seguro = System.Text.RegularExpressions.Regex.Replace(seguro, @"\*\*(.+?)\*\*", "<strong>$1</strong>");
+        seguro = System.Text.RegularExpressions.Regex.Replace(seguro, @"(?<!\*)\*([^*\n]+?)\*(?!\*)", "<em>$1</em>");
+        return System.Text.RegularExpressions.Regex.Replace(seguro, @"\r?\n", "<br>");
+    }
+}
+
+<p><a asp-action="Index">← Volver a Enfermería</a></p>
+
+@* Cabecera: quién es, señales y el botón que abre el registro. *@
+<div class="admin__tarjeta atencion__cabecera">
+    <div>
+        <h1 class="admin__titulo-seccion" style="margin-bottom:0.15rem;">@Model.Nombre</h1>
+        <p class="admin__ayuda" style="margin:0;">@(string.IsNullOrWhiteSpace(Model.Curso) ? "Sin curso asignado" : Model.Curso)</p>
+    </div>
+    <div class="atencion__insignias">
+        @if (Model.Alergias.Count > 0)
+        {
+            <span class="admin__chip admin__chip--alerta" title="Alergia declarada en la matrícula">⚠ Alergia</span>
+        }
+        @if (Model.TieneSituacionMedica == true || Model.Situaciones.Count > 0)
+        {
+            <span class="admin__chip admin__chip--salud" title="Situación médica declarada; el detalle está más abajo">Salud</span>
+        }
+        @if (Model.PrescripcionesVigentes.Count > 0)
+        {
+            <span class="admin__chip admin__chip--med" title="Tiene prescripción médica vigente">Medicación vigente</span>
+        }
+        @if (atencionesHoy > 0)
+        {
+            <span class="admin__chip admin__chip--hoy" title="Atenciones registradas hoy">@atencionesHoy hoy</span>
+        }
+        @if (sinSenales)
+        {
+            <span class="admin__ayuda" style="margin:0;">Sin alertas vigentes</span>
+        }
+    </div>
+    @if (Model.PuedeRegistrar)
+    {
+        <div class="atencion__acciones">
+            <button type="button" class="admin__boton admin__boton--primario" data-ux-abrir="modal-atencion">+ Registrar nueva atención</button>
+        </div>
+    }
+</div>
+
+@if (Model.Alergias.Count > 0)
+{
+    <div class="atencion__alerta" role="alert">
+        <strong>⚠ Alergia declarada en matrícula:</strong>
+        @string.Join(" · ", Model.Alergias)
+    </div>
+}
+
+@* Ventana modal con el formulario: se abre solo con el botón. *@
+@if (Model.PuedeRegistrar)
+{
+    <dialog id="modal-atencion" class="atencion__modal" aria-labelledby="modal-atencion-titulo" data-ux-modal>
+        <div class="atencion__modal-cabecera">
+            <strong id="modal-atencion-titulo">Nueva atención del libro</strong>
+            <button type="button" class="atencion__cerrar" data-ux-cerrar aria-label="Cerrar">×</button>
+        </div>
+        <div class="atencion__modal-cuerpo">
+            <form method="post" asp-action="RegistrarAtencion" asp-route-id="@Model.EstudianteId" data-ux-envio="Registrando atención…">
+                <div class="atencion__campos">
+                    <div class="acceso__campo">
+                        <label class="acceso__etiqueta" for="atendidoEn">Fecha y hora</label>
+                        <input class="acceso__input" id="atendidoEn" name="atendidoEn" type="datetime-local" data-ux-ahora />
+                    </div>
+                    <div class="acceso__campo">
+                        <label class="acceso__etiqueta" for="motivo">Motivo (por qué llegó)</label>
+                        <input class="acceso__input" id="motivo" name="motivo" type="text" maxlength="2000" required />
+                    </div>
+                </div>
+                <div class="acceso__campo">
+                    <label class="acceso__etiqueta" for="tratamiento">Tratamiento aplicado</label>
+                    <div class="atencion__barra" role="toolbar" aria-label="Resaltado del texto">
+                        <button type="button" class="atencion__formato" data-ux-formato="**" data-ux-formato-destino="tratamiento" title="Negrita"><strong>N</strong></button>
+                        <button type="button" class="atencion__formato" data-ux-formato="*" data-ux-formato-destino="tratamiento" title="Cursiva"><em>K</em></button>
+                        <span class="atencion__barra-ayuda">Lo resaltado se ve destacado en el historial</span>
+                    </div>
+                    <textarea class="acceso__input atencion__textarea" id="tratamiento" name="tratamiento" rows="8" maxlength="2000" required
+                        placeholder="Describa el tratamiento aplicado, la evolución observada y lo que deba saber quien lea el libro…"></textarea>
+                </div>
+                <div class="atencion__enviar">
+                    <button type="button" class="admin__boton" data-ux-cerrar>Cancelar</button>
+                    <button type="submit" class="admin__boton admin__boton--primario">Registrar atención</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+}
+
+<div class="atencion__grilla">
+    <div class="atencion__columna">
+        @if (Model.PuedeRegistrar && Model.PrescripcionesVigentes.Count > 0)
+        {
+            <details class="atencion__accion">
+                <summary class="atencion__resumen">
+                    <span>+ Registrar dosis</span>
+                    <span class="atencion__resumen-ayuda">Solo con orden vigente y autorización otorgada</span>
+                </summary>
+                <div class="atencion__cuerpo">
+                    <form method="post" asp-action="RegistrarDosis" asp-route-id="@Model.EstudianteId" data-ux-envio="Registrando dosis…">
+                        <div class="acceso__campo">
+                            <label class="acceso__etiqueta" for="prescripcionId">Prescripción vigente</label>
+                            <select class="acceso__input" id="prescripcionId" name="prescripcionId">
+                            @foreach (var p in Model.PrescripcionesVigentes)
+                            {
+                                <option value="@p.Id">@p.Medicamento · @p.Dosis@(string.IsNullOrWhiteSpace(p.Horario) ? "" : " · " + p.Horario)</option>
+                            }
+                            </select>
+                        </div>
+                        <div class="acceso__campo">
+                            <label class="acceso__etiqueta" for="administradoEn">Fecha y hora</label>
+                            <input class="acceso__input" id="administradoEn" name="administradoEn" type="datetime-local" data-ux-ahora />
+                        </div>
+                        <div class="acceso__campo">
+                            <label class="acceso__etiqueta" for="incidencias">Incidencias (opcional)</label>
+                            <input class="acceso__input" id="incidencias" name="incidencias" type="text" maxlength="500" />
+                        </div>
+                        <div class="atencion__enviar">
+                            <button type="submit" class="admin__boton admin__boton--primario">Registrar dosis</button>
+                        </div>
+                    </form>
+                </div>
+            </details>
+        }
+
+        @if (!Model.PuedeRegistrar)
+        {
+            <div class="admin__tarjeta">
+                <p class="admin__ayuda" style="margin-bottom:0;">Su rol puede ver este panel, pero solo un TENS registra atenciones y dosis.</p>
+            </div>
+        }
+
+        <section class="admin__tarjeta" aria-labelledby="atencion-historial">
+            <h2 class="admin__titulo-seccion" id="atencion-historial">Historial</h2>
+            @if (Model.Historial.Count == 0)
+            {
+                <p class="admin__ayuda" style="margin-bottom:0;">Sin atenciones ni dosis registradas.</p>
+            }
+            else
+            {
+                <div class="tabla-envoltura" tabindex="0">
+                    <table class="admin__tabla">
+                        <caption class="sr-only">Atenciones y dosis registradas. Pulse Ver para leer el detalle.</caption>
+                        <thead><tr><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col">Registrado por</th><th scope="col"><span class="sr-only">Detalle</span></th></tr></thead>
+                        <tbody>
+                        @{ var fila = 0; }
+                        @foreach (var h in Model.Historial)
+                        {
+                            var tipo = h.Tipo == "ATENCION" ? "Atención" : "Dosis";
+                            var etiquetaMotivo = h.Tipo == "ATENCION" ? "Motivo (por qué llegó)" : "Medicamento";
+                            var etiquetaDetalle = h.Tipo == "ATENCION" ? "Tratamiento aplicado" : "Dosis e incidencias";
+                            <tr>
+                                <td class="tens__hoy">@h.CuandoTexto</td>
+                                <td>
+                                    @if (h.Tipo == "ATENCION")
+                                    {
+                                        <span class="admin__chip admin__chip--med">Atención</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin__chip admin__chip--hoy">Dosis</span>
+                                    }
+                                </td>
+                                <td>@(string.IsNullOrWhiteSpace(h.RegistradoPor) ? "—" : h.RegistradoPor)</td>
+                                <td>
+                                    <button type="button" class="atencion__ver"
+                                        data-ux-ver-detalle="detalle-@fila"
+                                        data-fecha="@h.CuandoTexto"
+                                        data-tipo="@tipo"
+                                        data-por="@(string.IsNullOrWhiteSpace(h.RegistradoPor) ? "—" : h.RegistradoPor)"
+                                        data-motivo="@h.Motivo"
+                                        data-etiqueta-motivo="@etiquetaMotivo"
+                                        data-etiqueta-detalle="@etiquetaDetalle"
+                                        aria-label="Ver el detalle del registro de @tipo del @h.CuandoTexto">Ver</button>
+                                    <template id="detalle-@fila">@Html.Raw(ConFormato(h.Detalle))</template>
+                                </td>
+                            </tr>
+                            fila++;
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+
+    @* Al costado, en vertical: a quién llamar, salud y medicación. *@
+    <aside class="atencion__columna atencion__lateral" aria-label="Información del estudiante">
+        <section class="admin__tarjeta" aria-labelledby="atencion-llamar">
+            <h2 class="admin__titulo-seccion" id="atencion-llamar">Llamar ahora</h2>
+            @if (principal is null)
+            {
+                <p class="admin__ayuda" style="margin-bottom:0;">Este estudiante no tiene contactos de emergencia vigentes. Pida a Secretaría que los complete.</p>
+            }
+            else
+            {
+                <p class="atencion__contacto">
+                    <span>
+                        <strong>@principal.Nombre</strong>
+                        <span class="admin__ayuda" style="margin:0;">(@principal.Vinculo)</span>
+                    </span>
+                    <a class="admin__boton admin__boton--primario" href="tel:@principal.Telefono">📞 @principal.Telefono</a>
+                </p>
+                @if (otros.Count > 0)
+                {
+                    <ul class="atencion__otros">
+                    @foreach (var c in otros)
+                    {
+                        <li>@c.Nombre (@c.Vinculo) · <a href="tel:@c.Telefono">@c.Telefono</a></li>
+                    }
+                    </ul>
+                }
+            }
+        </section>
+
+        <section class="admin__tarjeta" aria-labelledby="atencion-salud">
+            <h2 class="admin__titulo-seccion" id="atencion-salud">Salud a tener en cuenta</h2>
+            @if (Model.Situaciones.Count == 0 && string.IsNullOrWhiteSpace(Model.NecesidadesAtencion) && Model.TieneSituacionMedica != true)
+            {
+                <p class="admin__ayuda" style="margin-bottom:0;">Sin situaciones médicas vigentes declaradas.</p>
+            }
+            else
+            {
+                <ul class="atencion__lista">
+                @foreach (var s in Model.Situaciones)
+                {
+                    <li>@s</li>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.NecesidadesAtencion))
+                {
+                    <li>Necesidades de atención: @Model.NecesidadesAtencion</li>
+                }
+                @if (Model.SaleAlBano == true)
+                {
+                    <li>Requiere salir al baño durante la jornada.</li>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.ContactoSanitario))
+                {
+                    <li>Contacto sanitario: @Model.ContactoSanitario</li>
+                }
+                </ul>
+            }
+        </section>
+
+        <section class="admin__tarjeta" aria-labelledby="atencion-med">
+            <h2 class="admin__titulo-seccion" id="atencion-med">Medicación vigente</h2>
+            @if (Model.PrescripcionesVigentes.Count == 0)
+            {
+                <p class="admin__ayuda" style="margin-bottom:0;">Sin prescripciones vigentes.</p>
+            }
+            else
+            {
+                <ul class="atencion__lista">
+                @foreach (var p in Model.PrescripcionesVigentes)
+                {
+                    <li><strong>@p.Medicamento</strong> · @p.Dosis · @p.Frecuencia@(string.IsNullOrWhiteSpace(p.Horario) ? "" : " · " + p.Horario)</li>
+                }
+                </ul>
+            }
+        </section>
+    </aside>
+</div>
+
+@if (Model.Historial.Count > 0)
+{
+    <dialog id="modal-historial" class="atencion__modal" aria-labelledby="modal-historial-titulo" data-ux-modal>
+        <div class="atencion__modal-cabecera">
+            <strong id="modal-historial-titulo">Detalle del registro</strong>
+            <button type="button" class="atencion__cerrar" data-ux-cerrar aria-label="Cerrar">×</button>
+        </div>
+        <div class="atencion__modal-cuerpo">
+            <dl class="atencion__detalle">
+                <div><dt>Fecha</dt><dd data-h-fecha></dd></div>
+                <div><dt>Tipo</dt><dd data-h-tipo></dd></div>
+                <div><dt>Registrado por</dt><dd data-h-por></dd></div>
+                <div><dt data-h-motivo-et>Motivo</dt><dd data-h-motivo></dd></div>
+            </dl>
+            <p class="atencion__detalle-etiqueta" data-h-detalle-et>Detalle</p>
+            <div class="atencion__detalle-texto" data-h-detalle></div>
+        </div>
+    </dialog>
+}

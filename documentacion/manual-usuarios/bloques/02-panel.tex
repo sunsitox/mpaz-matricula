@@ -1,4 +1,4 @@
-\section{Panel principal}
+\section{Panel principal}\label{sec:panel}
 
 Al entrar aparece el panel del año escolar activo. Es la vista rápida del
 proceso de matrícula y no cambia datos: solo muestra cifras.
@@ -13,20 +13,27 @@ proceso de matrícula y no cambia datos: solo muestra cifras.
 \item \textbf{Avance por curso}: total de estudiantes y porcentaje de
   matrículas cerradas.
 \item \textbf{Pendientes y respaldos}: fichas con folio, autorizaciones
-  vigentes, autorizaciones y órdenes médicas vencidas, estudiantes en el
-  registro y funcionarios activos.
+  vigentes, estudiantes en el registro y funcionarios activos. El enlace de
+  vencimientos aparece solo si su rol incluye alertas.
 \end{itemize}
 
 El selector de año, arriba a la derecha, permite revisar un año anterior sin
-cambiar el año de trabajo.
+cambiar el año de trabajo. El año de trabajo lo configuran Secretaría y
+Dirección (sección~\ref{sec:anio-escolar}); cambiarlo ahí sí afecta a todo
+el colegio.
 
-\section{Actividad del portal}
+\section{Actividad del portal}\label{sec:actividad}
 
-El enlace \textbf{Actividad} muestra lo que ocurrió en el sistema: consultas,
-búsquedas, descargas, exportaciones e intentos denegados, con la fecha y el
-funcionario responsable. Sirve para responder «¿quién vio o descargó esto?».
+El menú muestra \textbf{Actividad}, pero su contenido exige el permiso de
+auditoría (Administración TI): sin ese permiso, la pantalla lo indica y el
+intento queda registrado.
 
 \captura{03-actividad}{0.95}{Actividad reciente: cada consulta, descarga y acceso denegado queda registrado.}
+
+Con el permiso correspondiente, \textbf{Actividad} muestra lo ocurrido en el
+sistema: consultas, descargas, exportaciones e intentos denegados, con fecha y
+funcionario responsable. Sirve para responder «¿quién vio o descargó esto?».
+Muestra los últimos 100 movimientos, de los más recientes a los más antiguos.
 
 La búsqueda de estudiantes registra solo una huella del texto buscado, no el
 texto completo.

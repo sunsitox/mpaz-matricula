@@ -189,6 +189,7 @@ CREATE TABLE rol_permiso (
                'MEDICACION',     -- prescripciones y administración
                'DOCUMENTOS',     -- adjuntos generales
                'AUDITORIA',
+               'SITUACION_FAMILIAR', -- observaciones familiares (paso 21)
                'ADMIN')),
     accion VARCHAR(15) NOT NULL CHECK (accion IN
                ('LEER', 'CREAR', 'EDITAR', 'EXPORTAR', 'VALIDAR', 'ADMINISTRAR')),
@@ -932,6 +933,26 @@ WHERE a.estado IN ('OTORGADA', 'VENCIDA') AND a.revocada_en IS NULL
       )
   );
 
+-- Resumen periódico de la revisión automática de alertas (paso 13).
+-- Se poda una vez al año y se conservan 12 meses (decisiones 13 y 14); la
+-- constancia académica y el expediente no se podan.
+CREATE TABLE IF NOT EXISTS mpaz_matricula.alerta_revision (
+    id                              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    revisada_en                     TIMESTAMPTZ NOT NULL DEFAULT now(),
+    anio                            SMALLINT NOT NULL CHECK (anio BETWEEN 2000 AND 2100),
+    vencidas_autorizaciones         INTEGER NOT NULL DEFAULT 0 CHECK (vencidas_autorizaciones >= 0),
+    vencidas_prescripciones         INTEGER NOT NULL DEFAULT 0 CHECK (vencidas_prescripciones >= 0),
+    por_vencer_autorizaciones       INTEGER NOT NULL DEFAULT 0 CHECK (por_vencer_autorizaciones >= 0),
+    por_vencer_prescripciones       INTEGER NOT NULL DEFAULT 0 CHECK (por_vencer_prescripciones >= 0),
+    resumen                         TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_alerta_revision_en
+    ON mpaz_matricula.alerta_revision (revisada_en DESC);
+
+COMMENT ON TABLE mpaz_matricula.alerta_revision IS
+    'Resumen periódico de v_alertas_vencimiento escrito por el proceso programado MAT-17. Se conserva 12 meses (decisiones 13 y 14); la constancia académica y el expediente no se podan.';
+
 -- Pendientes documentales por matrícula (MAT-16).
 CREATE VIEW v_pendientes_documentales AS
 SELECT m.anio, c.nombre AS curso, e.id AS estudiante_id,
@@ -955,5 +976,135 @@ WHERE r.estado = 'PENDIENTE';
 -- REVOKE UPDATE, DELETE ON historial_cambios, registros_acceso,
 --        administracion_medicamento FROM mpaz_app;
 -- GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO mpaz_app;
+
+-- =====================================================================
+-- 07. CERTIFICADOS, NOTAS DE RETIRO Y FICHAS MÉDICAS
+--     (pasos 08, 17, 21 y 25 de modulos/matricula/pasos)
+--
+-- Estas tablas se agregaron al esquema después de la primera versión del
+-- DDL. Se incluyen aquí para que una instalación nueva quede completa:
+-- sin ellas el portal falla al abrir certificados, notas de retiro,
+-- fichas médicas del personal y observaciones de situación familiar.
+-- =====================================================================
+
+-- Certificados de alumno regular emitidos (paso 08). Folio único y hash
+-- del código de verificación: el código no se guarda en claro.
+CREATE TABLE IF NOT EXISTS certificado_emitido (
+    id            INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    folio         TEXT NOT NULL UNIQUE,
+    codigo_hash   TEXT NOT NULL,
+    matricula_id  INTEGER NOT NULL REFERENCES matricula_anual(id),
+    estudiante_id INTEGER NOT NULL REFERENCES estudiante(id),
+    anio          SMALLINT NOT NULL,
+    emitido_por   INTEGER REFERENCES funcionario(id),
+    emitido_en    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    proposito     TEXT,
+    anulado_en    TIMESTAMPTZ,
+    anulado_por   INTEGER REFERENCES funcionario(id)
+);
+
+CREATE INDEX IF NOT EXISTS ix_certificado_emitido_estudiante
+    ON certificado_emitido (estudiante_id, anio);
+
+-- Notas de retiro del estudiante: orden de alejamiento, retiro autorizado
+-- o no autorizado (paso 17). Las escriben UTP y Convivencia (paso 24).
+CREATE TABLE IF NOT EXISTS nota_retiro (
+    id             INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    estudiante_id  INTEGER NOT NULL REFERENCES estudiante(id),
+    tipo           TEXT NOT NULL
+                   CHECK (tipo IN ('ORDEN_ALEJAMIENTO', 'AUTORIZADO', 'NO_AUTORIZADO')),
+    detalle        TEXT NOT NULL,
+    vigente_desde  DATE,
+    vigente_hasta  DATE,
+    registrado_por INTEGER REFERENCES funcionario(id),
+    registrado_en  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS ix_nota_retiro_estudiante
+    ON nota_retiro (estudiante_id, registrado_en DESC);
+
+-- Fichas y certificados médicos de los funcionarios (paso 17).
+CREATE TABLE IF NOT EXISTS ficha_medica_funcionario (
+    id             INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    funcionario_id INTEGER NOT NULL REFERENCES funcionario(id),
+    tipo           TEXT NOT NULL,
+    descripcion    TEXT,
+    emisor         TEXT,
+    emitido_en     DATE,
+    vigente_hasta  DATE,
+    archivo_ruta   TEXT,
+    archivo_nombre TEXT,
+    registrado_por INTEGER REFERENCES funcionario(id),
+    registrado_en  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS ix_ficha_medica_funcionario
+    ON ficha_medica_funcionario (funcionario_id, registrado_en DESC);
+
+-- Observaciones de situación familiar (paso 21): área propia
+-- SITUACION_FAMILIAR, distinta de SALUD y de JUDICIAL.
+CREATE TABLE IF NOT EXISTS observacion_situacion_familiar (
+    id             INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    estudiante_id  INTEGER NOT NULL REFERENCES estudiante(id),
+    detalle        TEXT NOT NULL,
+    vigente_desde  DATE,
+    vigente_hasta  DATE,
+    registrado_por INTEGER REFERENCES funcionario(id),
+    registrado_en  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS ix_observacion_familiar_estudiante
+    ON observacion_situacion_familiar (estudiante_id, registrado_en DESC);
+
+-- Ficha de salud del funcionario (paso 25): datos sensibles del personal.
+CREATE TABLE IF NOT EXISTS ficha_salud_funcionario (
+    id                       INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    funcionario_id           INTEGER NOT NULL REFERENCES funcionario(id),
+    nombre_completo          TEXT NOT NULL,
+    rut                      TEXT,
+    pasaporte                TEXT,
+    telefono_personal        TEXT,
+    direccion_personal       TEXT,
+    contacto1_nombre         TEXT,
+    contacto1_telefono       TEXT,
+    contacto2_nombre         TEXT,
+    contacto2_telefono       TEXT,
+    sistema_salud            TEXT
+                             CHECK (sistema_salud IS NULL
+                                    OR sistema_salud IN ('Fonasa', 'Isapre', 'Otro')),
+    centro_medico_preferente TEXT,
+    centro_ubicacion         TEXT,
+    centro_telefono          TEXT,
+    ambulancia_convenio      TEXT,
+    ambulancia_telefono      TEXT,
+    seguro_complementario    TEXT,
+    otros                    TEXT,
+    alergias_medicamentos    TEXT,
+    enfermedades_cronicas    TEXT,
+    medicamentos_frecuentes  TEXT,
+    acepta_transfusion       TEXT
+                             CHECK (acepta_transfusion IS NULL
+                                    OR acepta_transfusion IN ('Si', 'No')),
+    motivo_transfusion       TEXT,
+    registrado_por           INTEGER REFERENCES funcionario(id),
+    registrado_en            TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT ficha_salud_documento_chk
+        CHECK (rut IS NOT NULL OR pasaporte IS NOT NULL),
+    CONSTRAINT ficha_salud_motivo_chk
+        CHECK (acepta_transfusion IS DISTINCT FROM 'No'
+               OR motivo_transfusion IS NOT NULL)
+);
+
+CREATE INDEX IF NOT EXISTS ix_ficha_salud_funcionario
+    ON ficha_salud_funcionario (funcionario_id, registrado_en DESC);
+
+-- Auditoría de la ficha de salud del funcionario (paso 26): son datos
+-- sensibles del personal y sus cambios deben quedar en historial_cambios.
+DROP TRIGGER IF EXISTS trg_ficha_salud_funcionario_auditoria
+    ON mpaz_matricula.ficha_salud_funcionario;
+
+CREATE TRIGGER trg_ficha_salud_funcionario_auditoria
+    AFTER INSERT OR UPDATE OR DELETE ON mpaz_matricula.ficha_salud_funcionario
+    FOR EACH ROW EXECUTE FUNCTION mpaz_matricula.fn_auditar_cambio();
 
 COMMIT;

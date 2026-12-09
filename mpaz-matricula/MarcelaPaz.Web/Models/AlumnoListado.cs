@@ -49,16 +49,29 @@ public class AlumnoListado
 
     public bool TieneMatricula => !string.IsNullOrWhiteSpace(Estado);
 
-    public string EstadoTexto => TieneMatricula ? Estado! : "Sin matrícula";
+    /// <summary>
+    /// Terminó 8º básico en un año anterior y no tiene matrícula del año
+    /// consultado. Lo marca el controlador con el registro del egreso vigente.
+    /// </summary>
+    public bool EsEgresado { get; set; }
+
+    /// <summary>Estado que se muestra y que usa el filtro: egresado, matrícula o sin matrícula.</summary>
+    public string EstadoTexto => EsEgresado
+        ? EstadosListado.Egresado
+        : TieneMatricula
+            ? Estado!
+            : EstadosListado.SinMatricula;
 
     /// <summary>Clase del distintivo de estado, para colorearlo en la tabla.</summary>
-    public string EstadoClase => !TieneMatricula
-        ? "alumnos__estado--sin"
-        : Estado is "FIRMADA" or "CONFIRMADA" or "FORMALIZADA"
-            ? "alumnos__estado--cerrada"
-            : Estado == "BORRADOR"
-                ? "alumnos__estado--borrador"
-                : "alumnos__estado--otro";
+    public string EstadoClase => EsEgresado
+        ? "alumnos__estado--egresado"
+        : !TieneMatricula
+            ? "alumnos__estado--sin"
+            : Estado is "FIRMADA" or "CONFIRMADA" or "FORMALIZADA"
+                ? "alumnos__estado--cerrada"
+                : Estado == "BORRADOR"
+                    ? "alumnos__estado--borrador"
+                    : "alumnos__estado--otro";
 
     public string TipoTexto => Tipo switch
     {

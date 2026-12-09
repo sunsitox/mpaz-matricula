@@ -359,9 +359,19 @@ CREATE INDEX IF NOT EXISTS idx_alerta_revision_en
     ON mpaz_matricula.alerta_revision (revisada_en DESC);
 
 -- La revisión la escribe el proceso programado con el rol de la aplicación:
--- solo lectura e inserción, nunca UPDATE/DELETE.
-GRANT SELECT, INSERT ON TABLE mpaz_matricula.alerta_revision TO mpaz_app;
+-- sólo lectura e inserción. DELETE es la única excepción y existe para la poda
+-- anual del resumen técnico (paso 22): nunca se toca con UPDATE.
+GRANT SELECT, INSERT, DELETE ON TABLE mpaz_matricula.alerta_revision TO mpaz_app;
 
 
 COMMENT ON TABLE mpaz_matricula.alerta_revision IS
-    'Resumen periódico de v_alertas_vencimiento escrito por el proceso programado MAT-17.';
+    'Resumen periódico de v_alertas_vencimiento escrito por el proceso programado MAT-17. Se conserva 12 meses (decisiones 13 y 14); la constancia académica y el expediente no se podan.';
+
+-- Auditoría de la ficha de salud del funcionario (paso 26): son datos
+-- sensibles del personal y sus cambios deben quedar en historial_cambios.
+DROP TRIGGER IF EXISTS trg_ficha_salud_funcionario_auditoria
+    ON mpaz_matricula.ficha_salud_funcionario;
+
+CREATE TRIGGER trg_ficha_salud_funcionario_auditoria
+    AFTER INSERT OR UPDATE OR DELETE ON mpaz_matricula.ficha_salud_funcionario
+    FOR EACH ROW EXECUTE FUNCTION mpaz_matricula.fn_auditar_cambio();

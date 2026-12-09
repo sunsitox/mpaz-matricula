@@ -359,6 +359,12 @@
     color: #2C6B4F;
 }
 
+/* Egresado de 8º básico: terminó y no tiene matrícula del año consultado. */
+.alumnos__estado--egresado {
+    background: #EDF0F9;
+    color: #33427A;
+}
+
 .alumnos__estado--sin {
     background: transparent;
     border: 1px dashed var(--color-input-border);

@@ -21,6 +21,11 @@ ENV ASPNETCORE_URLS=http://+:8080 \
     DOTNET_NOLOGO=1 \
     DOTNET_CLI_TELEMETRY_OPTOUT=1
 
+# PDF (QuestPDF/SkiaSharp): fuentes del sistema exigidas por el runbook
+# (fontconfig + fonts-dejavu-core). Se instalan en la imagen para no depender
+# de lo que traiga el host o el servidor.
+RUN apt-get update && apt-get install -y --no-install-recommends fontconfig fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
+
 # Claves de Data Protection: se guardan en un volumen para no cerrar sesiones
 # en cada reinicio del contenedor.
 RUN mkdir -p /keys && chown -R "$APP_UID":"0" /keys

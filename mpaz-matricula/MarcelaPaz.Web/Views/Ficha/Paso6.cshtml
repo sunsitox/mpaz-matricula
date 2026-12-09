@@ -79,27 +79,6 @@
         </div>
     </fieldset>
 
-    <fieldset class="wizard__restriccion">
-        <legend class="acceso__etiqueta">Alergias y contacto sanitario</legend>
-        <div class="acceso__campo">
-            <label asp-for="Alergias" class="acceso__etiqueta">Alergias declaradas</label>
-            <input asp-for="Alergias" class="acceso__input" placeholder="Ej: penicilina, frutos secos. Si no tiene, déjelo en blanco" autocomplete="off" />
-            <span asp-validation-for="Alergias" class="acceso__error"></span>
-        </div>
-        <div class="wizard__fila">
-            <div class="acceso__campo">
-                <label asp-for="Contacto_Sanitario_Nombre" class="acceso__etiqueta">Persona a avisar en una urgencia *</label>
-                <input asp-for="Contacto_Sanitario_Nombre" class="acceso__input" placeholder="Ej: María Pérez" autocomplete="off" aria-required="true" />
-                <span asp-validation-for="Contacto_Sanitario_Nombre" class="acceso__error"></span>
-            </div>
-            <div class="acceso__campo">
-                <label asp-for="Contacto_Sanitario_Telefono" class="acceso__etiqueta">Teléfono del contacto *</label>
-                <input asp-for="Contacto_Sanitario_Telefono" type="tel" class="acceso__input" placeholder="Ej: +56 9 6123 4567" autocomplete="off" aria-required="true" />
-                <span asp-validation-for="Contacto_Sanitario_Telefono" class="acceso__error"></span>
-            </div>
-        </div>
-    </fieldset>
-
     @* Los registros médicos solo aparecen cuando se responde Sí. *@
     <div data-ux-condicional="TieneSituacionMedica:Si">
     <details class="wizard__desplegable" open>

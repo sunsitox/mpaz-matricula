@@ -41,12 +41,17 @@ async function anonimizar() {
   await pag().evaluate(() => {
     const RUN = /\b\d{1,2}\.\d{3}\.\d{3}-[\dkK]\b/g;
     const CORREO = /[\w.+-]+@[\w.-]+\.\w+/g;
-    const NOMBRE = /^[A-ZÁÉÍÓÚÑÜ][\wáéíóúñü.]*(\s+[A-ZÁÉÍÓÚÑÜ][\wáéíóúñü.]*){1,4}$/;
+    // Los nombres del registro institucional vienen en mayúsculas; el patrón
+    // acepta ambas formas para no dejar pasar un nombre real a la captura.
+    const NOMBRE = /^[A-ZÁÉÍÓÚÑÜ][A-Za-zÁÉÍÓÚÑÜáéíóúñü.]*(\s+[A-ZÁÉÍÓÚÑÜ][A-Za-zÁÉÍÓÚÑÜáéíóúñü.]*){1,4}$/;
     const neutral = /^(Año|AÑO|Portal|PORTAL|Matrícula|MATRÍCULA|Estudiantes|ESTUDIANTES)/;
 
     // Se respetan las columnas que no son de personas (curso, comuna, estado,
     // fechas, acciones) para no convertir un curso en «Estudiante de Prueba».
-    const columnasSeguras = /curso|comuna|estado|año|periodo|fecha|acción|accion|total|avance|rol|folio|emitido|por$/i;
+    // «Registrado por» también es una persona: se anonimiza con la etiqueta de
+    // funcionario, no con la de estudiante.
+    const columnasSeguras = /curso|comuna|estado|año|periodo|fecha|acción|accion|total|avance|rol|folio|emitido$/i;
+    const columnaFuncionario = /registrad[oa] por|funcionari|actualiz|creado por|validado por|abierto por|cerrado por/i;
     const esColumnaDePersona = (celda) => {
       const fila = celda.parentElement;
       const tabla = celda.closest('table');
@@ -72,6 +77,10 @@ async function anonimizar() {
             texto = texto.replace(/·\s*[^·]+$/, '· funcionario de prueba');
           }
           texto = texto.replace(/Hola,\s*[A-ZÁÉÍÓÚÑ][^.]*\./, 'Hola, funcionario.');
+          // «NOMBRE APELLIDO (PADRE)» de la lista de contactos.
+          texto = texto.replace(
+            /\b[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ\s.]{2,}\s*\((MADRE|PADRE|APODERADO|APODERADA|ABUELO|ABUELA|TUTOR|TUTORA|HERMANO|HERMANA|OTRO)\)/g,
+            'Apoderado de Prueba ($1)');
           // «Abierto por Dirección: Nombre Apellido el 27-11-2026»
           texto = texto.replace(
             /((?:por|Por)\s+(?:Dirección|Secretaría|Administración TI|UTP|Inspectoría|TENS|Convivencia):?\s+)[A-ZÁÉÍÓÚÑ][^,.;]*?(?=\s+(?:el|del|en|a las)\b)/g,
@@ -94,7 +103,18 @@ async function anonimizar() {
               etiquetaNodo = 'Funcionario de Prueba';
             }
           }
-          if (esNombre) texto = texto.replace(limpio, etiquetaNodo);
+          if (esNombre) {
+            let reemplazo = etiquetaNodo;
+            if (padre?.tagName === 'TD') {
+              const tablaCelda = padre.closest('table');
+              const cabeceras = tablaCelda ? tablaCelda.querySelectorAll('thead th') : [];
+              const indiceCelda = [...padre.parentElement.cells].indexOf(padre);
+              if (columnaFuncionario.test(cabeceras[indiceCelda]?.innerText ?? '')) {
+                reemplazo = 'Funcionario de Prueba';
+              }
+            }
+            texto = texto.replace(limpio, reemplazo);
+          }
           hijo.nodeValue = texto;
         } else if (hijo.nodeType === Node.ELEMENT_NODE) {
           visitar(hijo);
@@ -102,6 +122,10 @@ async function anonimizar() {
       }
     };
     visitar(document.body);
+
+    // Cabecera de sesión: nombre e iniciales del funcionario que hace la captura.
+    document.querySelectorAll('.admin__usuario').forEach(nodo => { nodo.textContent = 'Funcionario de Prueba'; });
+    document.querySelectorAll('.admin__avatar').forEach(nodo => { nodo.textContent = 'FP'; });
   }).catch(error => console.log(`  (aviso) no se pudo anonimizar: ${error.message}`));
 }
 
@@ -140,7 +164,7 @@ async function main() {
   console.log(`Capturando desde ${BASE} → ${SALIDA}`);
 
   // 01 · Acceso, sin sesión.
-  await paso(null, '/Cuenta/Login', '01-acceso', { titulo: /acceso|ingresar/i });
+  await paso(null, '/Cuenta/Login', '01-acceso', { titulo: /portal|acceso|ingresar/i });
 
   // 02 · Panel y actividad de Secretaría.
   await paso(SECRETARIA, '/', '02-panel', { titulo: /panel de matrícula/i });
@@ -196,8 +220,22 @@ async function main() {
   await paso(ADMIN, '/admin/funcionarios', '13-funcionarios', { titulo: /funcionario/i });
   await paso(ADMIN, '/Configuracion/AnioEscolar', '14-anio-escolar');
 
-  // 07 · Fichas médicas del personal (UTP) y medicación (TENS).
+  // 07 · Fichas médicas del personal (UTP) y TENS (panel + ficha + salud).
   await paso(UTP, '/personal/fichas-medicas', '15-fichas-medicas', { titulo: /ficha/i });
+  await paso(TENS, '/Tens', '20-tens-panel', { titulo: /enfermer|tens|atenci/i });
+  await paso(TENS, null, '21-tens-atender', {
+    antes: async () => {
+      const page = pag();
+      // Se prefiere una ficha con historial: la captura sirve para explicar
+      // la tabla y el botón Ver, no solo el formulario vacío.
+      const enlaces = await page.locator('a.admin__boton').evaluateAll(
+        as => as.map(a => a.getAttribute('href')).filter(Boolean).slice(0, 12));
+      for (const href of enlaces) {
+        await irA(href, 900);
+        if (await page.locator('[data-ux-ver-detalle]').count()) break;
+      }
+    },
+  });
   await paso(TENS, '/Alumnos?q=simulaci', '16-tens-estudiantes', { titulo: /estudiante/i });
   await paso(TENS, null, '17-tens-salud', {
     antes: async () => {

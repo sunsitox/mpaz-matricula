@@ -1,7 +1,7 @@
 # Portal de Matrícula MPAZ — Documento de presentación
 
 **Escuela Básica «Escritora Marcela Paz» · Dirección**
-Versión 1.0 · 27-11-2026
+Versión 1.1 · 03-12-2026 (revisado contra el código y la base)
 
 ---
 
@@ -22,14 +22,18 @@ Al final de cada sección hay una marca:
 
 ## 2. Resumen ejecutivo
 
-El portal está **funcionando y desplegado**: cubre el ciclo completo de matrícula,
-desde el asistente de ocho pasos hasta el certificado de alumno regular, con
-auditoría de cada acción y control de acceso por rol.
+El portal está **funcionando y desplegado en el servidor del colegio**: cubre el ciclo
+completo de matrícula, desde el asistente de ocho pasos hasta el certificado de alumno
+regular, con auditoría de cada acción y control de acceso por rol. Todavía **no tiene
+dominio público**: se publica en cuanto se habilite el hostname del túnel y quede
+protegido con Cloudflare Access (sección 8.1).
 
-Lo que falta para cerrarlo no es desarrollo: son **8 decisiones del colegio** y
-**5 documentos o datos** que solo Dirección puede aprobar o entregar. Con eso
-resuelto quedan tres entregables nuestros: manual de uso, documentación de base de
-datos y la integración con el login único del colegio.
+Lo que falta para cerrarlo no es desarrollo: son **5 decisiones pendientes del colegio**
+(de las 10 de la sección 6, cinco ya están acordadas ✅) y **5 documentos o datos** que
+solo Dirección puede aprobar o entregar. Con eso resuelto quedan cuatro entregables
+nuestros: documentación de base de datos, despliegue con respaldo programado y
+carga de alumnos reales (sección 8.1); el manual de uso ya está entregado y la
+integración con el login único del colegio queda como fase posterior (sección 10).
 
 **Lo que pedimos hoy:** revisar la sección 6 (decisiones) y la sección 7 (datos),
 y salir de la reunión con una respuesta para cada punto.
@@ -52,12 +56,11 @@ trazabilidad: quién inscribió, quién corrigió, quién firmó, quién validó
 | 07 · Funcionarios y roles | Alta de cuentas, clave temporal, activar/desactivar, cierre de rol | **[LISTO]** |
 | 08 · Certificados | Emisión con folio, QR y código de verificación pública | **[LISTO]** |
 | 09 · Configuración | Año escolar de matrícula y su periodo | **[LISTO]** |
-| 10 · Transversal | Auditoría, respaldos, exportaciones, integridad de datos | **[LISTO]** |
+| 10 · Transversal | Auditoría, exportaciones, integridad de datos | **[LISTO]** (respaldos programados: **[NUESTRO]**) |
 
 **Evidencia disponible para mostrar en la reunión:**
 
-- Video del recorrido completo, 7 min 50 s, con los 10 módulos y 34 casos.
-- 213 pruebas automatizadas en verde y un script que las corre y muestra el
+- 215 pruebas automatizadas en verde y un script que las corre y muestra el
   checklist por módulo (`scripts/pruebas-automatizadas.bat`).
 - Documentación técnica con 15 diagramas (arquitectura 4+1, modelo de datos,
   estados, seguridad y operación).
@@ -77,7 +80,8 @@ Para no repetir acuerdos ya tomados:
 - Los **documentos obligatorios** se retiraron del alcance: se definen caso a caso.
 - La **conservación de datos** no se planifica: por ley se conservan.
 - La autorización de **paracetamol** vive en la ficha y la responde el apoderado.
-- **Pre-kínder y Kínder** no llevan letra.
+- **Todos los cursos llevan letra A o B**, incluidos Pre-kínder y Kínder
+  (`PK A`, `PK B`, `K A`, `K B`): son 20 cursos en total, de parvularia a 8º básico.
 
 ---
 
@@ -87,8 +91,8 @@ Para no repetir acuerdos ya tomados:
    HOY                      DECISIONES           ENTREGA FINAL
     │                            │                     │
     ▼                            ▼                     ▼
- Portal funcionando  ──►  8 decisiones + 5 datos ──► Manual, BD y SSO
- (10 módulos, 34 casos)     (sección 6 y 7)          (sección 8)
+ Portal funcionando  ──►  5 decisiones + 5 datos ──► Manual, BD y despliegue
+ (10 módulos)               (sección 6 y 7)          (sección 8)
 ```
 
 Sin las decisiones de la sección 6 el portal **funciona igual**, pero queda con
@@ -106,11 +110,29 @@ colegio no responde, se queda esa propuesta; si responde otra cosa, se cambia.
 | 1 | **Matriz de permisos** que regirá en la base del colegio | La del repositorio (`docs/roles-permisos-actuales.md`) | Las pantallas responden «sin permiso» tras el login |
 | 2 | **Protocolo de medicación TENS** (MAT-05) y qué hacer si no hay TENS | Medicación habilitada por orden expresa desde el 25-11-2026 | El registro de dosis queda sin respaldo normativo escrito |
 | 3 | **Textos legales** de las autorizaciones de imagen y convivencia | Texto actual marcado «Pendiente de aprobación (Dirección)», versión 1 | Se firma un texto que no está aprobado formalmente |
-| 4 | **Observaciones de situación familiar**: ¿llevan adjuntos? ¿quién los autoriza? | Área propia, sin adjuntos; UTP y Convivencia leen y editan | Queda sin definir el manejo de documentos sensibles |
-| 5 | **Ficha médica del personal**: campos por sección de la ficha oficial | Ficha general ya implementada en «Personal» | La ficha del personal queda incompleta frente al formato del colegio |
+| 4 | **Observaciones de situación familiar** | ✅ **ACORDADO: se mantiene sin adjuntos** (pedido de Convivencia y UTP) | — |
+| 5 | **Ficha médica del personal** | ✅ **ACORDADO: se mantiene la ficha general** de «Personal» | — |
 | 6 | **Ley 21.719**: aviso de privacidad y derechos de acceso/rectificación | Revisión con 7 brechas detectadas (`docs/revision-ley-21719.md`) | Riesgo legal desde el 15-10-2027 |
-| 7 | **Membrete del certificado**: qué dato identificatorio del colegio debe verse | Folio, código y 30 días ya presentes; falta destacar el dato del colegio | El certificado sale sin el identificador que exige el colegio |
+| 7 | **Membrete del certificado** | ✅ **ACORDADO: el formato actual está bien** | — |
 | 8 | **Login único (SSO)**: ¿la web del colegio pasa a ser el login principal? | El portal queda como está y se integra después | Cada sistema mantiene su propia clave (ver sección 8.3) |
+| 9 | **Registro público de matrícula** | ✅ **ACORDADO: no se habilita**; el registro lo hace el colegio, no los apoderados | — |
+| 10 | **Esquema `mpaz_web`** (web antigua, fuera del proyecto) | ✅ **ACORDADO: no se toca**; solo `mpaz_matricula` es parte del proyecto | — |
+
+### Tabla de accesos por rol (decisión 1, matriz vigente en `docs/roles-permisos-actuales.md`)
+
+Cada funcionario ve sólo lo que su rol permite; todo acceso queda registrado.
+
+| Rol | Puede hacer | No puede hacer |
+|---|---|---|
+| Secretaría | Crear y editar matrículas y fichas, subir documentos, confirmar y anular, exportar listados; ver salud, antecedentes judiciales y notas de retiro (solo lectura) | Escribir notas de retiro, validar, ver PIE, situación familiar o medicación, administrar cuentas |
+| Dirección | Ver todo el expediente, validar matrícula y documentos, exportar, ver fichas médicas del personal y notas de retiro (solo lectura) | Crear o editar matrículas y notas de retiro, revocar autorizaciones |
+| Inspectoría | Ver el expediente y editar los datos del estudiante | Crear o confirmar matrículas, escribir notas de retiro, validar, exportar |
+| PIE | Ver datos generales, familia, PIE y documentos | Ver salud, judicial, autorizaciones, retiro o medicación; ninguna escritura |
+| UTP | Ver todo el expediente y exportar; escribir notas de retiro y observaciones de situación familiar; ver fichas médicas del personal | Crear matrículas, validar, revocar autorizaciones |
+| Convivencia | Ver datos generales, familia, retiro, autorizaciones y documentos; escribir notas de retiro y observaciones de situación familiar | Ver salud, PIE, judicial o medicación; crear matrículas |
+| TENS | Ver ficha de salud y medicación; registrar dosis con orden vigente (si está habilitada) | Ver PIE, judicial o autorizaciones; editar, validar o exportar |
+| Docente | Ver el listado y los datos mínimos del alumno | Ver familia, salud, retiro, PIE, judicial, autorizaciones, documentos o medicación |
+| Administración TI | Crear y gestionar cuentas y roles, revisar la auditoría | Ver fichas de alumnos o datos clínicos |
 
 ---
 
@@ -132,18 +154,16 @@ colegio no responde, se queda esa propuesta; si responde otra cosa, se cambia.
 
 | Entregable | Estado | Qué falta |
 |---|---|---|
-| Manual de uso (Secretaría y Dirección) | Pendiente | Paso a paso con capturas reales y errores frecuentes |
+| Manual de uso (Secretaría y Dirección) | **Listo** | `documentacion/manual-usuarios/manual-usuarios.pdf` |
 | Documentación de base de datos | Parcial | Esquema, restricciones e índices explicados |
 | Despliegue y respaldo | Parcial | Prueba de restauración desde cero |
 | Carga de alumnos reales | Pendiente | Ejecutar la limpieza y cargar el listado del colegio |
 
 ### 8.2 Cobertura de pruebas
 
-- 213 pruebas automatizadas y 34 casos visuales cubren los módulos 02, 03, 05,
-  06, 08 y 10.
+- 215 pruebas automatizadas cubren los módulos 02, 03, 05, 06, 08 y 10.
 - **Sin prueba automatizada:** 01 (Identity), 04 (triggers PL/pgSQL), 07
-  (`UserManager`) y 09 (SQL crudo). Se probaron a mano y en el video; falta
-  automatizarlos.
+  (`UserManager`) y 09 (SQL crudo). Se probaron a mano; falta automatizarlos.
 - **Plan manual:** 14 casos pendientes, 11 de ellos de medicación TENS.
 
 ### 8.3 Integración con el login del colegio (SSO)
@@ -178,8 +198,8 @@ funcionarios que faltan.
 - Hoy rige la **Ley 19.628**; la **Ley 21.719** entra en vigencia el **15-10-2027**
   (fecha fijada por la Ley 21.855). El portal ya trata datos de niños, niñas y
   adolescentes, que son categoría especial.
-- El portal **no expone datos reales de alumnos** en videos, pruebas ni
-  documentación: todo lo que se muestra es ficticio.
+- El portal **no expone datos reales de alumnos** en pruebas ni documentación:
+todo lo que se muestra es ficticio.
 - Riesgo principal si no se aprueba el aviso de privacidad: incumplimiento
   normativo desde la fecha de vigencia, no un problema técnico.
 
@@ -189,8 +209,8 @@ funcionarios que faltan.
 
 | Fase | Contenido | Depende de |
 |---|---|---|
-| 1 | Cerrar decisiones 1 a 8 y recibir los 5 datos | Dirección |
-| 2 | Manual de uso y documentación de base de datos | Nosotros |
+| 1 | Cerrar las 5 decisiones pendientes (1, 2, 3, 6 y 8) y recibir los 5 datos | Dirección |
+| 2 | Documentación de base de datos (el manual de uso ya está listo) | Nosotros |
 | 3 | Carga de alumnos reales y prueba de restauración | Colegio + nosotros |
 | 4 | Login único con la web del colegio | Decisión 8 y saneamiento de claves |
 
@@ -200,8 +220,6 @@ funcionarios que faltan.
 
 - `documentacion/modulo-matricula/documentacion-tecnica.md` — arquitectura
   completa con diagramas.
-- `mpaz-matricula/pruebas-visuales/evidencias/grabar-flujo/flujo-mpaz.webm` —
-  video del recorrido.
 - `docs/plan-pruebas-portal-mpaz.xlsx` — plan de pruebas con su estado.
 - `docs/decisiones-pendientes-colegio.md` — detalle de cada decisión.
 - `docs/roles-permisos-actuales.md` — matriz de permisos vigente.
@@ -211,7 +229,7 @@ funcionarios que faltan.
 
 ## 12. Cómo usar este documento en la reunión
 
-1. Mostrar el video (7 min) o los módulos 02, 03 y 08 en vivo.
+1. Mostrar los módulos 02, 03 y 08 en vivo.
 2. Recorrer la tabla de la sección 6 y anotar la respuesta de cada fila.
 3. Confirmar qué documentos de la sección 7 se entregan y cuándo.
 4. Cerrar con las fechas de la sección 10.

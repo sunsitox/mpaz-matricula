@@ -8,7 +8,9 @@
     "grabar": "node grabar-flujo.mjs --levantar-servidor",
     "grabar:headless": "node grabar-flujo.mjs --levantar-servidor --headless",
     "simular": "node simulacion-secretaria.mjs",
-    "simular:headless": "node simulacion-secretaria.mjs --headless"
+    "simular:headless": "node simulacion-secretaria.mjs --headless",
+    "sembrar-mocks": "node sembrar-mocks.mjs",
+    "sembrar-fichas": "node sembrar-fichas-personal.mjs"
   },
   "dependencies": {
     "playwright": "latest"

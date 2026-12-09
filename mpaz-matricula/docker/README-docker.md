@@ -99,6 +99,37 @@ docker compose down -v
 docker compose up -d --build
 ```
 
+### Cuentas de funcionarios
+
+1. Primer arranque: defina `CLAVE_INICIAL` en `.env` solo si ya existen
+   funcionarios sin cuenta de Identity; el portal las crea al partir.
+2. Cada funcionario entra y cambia la clave temporal de inmediato
+   (el portal lo exige y cierra las demás sesiones).
+3. Retire `CLAVE_INICIAL` del `.env` y reinicie (`docker compose restart app`).
+4. Las cuentas siguientes las crea un `ADMIN_TI` desde
+   Administración → Funcionarios, una por persona, nunca compartidas
+   (la auditoría guarda `funcionario_id`).
+
+### Verificar una restauración
+
+```bash
+docker compose exec -T db psql -U postgres -d mpaz_matricula_restaurada -c \
+  "SELECT count(*) FROM mpaz_matricula.estudiante;"
+docker compose exec -T db psql -U postgres -d mpaz_matricula_restaurada -c \
+  "SELECT count(*) FROM mpaz_matricula.matricula_anual;"
+```
+
+Después abra el portal, entre con su cuenta y revise panel, ficha de un
+alumno y `/Alertas`. Si todo cuadra, la copia sirve; si no, conserve el dump
+anterior y repita la ventana.
+
+### Programar el respaldo
+
+El compose no programa nada solo: agende el `pg_dump` en el programador del
+servidor (cron o Programador de tareas) y copie el `.dump` fuera del equipo
+(disco externo o almacenamiento del colegio). Sin copia externa, un respaldo
+en el mismo disco no protege ante falla del equipo.
+
 ## Contenido del release
 
 ```text

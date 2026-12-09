@@ -1,9 +1,9 @@
-\section{Administración TI}
+\section{Administración TI}\label{sec:admin-ti}
 
-Administración TI maneja las cuentas y la configuración del año escolar. No
+Administración TI maneja las cuentas y consulta la actividad del sistema. No
 tiene acceso al expediente de los estudiantes.
 
-\subsection{Cuentas de funcionarios}
+\subsection{Cuentas de funcionarios}\label{sec:funcionarios}
 
 \captura{13-funcionarios}{0.95}{Administración de funcionarios: crear, editar, desactivar o restablecer contraseña.}
 
@@ -18,16 +18,26 @@ tiene acceso al expediente de los estudiantes.
 \item \textbf{Desbloquear}: libera una cuenta bloqueada por intentos fallidos.
 \end{itemize}
 
-\subsection{Año escolar}
+Si a un funcionario se le quitan permisos, su sesión se invalida en la
+siguiente petición; si se le agregan, debe volver a entrar.
+
+\subsection{Año escolar}\label{sec:anio-escolar}
+
+El año de matrícula \textbf{no se calcula con el calendario}: se configura.
+El portal trabaja siempre con el año marcado como activo y su periodo de
+matrícula.
 
 \captura{14-anio-escolar}{0.95}{Configuración del año escolar con matrícula activa y su periodo.}
 
-El año de matrícula \textbf{no se calcula con el calendario}: se configura. El
-portal trabaja siempre con el año marcado como activo y su periodo de
-matrícula.
-
 \begin{enumerate}[leftmargin=*,itemsep=0.2em]
-\item Entre a \textbf{Configuración}.
+\item Entre a \textbf{Configuración}. Esta pantalla es de \textbf{Secretaría y
+  Dirección}, no de Administración TI.
 \item Agregue el año nuevo con su fecha de inicio y de término.
 \item Active el año nuevo cuando el colegio abra el proceso.
 \end{enumerate}
+
+\subsection{Actividad y auditoría}\label{sec:admin-actividad}
+
+\textbf{Actividad} exige el permiso de auditoría, que tiene Administración
+TI: muestra consultas, descargas, exportaciones e intentos denegados, con
+fecha y funcionario (sección~\ref{sec:actividad}).

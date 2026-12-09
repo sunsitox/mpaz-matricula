@@ -28,6 +28,9 @@
 | `security.md` | ⬜ Pendiente | RBAC, Ley 19.628, políticas de contraseñas |
 | [deployment.md](deployment.md) | ✅ Propuesta técnica local | Distribución recomendada, software requerido, PostgreSQL, Cloudflare Tunnel, seguridad, respaldos y secuencia de despliegue; no aplicada al servidor |
 | [migracion-servidor-runbook.md](migracion-servidor-runbook.md) | ✅ Preparado localmente | Procedimiento verificable de preflight, instalación, base de datos, release, validación y reversa; no ejecutado en el servidor |
+| [plan-mision-egreso-y-bd-local.md](plan-mision-egreso-y-bd-local.md) | 🏗 Plan local, sin ejecutar | Frentes para cerrar el egreso de 8º (constancia, listado, reportes, retención) y pasar la base a PostgreSQL local con Neon de respaldo; decisiones pendientes |
+| [politica-retencion-datos.md](politica-retencion-datos.md) | ✅ Aprobada el 09-12-2026 | Reglas R1 a R12 de conservación y borrado; poda manual anual; falta la firma de conocimiento del sostenedor |
+| [migracion-base-local-preparacion.md](migracion-base-local-preparacion.md) | ✅ Preparada, sin ejecutar | Inventario de datos, criterios de respaldo, plan de corte, plan de reversa y guion de medición para la base local con Neon de respaldo |
 | [respuesta-ti-cloudflare.md](respuesta-ti-cloudflare.md) | ✅ Listo para el colegio | Respuestas a las 8 preguntas de TI y configuración de `matricula.empaz.cl`: Access primero, túnel `mpaz-web`, puerto 5100 y pendientes |
 
 ## Guías operativas

@@ -287,20 +287,6 @@ public static class ValidadorFicha
                         "Indique si el estudiante tiene alguna situación médica."));
                 }
 
-                // Las alergias son opcionales: si no hay, se deja en blanco y
-                // no aparecen en la ficha impresa.
-                if (string.IsNullOrWhiteSpace(form.Contacto_Sanitario_Nombre))
-                {
-                    errores.Add(new ErrorValidacion(nameof(FichaForm.Contacto_Sanitario_Nombre),
-                        "Indique la persona a quien avisar ante una urgencia sanitaria."));
-                }
-
-                if (string.IsNullOrWhiteSpace(form.Contacto_Sanitario_Telefono))
-                {
-                    errores.Add(new ErrorValidacion(nameof(FichaForm.Contacto_Sanitario_Telefono),
-                        "Indique el teléfono del contacto sanitario."));
-                }
-
                 if (string.IsNullOrWhiteSpace(form.ParticipaPie))
                 {
                     errores.Add(new ErrorValidacion(nameof(FichaForm.ParticipaPie),
