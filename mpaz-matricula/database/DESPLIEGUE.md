@@ -132,7 +132,12 @@ PGPASSWORD='<clave admin>' ./aplicar.sh mpaz_matricula \
 ```
 
 Equivale a `comun/pasos/00`, después en orden `modulos/matricula/pasos/01`,
-`03` (opcional), `04`, `05`, `06` y `07`, y al final `comun/pasos/02`.
+`03` (opcional), `05`, `06` y `07`, después `comun/pasos/02` y al final el paso
+de privilegios `04`, que necesita las tablas `AspNet*` de Identity.
+
+Para sumar el emisor SSO, aplicar además la migración de `SsoDbContext`
+(`dotnet ef migrations script --context SsoDbContext`) y dar permisos a
+`mpaz_app` sobre el esquema `mpaz_auth`.
 
 El año con `activo_matricula = true` es el único que usa el módulo de Matrícula.
 Se cambia desde **Configuración → Año escolar** (Secretaría o Dirección), no por

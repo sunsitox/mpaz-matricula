@@ -41,7 +41,7 @@ Los pasos 32 y 33 están aplicados sólo en la base de desarrollo actual (Neon).
 | 3 | M3 · Buscar y distinguir egresados | ✅ Hecha en local | 09-12-2026 |
 | 4 | M4 · Reportes de egresados por año | ✅ Hecha en local | 09-12-2026 |
 | 5 | M5 · Retención de datos | ✅ Hecha: política aprobada y vigente; falta la firma de conocimiento del sostenedor | 09-12-2026 |
-| 6 | M6 · Base local con Neon de respaldo | 🟨 Preparación lista y sin ejecutar: inventario, criterios, corte y reversa. Falta autorizar la instalación | 09-12-2026 |
+| 6 | M6 · Base local con Neon de respaldo | 🟩 M6.1 hecho y verificado contra PostgreSQL 18 local (puerto 5433). M6.2 sigue bloqueado: la clave de Neon guardada ya no autentica | 09-12-2026 |
 | 7 | M7 · Pruebas y datos | 🟨 Hecho lo que no usa la base: pruebas del egreso y año 2028 de prueba, en memoria. La restauración sigue bloqueada | 09-12-2026 |
 | 8 | M8 · Documentación y cierre | 🟨 Hechos checklist, manual, despliegue y plan. Falta el commit local, que necesita tu autorización | 09-12-2026 |
 
@@ -49,12 +49,11 @@ Los pasos 32 y 33 están aplicados sólo en la base de desarrollo actual (Neon).
 
 | Fase o ítem | Qué se necesita exactamente | De quién depende |
 |---|---|---|
-| M6.1 · Base local | Autorización para **instalar PostgreSQL** en el equipo (hoy Docker está apagado y no hay `psql`) y aceptar que la cadena de desarrollo apunte a `localhost`. Todo lo demás ya está preparado en `docs/migracion-base-local-preparacion.md` | Dueño del equipo |
-| M6.2 · Medición | La base local de M6.1. El guion de medición y la tabla de resultados ya están listos | Dueño del equipo |
+| M6.2 · Medición | La **contraseña vigente de Neon** (proyecto `mpaz`, usuario `neondb_owner`). La guardada en user-secrets ya no autentica: `pg_dump` responde «password authentication failed». Sin ella no se puede comparar Neon contra la base local ni cargar los datos del colegio en local | Sostenedor |
 | M6.3 · Servidor principal y Neon de respaldo | **Decisión 1** (pérdida aceptable de datos: opción A o B), **decisión 2** (quién administra copias, restauración y contraseñas) y **decisión 3** (qué hace Neon en una emergencia) | Sostenedor |
 | M7 · Restauración de base | Una base principal y una copia real, es decir, M6.3 terminado | Sostenedor |
 | M8 · Commit local | Autorización explícita para preparar el commit en local (sin push). Las reglas de la misión no permiten commitear sin tu visto bueno | Dueño del equipo |
-| M1 y M7 · Prueba con datos reales | **Autorización para escribir datos de prueba en la base de desarrollo**: crear el año 2028 y un egreso de prueba, para pulsar «Registrar egreso» y recorrer «Confirmar egreso» con un alumno real. Se borran al terminar. Hoy la misión prohíbe escribir en la base | Dueño del equipo |
+| M1 y M7 · Prueba con datos reales | ✅ Desbloqueado: la base de desarrollo ya es la local (M6.1), así que se puede crear el año 2028 de prueba y un egreso sin tocar Neon. Falta hacer el recorrido | Dueño del equipo |
 | Firma de conocimiento de la política de retención | Firmar `docs/politica-retencion-datos.md`, sección 8 | Sostenedor |
 | Designación del responsable de la poda anual | Nombrar a la persona que revisa y borra una vez al año | Sostenedor |
 | Constancia oficial | Texto y firma oficiales, código de verificación en línea y quién puede emitirla (hoy `EGRESO:CREAR`). Dirección debe entregarlos | Dirección |
@@ -170,7 +169,20 @@ Cada frente indica qué se construye, qué se entrega y cómo se sabe que quedó
 
 ### M6 · Base local con Neon de respaldo
 
-**Estado (09-12-2026): preparación hecha, nada ejecutado.** `docs/migracion-base-local-preparacion.md` deja listos el inventario medido de datos, los criterios de respaldo (como propuesta), el plan de corte con su prueba de humo, el plan de reversa y el guion de medición de M6.2. También deja comprobado que `ConexionBaseDatos` no necesita cambios con un host local y que los pasos 32 a 35 ya tienen su copia consolidada en `instalacion/07` a `10`. No se instaló nada ni se escribió en la base.
+**Estado (09-12-2026): M6.1 hecho y verificado; M6.2 bloqueado por la clave de Neon.** `docs/migracion-base-local-preparacion.md` deja listos el inventario medido de datos, los criterios de respaldo (como propuesta), el plan de corte con su prueba de humo, el plan de reversa y el guion de medición de M6.2.
+
+**M6.1 · hecho.** PostgreSQL 18.6 ya estaba instalado en el equipo y su servicio ocupa el puerto 5432, con una contraseña de administrador que no está en disco. Para no tocar ese servicio se creó un clúster aparte sólo para el portal, en `%LOCALAPPDATA%\mpaz-postgres`, en el puerto 5433 y escuchando sólo en `127.0.0.1`. Las credenciales viven en `%LOCALAPPDATA%\mpaz-postgres\credenciales.txt`, fuera del repositorio: no se versiona ninguna clave.
+
+- Base `mpaz_matricula` creada con `database/aplicar.sh`, que aplicó `comun/00`, los pasos 01 y 05 a 35, Identity (02) y el paso 04 de privilegios.
+- Se corrigió un error real de orden en `aplicar.sh`: el paso de privilegios corría antes de Identity y fallaba con `relation «mpaz_matricula.AspNetUsers» does not exist` sobre una base vacía. Ahora ese paso espera al final, después de las tablas de Identity.
+- Esquema `mpaz_auth` del emisor SSO creado con la migración de `SsoDbContext` y los permisos del rol de aplicación sobre ese esquema.
+- Datos: `instalacion/03-datos-iniciales.sql` (roles), `datos-prueba/datos-mock-alumnos-2027.sql` y `datos-prueba/datos-mock-gestion-expediente-2027.sql`. Resultado medido: 45 tablas en `mpaz_matricula` y 4 en `mpaz_auth`, 10 estudiantes, 21 personas, 19 matrículas, 7 funcionarios, 9 roles, 108 permisos, 7 cuentas de acceso, año 2027 activo, 0 egresos y 0 constancias.
+- `ConnectionStrings:Default` y `ConnectionStrings:Auth` en user-secrets apuntan a `127.0.0.1:5433` con el rol `mpaz_app`. La cadena anterior de Neon quedó respaldada en `%LOCALAPPDATA%\mpaz-postgres\secrets-antes-de-local.json`.
+- Comprobado con el portal en marcha: arranca sin errores en el registro, las 7 cuentas de funcionarios quedan enlazadas, inicio de sesión de Secretaría y TENS responde 302 a la página pedida, y el panel, el listado, la ficha 2027, los reportes de matrículas y de egresados y la configuración del año escolar responden 200. Se descargaron dos PDF generados por el portal (formulario del alumno, 113 KB, y una ficha cerrada, 106 KB), ambos con cabecera `%PDF`. El rol `mpaz_app` lee y no puede borrar ni modificar la auditoría.
+- Suite completa: 256/256. Compilación: 0 errores, 0 advertencias.
+- Desvío anotado: el plan pedía copiar la base de desarrollo desde Neon con `pg_dump`. No se pudo: la contraseña guardada de Neon ya no autentica. La base local se cargó con los datos de prueba del propio repositorio.
+
+**M6.2 · pendiente.** Necesita la clave vigente de Neon para medir ambos lados con el mismo equipo y la misma red.
 
 Es el frente más grande y el que más decisiones requiere. Se divide en tres partes.
 
@@ -248,7 +260,7 @@ Si la base local no mejora de forma clara, la decisión de mover la base debe re
 - **Punto 2:** el manual suma «Egreso de 8º básico» y «Constancia de egreso» en `03-secretaria.tex`, y «Egresados por año» en `08-certificados-reportes-alertas.tex`. `database/DESPLIEGUE.md` incluye los pasos 32 a 35 y su copia consolidada en `instalacion/07` a `10`.
 - **Punto 3:** este plan, la política de retención y los documentos de apoyo quedaron al día.
 - **Punto 5:** las pruebas borraron sus datos: la base quedó con 0 egresos y 0 constancias, y sin temporales.
-- **Punto 4, pendiente:** preparar el commit local necesita tu autorización explícita; la misión prohíbe commitear sin ella.
+- **Punto 4, hecho el 09-12-2026:** el dueño del equipo autorizó el commit y el envío a `origin/main` de `https://github.com/sunsitox/mpaz-matricula`. Salió en el commit `7ae4c8a` el egreso con su constancia, el reporte, la política de retención y estos documentos. `.freebuff/`, `.worktrees/` y los informes personales de práctica quedan fuera del repositorio.
 
 ## 5. Orden y puntos de control
 
@@ -275,8 +287,7 @@ Cada fase se revisa con el usuario antes de seguir. La fase 6 no se inicia sin l
 
 ## 7. Fuera de alcance
 
-- Subir cambios a GitHub, crear ramas o hacer commit remoto.
-- Desplegar en el servidor del colegio o publicar el portal en Internet.
+- Desplegar en el servidor del colegio o publicar el portal en Internet. El envío a GitHub de este repositorio se autorizó el 09-12-2026 y no incluye desplegar.
 - Escribir en la base del colegio o en `bd_mpaz1`.
 - Cambiar el sistema RFID o el nginx existente.
 - Programar borrados automáticos de datos.

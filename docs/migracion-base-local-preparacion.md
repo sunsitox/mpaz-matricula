@@ -1,11 +1,10 @@
 # Preparación del paso a la base local con Neon de respaldo (M6)
 
-**Estado:** preparación lista para ejecutar. **Nada se ha instalado ni ejecutado.**
+**Estado:** M6.1 ejecutado y verificado contra una base PostgreSQL local el 9 de diciembre de 2026 (ver sección 8). M6.2 y M6.3 siguen pendientes.
 **Fecha:** 9 de diciembre de 2026.
 **Base:** fase M6 del plan `docs/plan-mision-egreso-y-bd-local.md`.
-**Qué falta para empezar:** la autorización de instalar PostgreSQL en el equipo y las decisiones 1 a 3 de respaldo del plan (pérdida aceptable, quién administra la base, qué hace Neon en una emergencia). Sin ellas este documento no se ejecuta.
 
-Este documento no instala, no cambia configuraciones y no escribe en la base. Deja listos el inventario, los criterios, el plan de corte, el plan de reversa y el guion de medición de M6.2.
+Este documento dejó listos el inventario, los criterios, el plan de corte, el plan de reversa y el guion de medición de M6.2. La sección 8 registra la ejecución real de M6.1.
 
 ---
 
@@ -93,7 +92,7 @@ Sólo la parte 1 depende de instalar PostgreSQL. Las demás son de configuració
 
 | Paso | Qué se hace | Cómo se sabe que salió bien |
 |---|---|---|
-| 1 | Instalar PostgreSQL local y crear la base con `database/aplicar.sh` (o los tres archivos de `instalacion/`) | `SELECT 1` responde y las 42 tablas existen |
+| 1 | Tener PostgreSQL local y crear la base con `database/aplicar.sh` (o los tres archivos de `instalacion/`) | `SELECT 1` responde y las tablas del esquema existen (45 en `mpaz_matricula`) |
 | 2 | Copiar la base de desarrollo con `pg_dump` y cargarla en la base local | Los conteos de la sección 1 coinciden |
 | 3 | Copiar `App_Data/` y las claves de `DataProtection` | Las fichas y documentos se descargan desde la ficha |
 | 4 | Cambiar `ConnectionStrings:Default` en user-secrets a `localhost` | El portal arranca y muestra el panel |
@@ -149,9 +148,69 @@ No se puede medir todavía: falta la base local. El guion queda listo.
 
 | Pendiente | Qué se necesita |
 |---|---|
-| Instalar PostgreSQL (M6.1) | Autorización para instalar en el equipo. Hoy Docker está apagado y no hay `psql` |
-| Medir (M6.2) | La base local del punto anterior |
+| Medir (M6.2) | La clave vigente de Neon: la guardada ya no autentica, así que no se puede comparar contra el servicio ni cargar los datos del colegio en local |
 | Mover el servidor a principal y Neon a respaldo (M6.3) | Decisiones 1 a 3: pérdida aceptable, quién administra, papel de Neon en una emergencia |
 | Restauración de prueba (M7) | Una copia real hecha en M6.3 |
 
-Nada de este documento se ejecutó. La base de desarrollo sigue siendo la única en uso.
+La base de desarrollo ya es la local del punto 8. Neon queda sin usar hasta que se recupere su clave.
+
+---
+
+## 8. Ejecución de M6.1 (9 de diciembre de 2026)
+
+### 8.1. Qué se hizo
+
+1. **No se instaló PostgreSQL.** Ya estaba instalado (18.6) y su servicio `postgresql-x64-18` ocupa el puerto 5432, con una contraseña de administrador que no está en el equipo. Para no tocar ese servicio ni adivinar su clave, se creó un **clúster aparte** sólo para el portal.
+2. Clúster nuevo con `initdb` en `%LOCALAPPDATA%\mpaz-postgres\data`, puerto **5433** y `listen_addresses=127.0.0.1`. Arranca con `pg_ctl`; no queda como servicio de Windows, así que hay que arrancarlo a mano después de reiniciar el equipo.
+3. Base `mpaz_matricula` creada y esquema aplicado con `database/aplicar.sh` (37 pasos más el rol de aplicación).
+4. Esquema `mpaz_auth` del emisor SSO creado con la migración de `SsoDbContext`, más los permisos de `mpaz_app` sobre ese esquema.
+5. Datos de prueba cargados: roles, alumnos mock y expediente mock.
+6. `ConnectionStrings:Default` y `ConnectionStrings:Auth` cambiadas en user-secrets a `127.0.0.1:5433`, usuario `mpaz_app`. La cadena anterior de Neon se guardó en `%LOCALAPPDATA%\mpaz-postgres\secrets-antes-de-local.json`.
+
+Las contraseñas del clúster y de `mpaz_app` están en `%LOCALAPPDATA%\mpaz-postgres\credenciales.txt`. No se versiona ningún secreto.
+
+### 8.2. Arranque y parada del clúster local
+
+```bash
+# Arrancar (Git Bash, sin contraseña)
+/c/Program\ Files/PostgreSQL/18/bin/pg_ctl \
+  -D "$LOCALAPPDATA/mpaz-postgres/data" \
+  -o "-p 5433 -c listen_addresses=127.0.0.1" \
+  -l "$LOCALAPPDATA/mpaz-postgres/server.log" start
+
+# Parar
+/c/Program\ Files/PostgreSQL/18/bin/pg_ctl \
+  -D "$LOCALAPPDATA/mpaz-postgres/data" stop
+```
+
+Si `pg_ctl start` se cuelga en esta terminal, arrancar `postgres.exe` con `Start-Process` de PowerShell: el servidor necesita un padre nativo de Windows para no cortar sus procesos hijos.
+
+### 8.3. Obstáculos y cómo se resolvieron
+
+| Obstáculo | Causa | Solución |
+|---|---|---|
+| Puerto 5432 ocupado | Servicio PostgreSQL del clúster del usuario, con clave desconocida | Clúster propio en 5433, sin tocar el servicio existente |
+| `psql` no estaba en el PATH | Nunca se había usado desde la terminal | Ruta completa a `C:\Program Files\PostgreSQL\18\bin` |
+| `aplicar.sh` fallaba en el paso 04 | Los `GRANT` nombran las tablas `AspNet*`, que crea Identity (02), y 04 corría antes | El ejecutor ahora difiere los pasos de privilegios al final; queda documentado en su cabecera |
+| «relation mpaz_auth.OpenIddictScopes does not exist» al arrancar | El esquema del emisor SSO no está en los pasos SQL: se crea con la migración de `SsoDbContext` | Se aplicó el script idempotente de esa migración y se dieron permisos a `mpaz_app` |
+| `pg_dump` contra Neon falló | La contraseña guardada ya no autentica para `neondb_owner` | Se cargaron los datos de prueba del repositorio; la copia desde Neon queda pendiente de la clave |
+
+### 8.4. Verificación
+
+| Comprobación | Resultado |
+|---|---|
+| Tablas del esquema | 45 en `mpaz_matricula` y 4 en `mpaz_auth` |
+| Contenido | 10 estudiantes, 21 personas, 19 matrículas, 7 funcionarios, 9 roles, 108 permisos, 7 cuentas, 0 egresos, 0 constancias, año 2027 activo |
+| Rol `mpaz_app` | lee `estudiante`; no puede borrar ni modificar `historial_cambios` |
+| Arranque del portal | sin errores en el registro; «7 enlazadas» cuentas de funcionarios |
+| Inicio de sesión | Secretaría y TENS entran y salen del login (302) |
+| Pantallas | panel, listado, ficha 2027, reporte de matrículas, reporte de egresados y año escolar responden 200 |
+| PDF | formulario del alumno (113 KB) y ficha cerrada (106 KB), ambos con cabecera `%PDF` |
+| Pruebas | 256/256 |
+| Compilación | 0 errores, 0 advertencias |
+
+### 8.5. Qué queda abierto
+
+- **M6.2:** medir no es posible sin la clave vigente de Neon. El guion de la sección 6 sigue listo.
+- **M6.3 y la restauración:** dependen de las decisiones 1 a 3.
+- La base local no tiene los archivos de `App_Data` del colegio: los documentos cargados en Neon no se pueden abrir en local hasta copiar esa carpeta.

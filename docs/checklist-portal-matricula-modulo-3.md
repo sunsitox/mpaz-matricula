@@ -532,7 +532,8 @@ Revisión de la misión `docs/plan-mision-egreso-y-bd-local.md`. Nada se despleg
 ### Documentación
 
 - [x] [José] **Política de retención** — `docs/politica-retencion-datos.md`, aprobada el 09-12-2026: 12 reglas (R1 a R12) sobre las decisiones 13 a 15, poda manual anual y bloque de firma de conocimiento del sostenedor vacío.
-- [x] [José] **Preparación de la base local** — `docs/migracion-base-local-preparacion.md`: inventario medido, criterios de respaldo como propuesta, plan de corte, plan de reversa y guion de medición. Nada ejecutado.
+- [x] [José] **Base local con PostgreSQL (M6.1)** — clúster propio en `127.0.0.1:5433`, base `mpaz_matricula` con el esquema aplicado por `database/aplicar.sh`, esquema `mpaz_auth` del emisor SSO y datos de prueba cargados. El portal de desarrollo usa esa base por user-secrets. **Comprobado:** 45 tablas y 4 en el esquema SSO, 10 estudiantes, 7 cuentas enlazadas, panel, listado, ficha, reportes y dos PDF descargados, sin errores en el registro. Se corrigió un error de orden en `aplicar.sh`: los privilegios corrían antes de Identity.
+- [x] [José] **Preparación de la base local** — `docs/migracion-base-local-preparacion.md`: inventario medido, criterios de respaldo como propuesta, plan de corte, plan de reversa, guion de medición y registro de la ejecución de M6.1.
 - [x] [José] **Despliegue documentado** — `database/DESPLIEGUE.md` incluye los pasos 32 a 35 y su copia consolidada en `instalacion/07` a `10`.
 - [x] [José] **Manual del portal** — `03-secretaria.tex` (registrar egreso, constancia, repetición de 8º) y `08-certificados-reportes-alertas.tex` (reporte de egresados).
 
@@ -541,7 +542,8 @@ Revisión de la misión `docs/plan-mision-egreso-y-bd-local.md`. Nada se despleg
 - [ ] **Aplicar los pasos 32 a 35 en el servidor del colegio.** Hoy están sólo en la base de desarrollo. No se toca el servidor en esta misión.
 - [ ] **[BLOQUEADO] Texto y firma oficiales de la constancia, código de verificación en línea y quién la emite.** Depende de Dirección.
 - [ ] **[BLOQUEADO] Permiso del egreso: si Dirección registra, corrige y anula, o sólo lee.** Hoy sólo lee. Depende del colegio.
-- [ ] **[BLOQUEADO] Base local con PostgreSQL y decisiones de respaldo 1 a 3.** Depende de la autorización de instalación y del sostenedor.
+- [ ] **[BLOQUEADO] Medición de Neon contra la base local (M6.2) y copia de los datos del colegio a local.** La contraseña guardada de Neon ya no autentica; hace falta la vigente. Depende del sostenedor.
+- [ ] **[BLOQUEADO] Decisiones de respaldo 1 a 3 (M6.3).** Dependen del sostenedor.
 - [ ] **[BLOQUEADO] Prueba de restauración de base.** Depende de M6.3.
 - [ ] **[BLOQUEADO] Firma del sostenedor de la política de retención y designación de quién hace la poda anual.**
 - [ ] **[BLOQUEADO] Quién descarga el CSV de egresados y si los anulados se listan como historial aparte.** Hoy usa el mismo permiso que la pantalla y no lista anulados.

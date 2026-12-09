@@ -48,9 +48,9 @@ triggers y las vistas resuelvan los nombres sin calificar.
 
 | Entorno | Mecanismo | Archivo |
 |---|---|---|
-| Desarrollo (Visual Studio, `dotnet run`) | Neon en `appsettings.Development.json`, credenciales completas en user-secrets | `mpaz-matricula/MarcelaPaz.Web/appsettings.Development.json` |
+| Desarrollo (Visual Studio, `dotnet run`) | PostgreSQL local en el puerto 5433, credenciales completas en user-secrets | `mpaz-matricula/MarcelaPaz.Web/appsettings.Development.json` |
 | Servidor | variable de entorno `ConnectionStrings__Default` | no hay archivo: la define el hosting |
-| Sin conexión configurada | El arranque informa el error | No hay conexión local de respaldo |
+| Base de desarrollo de respaldo | Neon, guardada en user-secrets mientras se hace la medición de M6.2 | `%LOCALAPPDATA%\mpaz-postgres\secrets-antes-de-local.json` |
 
 ASP.NET Core aplica esta precedencia (de menor a mayor):
 
@@ -65,7 +65,25 @@ base, y cualquier entorno lo sobrescribe. En desarrollo los user-secrets
 completan y sobrescriben la cadena del archivo; en el servidor (`Production`)
 manda la variable de entorno.
 
-## Desarrollo con Neon
+## Desarrollo con la base local
+
+El portal de desarrollo usa un clúster propio de PostgreSQL en `127.0.0.1:5433`,
+base `mpaz_matricula`, usuario `mpaz_app`. La contraseña está en
+`%LOCALAPPDATA%\mpaz-postgres\credenciales.txt`, fuera del repositorio.
+
+```text
+Host=127.0.0.1;Port=5433;Database=mpaz_matricula;Username=mpaz_app;Password=<clave>;SSL Mode=Disable;Search Path=mpaz_matricula,public
+```
+
+Esa cadena va en user-secrets como `ConnectionStrings:Default` y
+`ConnectionStrings:Auth`. No se escribe en ningún archivo versionado.
+
+El clúster no es un servicio de Windows: se arranca con `pg_ctl` (comandos en
+`docs/migracion-base-local-preparacion.md`, sección 8). El esquema se aplica
+con `database/aplicar.sh mpaz_matricula --host 127.0.0.1 --puerto 5433` y el
+esquema del emisor SSO con la migración de `SsoDbContext`.
+
+## Desarrollo con Neon (respaldo)
 
 ```json
 "ConnectionStrings": {

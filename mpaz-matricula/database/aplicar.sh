@@ -10,7 +10,9 @@
 # las tablas de Identity (comun/02-identidad.sql).
 #
 # El orden importa: 02 corre ÚLTIMO porque otros pasos pre-sellan el
-# historial de migraciones de EF y, si 02 va antes, no crea nada.
+# historial de migraciones de EF y, si 02 va antes, no crea nada. Los pasos
+# de privilegios corren después de 02: sus GRANT nombran las tablas AspNet*,
+# que Identity crea en ese momento.
 #
 # Opciones:
 #   --modulo NOMBRE    módulo a aplicar (repetible; por defecto matricula)
@@ -136,6 +138,8 @@ else
         -c "ALTER DATABASE \"$BASE\" SET search_path = mpaz_matricula, public;"
 fi
 
+PRIVILEGIOS_DIFERIDOS=()
+
 for m in "${MODULOS[@]}"; do
     echo "Módulo: $m"
     for paso in "$AQUI/modulos/$m"/pasos/*.sql; do
@@ -143,7 +147,12 @@ for m in "${MODULOS[@]}"; do
         # 03 requiere aprobación explícita.
         case "$nombre" in
             03-*) [[ "$PERMISOS" -eq 1 ]] || continue ;;
-            *privilegio*) [[ "$PRIVILEGIOS" -eq 1 && "$NEON" -eq 0 ]] || continue ;;
+            # Los privilegios se aplican después de Identity: sus GRANT nombran
+            # las tablas AspNet*, que 02 todavía no creó.
+            *privilegio*)
+                [[ "$PRIVILEGIOS" -eq 1 && "$NEON" -eq 0 ]] || continue
+                PRIVILEGIOS_DIFERIDOS+=("$paso")
+                continue ;;
         esac
         ejecutar "$paso"
     done
@@ -154,6 +163,10 @@ done
 if [[ "$IDENTIDAD" -eq 1 ]]; then
     ejecutar "$AQUI/comun/pasos/02-identidad.sql"
 fi
+
+for paso in "${PRIVILEGIOS_DIFERIDOS[@]:-}"; do
+    [[ -n "$paso" ]] && ejecutar "$paso"
+done
 
 if [[ -n "$DATOS" ]]; then
     ejecutar "$DATOS"
