@@ -2,7 +2,7 @@
 
 Escuela Escritora Marcela Paz · Basado en “Requerimientos Portal de Matrícula 2027” v1.0 (03-11-2026)  
 Base de datos: `mpaz-matricula/database/modulos/matricula/pasos/01-ddl-institucional.sql` (fuente de verdad del esquema)  
-**Estado revisado:** 3 de diciembre de 2026
+**Estado revisado:** 10 de diciembre de 2026
 
 ## Criterio de esta revisión
 
@@ -16,7 +16,31 @@ Base de datos: `mpaz-matricula/database/modulos/matricula/pasos/01-ddl-instituci
 - [x] La solución compila en `Release`: `dotnet build MarcelaPaz.Matriculas.slnx -c Release --no-restore` — 0 errores y 0 advertencias (17-11-2026).
 - [x] Aplicación local accesible: `/`, `/Cuenta/Login`, `/Alertas` y `/?anio=2027` respondieron HTTP 200 en `http://localhost:5301` (17-11-2026); `/Alertas?anio=2026` también responde 200.
 - [x] Se inspeccionaron el DDL, entidades, contexto EF Core, controladores, vistas, seguridad, PDF y scripts de permisos.
-- [x] Existe un proyecto de pruebas automatizadas en `mpaz-matricula/tests` con 256 casos: RUN/IPE, validaciones del formulario, cierre de ficha, formatos, firma real de archivos del expediente, flujo del egreso de 8º, constancia, listado, reportes y alertas MAT-17. Verificado el 03-12-2026 con 215 de 215; **revisado el 09-12-2026: 256 de 256, 0 fallos.**
+
+## Estado al 10-12-2026
+
+Lo vigente de hoy. Las secciones 0 a 21 y el «Resumen del estado actual» son historia: guardan lo comprobado en su fecha.
+
+**Hecho y probado**
+
+- Egreso de 8º completo: alta, corrección, anulación, repetición de 8º, constancia con folio, reporte y CSV, todo desde la ficha.
+- Base local PostgreSQL 18 en `127.0.0.1:5433` con el esquema aplicado; el portal de desarrollo usa esa base.
+- Esquema revisado en la base en uso: pasos 36 y 37 (47 índices y auditoría en 4 tablas).
+- Decisiones del colegio aplicadas: pasos 38, 39 y 40 (Dirección en el egreso, CSV con `EGRESO:EXPORTAR`, quién ve salud y judicial).
+- Corregir una ficha firmada pide nueva firma sólo en cambios importantes.
+- Suite 261 de 261; compilación Release sin errores ni advertencias.
+
+**Pendiente**
+
+- Firma de conocimiento de la política de retención y responsable de la poda anual.
+- Texto exacto de la constancia (propuesta en el plan, M2) y si lleva código de verificación en línea.
+- Pasos 32 a 40 sin aplicar en el servidor del colegio.
+- Matriz de permisos sin cargar en la base del colegio.
+- Registro público de apoderados, sin definir.
+- Revisión jurídica y del sostenedor; cumplimiento de la Ley 21.719.
+- Respaldo y restauración (M6.3) en pausa: por ahora Neon es la base principal.
+- Índices duplicados, `import_carga_2026`, 12 folios sin fila y RUT libre: sin tocar.
+- [x] Existe un proyecto de pruebas automatizadas en `mpaz-matricula/tests` con 261 casos: RUN/IPE, validaciones del formulario, cierre de ficha, formatos, firma real de archivos del expediente, flujo del egreso de 8º, constancia, listado, reportes y alertas MAT-17. Verificado el 03-12-2026 con 215 de 215; **revisado el 09-12-2026: 256 de 256, 0 fallos.**
 - [x] PostgreSQL 16.15 instalado y probado en el servidor (`psql`, `pg_dump` disponibles) — 06-11-2026.
 - [x] Servidor auditado e intervenido en una ventana autorizada: runtime, release, base de datos y servicios temporales; ver secciones 8 y 11.
 
@@ -45,14 +69,14 @@ Las correcciones anteriores están verificadas en compilación Release, rutas lo
   - SECRETARIA hoy: `GENERAL/FAMILIA/RETIRO/AUTORIZACIONES/DOCUMENTOS/SALUD/JUDICIAL:LEER/CREAR/EDITAR` + `EXPORTAR`. Johan no la menciona: queda sin confirmar quién crea/mantiene.
   - TENS/DOCENTE/ADMIN_TI: Johan no los menciona; se mantienen como están hasta la matriz final.
   - "admin" que edita junto a INSPECTORIA está ambiguo: hoy `ADMIN_TI` solo tiene `ADMIN:ADMINISTRAR/LEER` + `AUDITORIA:LEER`, sin acceso al expediente. Falta definir si es ADMIN_TI o Secretaría/encargado de matrícula.
-  **Sin modificar `rol_permiso` ni crear roles UTP/CONVIVENCIA hasta la confirmación final.** — **Actualizado 26-11-2026:** la matriz del área de matrícula quedó confirmada y es la ya cargada (ver "quién formaliza"); la escritura de UTP y Convivencia en notas de retiro y situación familiar pertenece a otras áreas y se mantiene. Falta sólo cargar la matriz en la base del colegio.
+  **Sin modificar `rol_permiso` ni crear roles UTP/CONVIVENCIA hasta la confirmación final.** — **Actualizado 26-11-2026:** la matriz del área de matrícula quedó confirmada y es la ya cargada (ver "quién formaliza"); la escritura de UTP y Convivencia en notas de retiro y situación familiar pertenece a otras áreas y se mantiene. Falta sólo cargar la matriz en la base del colegio. — **Actualizado 10-12-2026:** además se fijó quién ve cada apartado sensible: Equipo PIE ve salud; UTP y Dirección ven salud, medicación y judicial; Inspectoría no ve ninguna de las tres (pasos 39 y 40).
 - [x] [Colegio] Conservación de datos — **Plazos definidos el 03-12-2026 (decisiones 14 y 15):** constancia académica permanente; expediente la matrícula vigente + 5 años desde el egreso o retiro; auditoría y alertas operativas 12 meses, con poda anual. Tabla completa en `docs/revision-ley-21719.md` §4. Pendiente: firma del sostenedor y habilitar la poda de auditoría (hoy `registros_acceso` y `historial_cambios` son de solo inserción).
 - [x] [Colegio] Documentos exigidos — **Retirado del alcance 26-11-2026:** se siguen definiendo; cada dato se formalizará como documento puntual. No hay lista que bloquee.
 - [ ] [Colegio] [BLOQUEADO] Formato único de ficha para matrícula nueva y renovación, con anexos opcionales
 - [x] [Colegio] Certificado de alumno regular: **formato aprobado 26-11-2026** (ya revisado). Secretaría emite y Dirección firma. Único punto abierto: el dato identificatorio del colegio en el membrete debe verse más. — **Implementado en código y validado por el colegio:** `CertificadosController` lo emite desde los datos confirmados, conserva historial y expone validación pública por folio.
 - [x] [Colegio] Quién captura los datos — **Confirmado por Johan 17-11-2026:** formalmente alguien del colegio va preguntando al apoderado y registra; antes el apoderado lo escribía a mano. La captura formal no la hace el apoderado directamente en el portal. Quién formaliza quedó confirmado el 26-11-2026: **Secretaría**. Sigue abierto el registro público propuesto (ver decisiones pendientes).
 - [x] [Colegio] Si se actualiza un dato después de firmada la ficha — **Resuelto el 10-12-2026:** se vuelve a firmar sólo en cambios importantes (por ejemplo, cambio de apoderado). Un cambio simple, como el teléfono, no pide firma nueva. El colegio marca la casilla «Este cambio exige nueva firma del apoderado» al corregir la ficha; el portal no recuerda nada por su cuenta.
-- [ ] [Colegio] [BLOQUEADO] Alcance de la información visible por perfil — **Pendiente de precisar:** (1) si PIE y CONVIVENCIA ven todo el expediente o solo lo necesario para su función (salud/judicial incluidos o no); (2) si UTP/DIRECCIÓN/INSPECTORÍA ven también antecedentes médicos y judiciales al "ver todo". El punto de quién crea y formaliza quedó cerrado el 26-11-2026 (**Secretaría**); la matriz del área de matrícula ya coincide con lo confirmado.
+- [x] [Colegio] Alcance de la información visible por perfil — **Resuelto el 10-12-2026 para salud, medicación y judicial:** Equipo PIE ve salud y no el judicial; UTP y Dirección ven ambos; Inspectoría no ve ninguno de los dos. Aplicado con los pasos 39 y 40. Queda abierto sólo lo de Convivencia Escolar, que hoy no ve esos apartados.
 - [x] [Colegio] Decisión: quién formaliza matrículas — **Confirmado 26-11-2026: SECRETARÍA** crea y maneja casi todo lo de la matrícula (leer, crear, editar, exportar). Dirección lee, valida y exporta; Inspectoría lee y edita; PIE lee; UTP lee y exporta; Convivencia, TENS y Docente leen. Coincide con la matriz `GENERAL` ya cargada: no hay cambio de código, sólo cargarla en la base del colegio.
 - [ ] [Colegio] [BLOQUEADO] Decisión: alcance del registro público — **Pendiente y separado de la captura actual. Nuevo requisito de Johan 17-11-2026:** "debería haber una pestaña pública que sea activada o desactivada por el encargado TI para registrar a los alumnos". Sin definir: si es preinscripción del apoderado que luego un funcionario revisa y formaliza, o captura asistida; qué crea el envío (¿matrícula BORRADOR, solicitud pendiente, otro estado?); validaciones, anti-spam/abuso, auditoría y protección de datos; quién la revisa y con qué permisos. La sec. 12 mantiene "Acceso público o login de apoderados" fuera de alcance hasta aprobarlo. **No se habilita acceso público, no se cambia el login ni se toca `Program.cs`/autorización hasta aprobarlo.**
 - [x] [Colegio] Autorización de paracetamol — **Confirmado 26-11-2026:** está en la ficha de matrícula; el apoderado marca ahí si autoriza paracetamol. No es un documento aparte ni falta otra versión de la ficha. Ya implementado en el paso 6 del asistente (`AutorizaParacetamol`, Sí/No) y en el bloque impreso de la ficha.
@@ -246,7 +270,7 @@ No son tareas: no se marcan ni se construyen.
 
 ## Resumen del estado actual
 
-> Este resumen corresponde al 06-11-2026. El estado vigente está en las secciones 11.1, 13 y 14.
+> Este resumen corresponde al 06-11-2026 y es historia. El estado vigente está en «Estado al 10-12-2026» y en los avances del 09 y 10-12-2026, al final del documento.
 
 ### Completado y comprobado
 
@@ -539,14 +563,14 @@ Revisión de la misión `docs/plan-mision-egreso-y-bd-local.md`. Nada se despleg
 
 ### Pendiente o bloqueado
 
-- [ ] **Aplicar los pasos 32 a 35 en el servidor del colegio.** Hoy están sólo en la base de desarrollo. No se toca el servidor en esta misión.
-- [ ] **[BLOQUEADO] Texto y firma oficiales de la constancia, código de verificación en línea y quién la emite.** Depende de Dirección.
-- [ ] **[BLOQUEADO] Permiso del egreso: si Dirección registra, corrige y anula, o sólo lee.** Hoy sólo lee. Depende del colegio.
-- [ ] **[BLOQUEADO] Medición de Neon contra la base local (M6.2) y copia de los datos del colegio a local.** La contraseña guardada de Neon ya no autentica; hace falta la vigente. Depende del sostenedor.
-- [ ] **[BLOQUEADO] Decisiones de respaldo 1 a 3 (M6.3).** Dependen del sostenedor.
+- [ ] **Aplicar los pasos 32 a 40 en el servidor del colegio.** Hoy están sólo en la base de desarrollo. No se toca el servidor en esta misión.
+- [x] **Texto y firma oficiales de la constancia** — aprobados el 10-12-2026; falta sólo el texto exacto, que está en propuesta esperando revisión de Dirección. Queda abierto si lleva código de verificación en línea.
+- [x] **Permiso del egreso: Dirección registra, corrige y anula** (paso 38).
+- [x] **Medición de Neon contra la base local (M6.2)** — medida y anotada en el plan el 10-12-2026. La copia de los datos del colegio a local ya no aplica: Neon sigue siendo la base principal.
+- [ ] **[BLOQUEADO] Decisiones de respaldo 1 a 3 (M6.3).** En pausa mientras Neon siga como base principal.
 - [ ] **[BLOQUEADO] Prueba de restauración de base.** Depende de M6.3.
 - [ ] **[BLOQUEADO] Firma del sostenedor de la política de retención y designación de quién hace la poda anual.**
-- [ ] **[BLOQUEADO] Quién descarga el CSV de egresados y si los anulados se listan como historial aparte.** Hoy usa el mismo permiso que la pantalla y no lista anulados.
+- [x] **Quién descarga el CSV de egresados** — pide `EGRESO:EXPORTAR` (paso 38). Los anulados no se listan.
 
 ## Avances del 10-12-2026 — Egreso probado con datos reales en la base local
 
@@ -568,7 +592,7 @@ Portal desplegado en `matricula.empass.cl`, escribiendo todavía en Neon. Se rev
 - [x] [José] **Copias consolidadas** — `instalacion/11` y `instalacion/12`, más la fila de cada paso en `DESPLIEGUE.md`.
 - [x] [José] **Copia completa del esquema** — `database/esquema-completo/mpaz_matricula-esquema.sql`: 46 tablas, 79 índices, 48 triggers y 60 funciones, sin datos ni claves.
 - [ ] **Pendiente de decisión** — índices duplicados (4 pares), `import_carga_2026` fuera del esquema vivo, 12 folios de ficha sin fila y el RUT libre en `ficha_salud_funcionario`. Se dejaron sin tocar.
-- [ ] **Pendiente de despliegue** — los pasos 36 y 37 no están en el servidor del colegio.
+- [ ] **Pendiente de despliegue** — los pasos 36, 37, 38, 39 y 40 no están en el servidor del colegio.
 
 ## Avances del 10-12-2026 — Decisiones del colegio aplicadas
 
@@ -580,7 +604,6 @@ Se cerraron las decisiones que estaban marcadas como bloqueadas por el colegio, 
 - [x] [Sostenedor] **Base principal** — por ahora **Neon sigue siendo la base principal**. El cambio al servidor del colegio se discute en el colegio; no se hace ningún corte mientras siga así.
 - [ ] **[BLOQUEADO] Firma de conocimiento de la política de retención y responsable de la poda anual.** Sigue sin firmar.
 - [ ] **Pendiente de decisión** — si la constancia lleva código de verificación en línea como el certificado de alumno regular.
-- [ ] **Pendiente de despliegue** — los pasos 36, 37, 38 y 39 no están en el servidor del colegio.
 
 ## Avances del 10-12-2026 — Quién ve salud y quién ve judicial
 
