@@ -140,8 +140,10 @@ public class ReportesController : Controller
     [Authorize(Policy = PermisoPolicyProvider.Prefijo + "EGRESO:LEER")]
     public async Task<IActionResult> Egresados(int? anio) => View(await ArmarEgresadosAsync(anio));
 
+    // Paso 38: la descarga pide EGRESO:EXPORTAR, aparte de ver el reporte, como
+    // los otros reportes. Así un rol puede consultar sin bajar el CSV.
     [HttpGet]
-    [Authorize(Policy = PermisoPolicyProvider.Prefijo + "EGRESO:LEER")]
+    [Authorize(Policy = PermisoPolicyProvider.Prefijo + "EGRESO:EXPORTAR")]
     public async Task<IActionResult> EgresadosCsv(int? anio)
     {
         var reporte = await ArmarEgresadosAsync(anio);

@@ -50,15 +50,15 @@ Los pasos 32 y 33 están aplicados sólo en la base de desarrollo actual (Neon).
 | Fase o ítem | Qué se necesita exactamente | De quién depende |
 |---|---|---|
 | M6.2 · Medición | La **contraseña vigente de Neon** (proyecto `mpaz`, usuario `neondb_owner`). La guardada en user-secrets ya no autentica: `pg_dump` responde «password authentication failed». Sin ella no se puede comparar Neon contra la base local ni cargar los datos del colegio en local | Sostenedor |
-| M6.3 · Servidor principal y Neon de respaldo | **Decisión 1** (pérdida aceptable de datos: opción A o B), **decisión 2** (quién administra copias, restauración y contraseñas) y **decisión 3** (qué hace Neon en una emergencia) | Sostenedor |
+| M6.3 · Servidor principal y Neon de respaldo | **En pausa (10-12-2026):** por ahora **Neon sigue siendo la base principal**. El cambio al servidor del colegio se discute en el colegio. Cuando se decida, hacen falta la **decisión 1** (pérdida aceptable de datos: opción A o B), la **decisión 2** (quién administra copias, restauración y contraseñas) y la **decisión 3** (qué hace Neon en una emergencia) | Sostenedor |
 | M7 · Restauración de base | Una base principal y una copia real, es decir, M6.3 terminado | Sostenedor |
 | M8 · Commit local | Autorización explícita para preparar el commit en local (sin push). Las reglas de la misión no permiten commitear sin tu visto bueno | Dueño del equipo |
 | Firma de conocimiento de la política de retención | Firmar `docs/politica-retencion-datos.md`, sección 8 | Sostenedor |
 | Designación del responsable de la poda anual | Nombrar a la persona que revisa y borra una vez al año | Sostenedor |
-| Constancia oficial | Texto y firma oficiales, código de verificación en línea y quién puede emitirla (hoy `EGRESO:CREAR`). Dirección debe entregarlos | Dirección |
-| Permiso del egreso para Dirección | Decidir si Dirección registra, corrige y anula el egreso, o sólo lee (hoy sólo lee) | Colegio |
-| Reporte de egresados | Decidir quién puede descargar el CSV (hoy usa el mismo permiso `EGRESO:LEER` que la pantalla) y si los egresos anulados se listan como historial aparte | Colegio |
-| Pasos 32 a 35 en el servidor | Aplicarlos en la base del colegio cuando se autorice el despliegue. Queda fuera de esta misión | Colegio |
+| Constancia oficial | ✅ Aprobado el 10-12-2026 el permiso y la firma. Falta sólo el texto aprobado: hay una propuesta en M2 esperando revisión de Dirección | Dirección |
+| ~~Permiso del egreso para Dirección~~ | ✅ Resuelto el 10-12-2026: Dirección registra, corrige y anula, además de leer (paso 38) | Colegio |
+| Reporte de egresados | ✅ Resuelto el 10-12-2026: el CSV pide `EGRESO:EXPORTAR` (Secretaría y Dirección) y ya no se mezcla con ver el reporte (paso 38). Los anulados siguen fuera del reporte | Colegio |
+| Pasos 32 a 38 en el servidor | Aplicarlos en la base del colegio cuando se autorice el despliegue. Queda fuera de esta misión | Colegio |
 
 ### 3.3 · Revisión de la base en uso y ajuste del esquema (10-12-2026)
 
@@ -107,7 +107,7 @@ Cada frente indica qué se construye, qué se entrega y cómo se sabe que quedó
   - El egreso, la constancia y la anulación se anotaron en `historial_cambios` con el funcionario de Secretaría (6 filas: alta de dos egresos, una corrección por repetición, alta y folio de la constancia y una anulación).
   - «Anular egreso» con motivo dejó la fila como historial y el estudiante salió del reporte («El año 2027 no tiene egresos vigentes registrados»).
   - Los datos de prueba se borraron al terminar: la base quedó con 0 egresos, 0 constancias, 10 estudiantes y el año 2027 activo.
-- Pendiente de decisión: si Dirección debe registrar, corregir y anular, o sólo leer (hoy sólo lee).
+- **Resuelto el 10-12-2026:** Dirección también registra, corrige y anula (paso 38: `DIRECCION` recibe `EGRESO:CREAR` y `EGRESO:EDITAR`). Como la constancia se emite con `EGRESO:CREAR`, Dirección también puede emitirla.
 
 ### M2 · Constancia de egreso
 
@@ -130,7 +130,13 @@ Cada frente indica qué se construye, qué se entrega y cómo se sabe que quedó
 - Botón «Constancia de egreso» en la ficha, sólo con egreso vigente y permiso `EGRESO:CREAR`. Se rechaza la emisión y la descarga cuando no hay egreso vigente o el egreso fue anulado.
 - La ficha lista las constancias emitidas (folio, fecha y si son provisionales) y permite descargarlas de nuevo.
 - Comprobado: se emitió y descargó la constancia del alumno de prueba (folio CEG-2026-000001, PDF de 99 KB, una página, con su nombre real), la descarga posterior devolvió el mismo archivo, se rechazó a un alumno sin egreso y la descarga se rechazó después de anular el egreso. Compilación sin errores ni advertencias; 229/229 pruebas (6 nuevas).
-- Pendiente: los valores oficiales de Dirección, y si la constancia lleva código de verificación en línea como el certificado de alumno regular (hoy sólo lleva folio).
+- **Aprobado el 10-12-2026:** la constancia lleva texto y firma oficiales, y Dirección puede emitirla. Falta el texto exacto; abajo queda la propuesta.
+- **Propuesta de texto** (espera revisión de Dirección; no está en `appsettings.json`):
+
+  > «Se deja constancia que el alumno individualizado arriba cursó y aprobó el 8º año de Educación Básica en este establecimiento durante el año escolar indicado. Se extiende a solicitud del interesado para los trámites que estime necesarios.»
+
+- **Propuesta de firma:** cargo «Directora», con el nombre de quien ejerza el cargo en la fecha de emisión; el nombre y el cargo se cargan en `ConstanciaEgreso:FirmanteNombreOficial` y `ConstanciaEgreso:FirmanteCargoOficial` (o por variable de entorno en el servidor). Mientras falte uno de los dos, el PDF sigue saliendo provisional.
+- **Código de verificación en línea:** sigue sin decidirse. Hoy la constancia lleva folio y nada más.
 
 **Qué falta:** en el listado de alumnos un egresado aparece como «Sin matrícula», igual que un alumno que nunca se matriculó.
 
@@ -168,7 +174,8 @@ Cada frente indica qué se construye, qué se entrega y cómo se sabe que quedó
 - Comprobado en el servidor de desarrollo con datos de prueba (2 egresos vigentes de 2026, 1 vigente y 1 anulado de 2025): 2026 mostró sus 2 egresados con el chip «2026: 2», 2025 mostró 1 egresado y no la fila anulada, 2020 salió vacío; el selector quedó en [2026, 2025]; el CSV de 2026 tuvo 3 líneas y el de 2025 dos, y el de un año vacío sólo el encabezado; el reporte de matrículas, el de faltantes, el listado y la ficha respondieron igual; un usuario sin `EGRESO:LEER` no entra.
 - Compilación sin errores ni advertencias; 246/246 pruebas (7 nuevas del agrupamiento por año, la exclusión de anulados, el año por defecto, el año vacío y el CSV).
 - Datos de prueba borrados: la base queda con 0 egresos y 0 constancias.
-- Abierto: quién puede descargar. Hoy la pantalla y el CSV piden el mismo permiso `EGRESO:LEER`, mientras los otros reportes separan ver (`LEER`) de descargar (`EXPORTAR`). También queda por confirmar si el reporte debe listar los egresos anulados como historial aparte.
+- **Resuelto el 10-12-2026 (paso 38):** ver y descargar quedan separados. La pantalla pide `EGRESO:LEER`; el CSV pide `EGRESO:EXPORTAR`, que tienen Secretaría y Dirección. Inspectoría ve el reporte y no descarga. Quien no tiene el permiso no ve el botón y la descarga directa se rechaza.
+- **Aprobado el 10-12-2026:** los egresos anulados no se listan, ni como historial aparte.
 
 ### M5 · Retención de datos
 
@@ -332,11 +339,13 @@ Cada fase se revisa con el usuario antes de seguir. La fase 6 no se inicia sin l
 
 ## 6. Decisiones que se necesitan
 
+0. **Base principal (resuelta el 10-12-2026, provisional).** Por ahora **Neon sigue como base principal** y el servidor del colegio espera: el cambio se discute en el colegio. No se hace ningún corte de base mientras siga así.
+
 1. **Pérdida aceptable de datos.** ¿Cuánto trabajo se puede perder si falla el servidor? Define la opción A o B de respaldo.
 2. **Quién administra la base del servidor.** Responsable de copias, restauración y contraseñas.
 3. **Qué hace Neon en una emergencia.** ¿Sólo lectura para consultar, o se permite escribir y luego reconciliar?
-4. **Constancia de egreso.** Texto, firma y si lleva código de verificación en línea. Es lo único que impide que la constancia deje de ser provisional: se completa en `ConstanciaEgreso` de `appsettings.json` (o por variable de entorno en el servidor).
-5. **Permiso del egreso.** ¿Dirección tiene una autorización aparte de Secretaría para corregir y anular?
+4. **Constancia de egreso.** ✅ **Aprobada el 10-12-2026:** lleva texto y firma oficiales. Falta que Dirección revise la propuesta de M2. Se completa en `ConstanciaEgreso` de `appsettings.json` (o por variable de entorno en el servidor).
+5. **Permiso del egreso.** ✅ **Resuelta el 10-12-2026:** Dirección registra, corrige y anula, además de leer (paso 38).
 6. **Retención.** ✅ **Resuelta el 09-12-2026:** se aprobó la política `docs/politica-retencion-datos.md` (reglas R1 a R12, poda manual anual) sobre las decisiones 13 a 15. Quedan abiertas sólo la firma de conocimiento del sostenedor, la designación del responsable anual y la confirmación de los supuestos R2, R10 y R12.
 
 ## 7. Fuera de alcance

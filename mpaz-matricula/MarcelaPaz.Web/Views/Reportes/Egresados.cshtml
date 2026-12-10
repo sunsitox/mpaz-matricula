@@ -43,7 +43,7 @@
                 </select>
             </div>
 
-            @if (Model.Anio is int anioCsv)
+            @if (Model.Anio is int anioCsv && User.HasClaim("permiso", "EGRESO:EXPORTAR"))
             {
                 <a class="admin__boton admin__boton--primario" asp-controller="Reportes" asp-action="EgresadosCsv"
                    asp-route-anio="@anioCsv">Descargar CSV</a>

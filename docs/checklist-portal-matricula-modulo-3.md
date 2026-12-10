@@ -569,3 +569,15 @@ Portal desplegado en `matricula.empass.cl`, escribiendo todavía en Neon. Se rev
 - [x] [José] **Copia completa del esquema** — `database/esquema-completo/mpaz_matricula-esquema.sql`: 46 tablas, 79 índices, 48 triggers y 60 funciones, sin datos ni claves.
 - [ ] **Pendiente de decisión** — índices duplicados (4 pares), `import_carga_2026` fuera del esquema vivo, 12 folios de ficha sin fila y el RUT libre en `ficha_salud_funcionario`. Se dejaron sin tocar.
 - [ ] **Pendiente de despliegue** — los pasos 36 y 37 no están en el servidor del colegio.
+
+## Avances del 10-12-2026 — Decisiones del colegio aplicadas
+
+Se cerraron las decisiones que estaban marcadas como bloqueadas por el colegio, Dirección o el sostenedor.
+
+- [x] [Colegio] **Dirección maneja el egreso** — Dirección registra, corrige y anula, además de leer (antes sólo leía). Paso 38 (`38-egreso-direccion-y-exportar.sql`, copia en `instalacion/13`): `DIRECCION` recibe `EGRESO:CREAR` y `EGRESO:EDITAR`. Aplicado y verificado en la base local y en Neon.
+- [x] [Colegio] **Quién descarga el CSV de egresados** — la descarga pide `EGRESO:EXPORTAR`, aparte de ver el reporte (`EGRESO:LEER`), como los otros reportes. Secretaría y Dirección descargan; Inspectoría ve el reporte y no descarga. El botón se oculta sin el permiso y la descarga directa se rechaza. Los egresos anulados no se listan.
+- [x] [Colegio] **Constancia de egreso** — aprobados el texto y la firma oficiales, y que Dirección pueda emitirla. Falta sólo el texto exacto: hay una propuesta en el plan (M2) esperando revisión de Dirección. Mientras falte, el PDF sigue saliendo provisional.
+- [x] [Sostenedor] **Base principal** — por ahora **Neon sigue siendo la base principal**. El cambio al servidor del colegio se discute en el colegio; no se hace ningún corte mientras siga así.
+- [ ] **[BLOQUEADO] Firma de conocimiento de la política de retención y responsable de la poda anual.** Sigue sin firmar.
+- [ ] **Pendiente de decisión** — si la constancia lleva código de verificación en línea como el certificado de alumno regular.
+- [ ] **Pendiente de despliegue** — los pasos 36, 37 y 38 no están en el servidor del colegio.
