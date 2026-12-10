@@ -7,7 +7,7 @@ Recorridos automatizados del portal con navegador real (Playwright). Hay dos:
 | `grabar-flujo.mjs` | Recorre **todos los módulos** y graba el video del flujo completo. |
 | `simulacion-secretaria.mjs` | Corrida corta con capturas PNG por caso (verificación rápida). |
 | `capturar-manual.mjs` | Regenera las 21 capturas del manual de usuarios. |
-| `capturar-egreso.mjs` | Capturas del egreso de 8º y comprobaciones: registro, constancia, reporte, casilla de nueva firma y ficha de Inspectoría sin salud. |
+| `capturar-egreso.mjs` | Capturas del egreso de 8º y comprobaciones: registro, constancia, reporte, casilla de nueva firma, ficha de Inspectoría sin salud y descarga real del CSV de egresados. |
 
 ### Capturas del egreso
 
@@ -25,6 +25,11 @@ debe mostrar cada una y guarda el PNG en
 | `25-reporte-egresados` | Reporte de egresados del año. |
 | `26-corregir-firma` | Corrección de la ficha con la casilla de nueva firma. |
 | `27-inspectoria-sin-salud` | Inspectoría en la pestaña Salud, sin datos y con el aviso de permiso. |
+| `28-inspectoria-csv-egresados` | CSV descargado por Inspectoría: nombre del archivo y sus filas. |
+
+La descarga del CSV se hace con el botón de la pantalla, no con una petición
+directa: si el archivo no baja, viene vacío o no trae el encabezado y la fila
+del egreso, el guion termina con error.
 
 Al terminar hay que borrar el egreso y la constancia de prueba y volver a
 dejar el año 2027 activo.

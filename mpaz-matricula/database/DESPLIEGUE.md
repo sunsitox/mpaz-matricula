@@ -51,6 +51,7 @@ Con `--neon` se adapta a Neon (sin `CREATE ROLE`: omite 00 y 04 y deja el
 | 38 | `modulos/matricula/pasos/38-egreso-direccion-y-exportar.sql` | Dirección registra, corrige y anula el egreso; el CSV de egresados pide `EGRESO:EXPORTAR`. | Sí |
 | 39 | `modulos/matricula/pasos/39-acceso-salud-judicial-por-rol.sql` | Equipo PIE ve salud; Inspectoría deja de ver salud, judicial y medicación. | Sí |
 | 40 | `modulos/matricula/pasos/40-pie-sin-libro-medicacion.sql` | Corrige el paso 39: Equipo PIE no ve el libro de medicación, sólo salud. | Sí |
+| 41 | `modulos/matricula/pasos/41-inspectoria-exportar-egreso.sql` | Inspectoría descarga el CSV de egresados (`EGRESO:EXPORTAR`). | Sí |
 | 02 | `comun/pasos/02-identidad.sql` | Crea las 7 tablas de ASP.NET Identity y el historial de migraciones en `mpaz_matricula`. Corre ÚLTIMO. | Sí, salvo que se use el bundle de EF Core |
 
 Los datos de prueba están en `modulos/matricula/datos-prueba/` y **no** se
@@ -63,10 +64,11 @@ consolidadas `instalacion/07-egreso-estudiante.sql`,
 `instalacion/11-indices-llaves-foraneas.sql` y
 `instalacion/12-auditoria-tablas-sensibles.sql`, el paso 38 por
 `instalacion/13-egreso-direccion-y-exportar.sql`, el paso 39 por
-`instalacion/14-acceso-salud-judicial-por-rol.sql` y el paso 40 por
-`instalacion/15-pie-sin-libro-medicacion.sql`.
+`instalacion/14-acceso-salud-judicial-por-rol.sql`, el paso 40 por
+`instalacion/15-pie-sin-libro-medicacion.sql` y el paso 41 por
+`instalacion/16-inspectoria-exportar-egreso.sql`.
 
-Estado: los pasos 32 a 40 están aplicados en la base en uso (Neon, 10-12-2026)
+Estado: los pasos 32 a 41 están aplicados en la base en uso (Neon, 10-12-2026)
 y **no** en el servidor del colegio. Antes de mover la base al servidor hay que
 aplicarlos allá.
 ### Identity y emisor SSO: dos bundles, no uno

@@ -50,7 +50,9 @@ sale con la marca «Texto y firma provisionales» y la fila queda con
   y fecha, con selector de años que tienen egresos vigentes. Un egreso
   anulado no aparece.
 \item La descarga del CSV pide \codigo{EGRESO:EXPORTAR} (paso 38). Sin ese
-  permiso el botón no se muestra y la descarga directa se rechaza.
+  permiso el botón no se muestra y la descarga directa se rechaza. Desde el
+  paso 41 la tienen Secretaría, Dirección e Inspectoría; el archivo trae
+  encabezado y una fila por egreso vigente.
 \end{itemize}
 
 \subsection{Firma después de corregir una ficha}
@@ -90,3 +92,7 @@ Los pasos 38, 39 y 40 cambian la matriz: Dirección maneja el egreso; el CSV de
 egresados pide exportación; Equipo PIE ve salud y no medicación ni judicial;
 Inspectoría deja de ver salud, medicación y judicial. Aplicados y verificados
 en la base local y en Neon.
+
+El paso 41 suma lo que pidió el colegio al cerrar la prueba del egreso:
+Inspectoría también descarga el CSV de egresados. Antes el botón no le
+aparecía y la descarga directa terminaba en la página de acceso denegado.

@@ -9,7 +9,7 @@ servidor deniega y registra (\codigo{DENEGADO}) lo no autorizado.
 
 \begin{longtable}{@{}p{0.22\textwidth}p{0.70\textwidth}@{}}
 \toprule
-\textbf{Rol} & \textbf{Permisos vigentes (pasos 03, 14, 15, 24, 34, 38, 39 y 40)}\\
+\textbf{Rol} & \textbf{Permisos vigentes (pasos 03, 14, 15, 24, 34, 38, 39, 40 y 41)}\\
 \midrule
 SECRETARIA & Crea, edita y formaliza en GENERAL/FAMILIA/RETIRO/
   AUTORIZACIONES/DOCUMENTOS/SALUD/JUDICIAL; exporta. Maneja el egreso
@@ -19,8 +19,8 @@ DIRECCION & Lee todas las áreas; valida y exporta. \textbf{Maneja el egreso
   emitir la constancia de egreso. No crea ni edita matrículas.\\
 INSPECTORIA & Lee GENERAL/FAMILIA/PIE/AUTORIZACIONES/DOCUMENTOS y edita
   GENERAL/FAMILIA/RETIRO. Lee notas de retiro. \textbf{No ve SALUD,
-  JUDICIAL ni MEDICACION desde el paso 39.} Maneja el egreso, pero no
-  descarga su CSV.\\
+  JUDICIAL ni MEDICACION desde el paso 39.} Maneja el egreso y descarga su
+  CSV (paso 41).\\
 EQUIPO\_PIE & Lee GENERAL/FAMILIA/PIE/DOCUMENTOS y, desde el paso 39,
   \textbf{SALUD}. No ve judicial ni medicación.\\
 TENS & Lee GENERAL/FAMILIA/SALUD/MEDICACION/DOCUMENTOS; crea dosis
@@ -60,7 +60,7 @@ El área \codigo{EGRESO} (paso 34) separa el egreso del resto del expediente:
 Secretaría, Inspectoría y Dirección registran, corrigen y anulan; la
 constancia se emite con \codigo{EGRESO:CREAR}. Ver el reporte pide
 \codigo{EGRESO:LEER}; descargar su CSV pide \codigo{EGRESO:EXPORTAR}, que
-tienen Secretaría y Dirección (paso 38).
+tienen Secretaría y Dirección (paso 38) e Inspectoría (paso 41).
 
 \nota{El colegio confirmó la matriz del área de matrícula el 26-11-2026 y el
 reparto de salud, medicación y judicial el 10-12-2026. Falta cargar esa

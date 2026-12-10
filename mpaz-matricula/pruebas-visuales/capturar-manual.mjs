@@ -218,7 +218,9 @@ async function main() {
 
   // 06 · Administración de cuentas y año escolar.
   await paso(ADMIN, '/admin/funcionarios', '13-funcionarios', { titulo: /funcionario/i });
-  await paso(ADMIN, '/Configuracion/AnioEscolar', '14-anio-escolar');
+  // Configuración es de Secretaría y Dirección: ADMIN_TI sólo ve «No tiene
+  // permiso» y la figura no serviría. Se captura con Dirección.
+  await paso(DIRECCION, '/Configuracion/AnioEscolar', '14-anio-escolar');
 
   // 07 · Fichas médicas del personal (UTP) y TENS (panel + ficha + salud).
   await paso(UTP, '/personal/fichas-medicas', '15-fichas-medicas', { titulo: /ficha/i });
