@@ -94,6 +94,18 @@ public class CorreccionesAuditoriaTests
         Assert.Equal("FICHA_GENERADA", db.Matriculas.Single().Estado);
     }
 
+    [Theory]
+    [InlineData("BORRADOR", false, "FICHA_GENERADA")]
+    [InlineData("FIRMADA", false, "FIRMADA")]
+    [InlineData("FIRMADA", true, "FICHA_GENERADA")]
+    [InlineData("CONFIRMADA", false, "CONFIRMADA")]
+    [InlineData("CONFIRMADA", true, "FICHA_GENERADA")]
+    public void Correccion_PideNuevaFirmaSoloSiElCambioEsImportante(
+        string estado, bool exigeNuevaFirma, string esperado)
+    {
+        Assert.Equal(esperado, RegistroFicha.EstadoTrasCorreccion(estado, exigeNuevaFirma));
+    }
+
     [Fact]
     public void RutaDeDocumentos_UsaLaRaizConfigurada()
     {

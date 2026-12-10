@@ -1037,6 +1037,17 @@ public class RegistroFicha
     public sealed record CierreFicha(int EstudianteId, int MatriculaId, int FichaVersionId, string Folio, short Version);
 
     /// <summary>
+    /// Estado de la matrícula al cerrar la ficha: la primera queda generada, y
+    /// una corrección conserva la firma salvo que el cambio sea importante.
+    /// </summary>
+    public static string EstadoTrasCorreccion(string estadoActual, bool exigeNuevaFirma) => estadoActual switch
+    {
+        "BORRADOR" => "FICHA_GENERADA",
+        "FIRMADA" or "CONFIRMADA" when exigeNuevaFirma => "FICHA_GENERADA",
+        _ => estadoActual,
+    };
+
+    /// <summary>
     /// Cierra el borrador y genera la versión firmable: congela los datos en
     /// <c>ficha_version.datos_snapshot</c>, obtiene el folio institucional y deja
     /// la matrícula en FICHA_GENERADA. Devuelve null si falta el estudiante o su
@@ -1079,6 +1090,10 @@ public class RegistroFicha
 
         // MAT-18: desde la versión 2 la base exige el motivo de la corrección.
         var motivo = version > 1 ? Texto(datos, "corrección: motivo") : null;
+        // Una corrección sobre ficha firmada pide firmar de nuevo sólo si el
+        // colegio marcó el cambio como importante.
+        var exigeNuevaFirma = string.Equals(
+            Texto(datos, "corrección: nueva firma"), "Sí", StringComparison.OrdinalIgnoreCase);
         // siguiente_folio recibe SMALLINT: sin el cast, PostgreSQL no resuelve
         // la función al enviar el año como integer.
         var folio = await _db.Database
@@ -1121,9 +1136,11 @@ public class RegistroFicha
 
         _db.FichaVersiones.Add(ficha);
 
-        if (matricula.Estado == "BORRADOR")
+        var estadoNuevo = EstadoTrasCorreccion(matricula.Estado, exigeNuevaFirma);
+
+        if (estadoNuevo != matricula.Estado)
         {
-            matricula.Estado = "FICHA_GENERADA";
+            matricula.Estado = estadoNuevo;
             matricula.UpdatedAt = DateTimeOffset.UtcNow;
         }
 

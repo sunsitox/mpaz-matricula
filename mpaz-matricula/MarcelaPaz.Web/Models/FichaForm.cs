@@ -227,6 +227,10 @@ public class FichaForm
     [StringLength(500, ErrorMessage = "El motivo no puede superar los 500 caracteres.")]
     public string? Motivo_Correccion { get; set; }
 
+    // Paso 7 · la corrección pide firmar de nuevo sólo si el cambio es
+    // importante (por ejemplo, cambio de apoderado).
+    public bool Exige_Nueva_Firma { get; set; }
+
     // Paso 7 · confirmación obligatoria para enviar la ficha a revisión.
     // Se valida en el controlador: un [Range] sobre bool invalidaba todos los pasos.
     public bool Confirmo_Revision { get; set; }

@@ -433,6 +433,7 @@ public class FichaController : Controller
                 if (esCorreccion)
                 {
                     datos["corrección: motivo"] = form.Motivo_Correccion!.Trim();
+                    datos["corrección: nueva firma"] = form.Exige_Nueva_Firma ? "Sí" : "No";
                 }
 
                 // Cierre (MAT-08): congela los datos en ficha_version, obtiene el
@@ -1399,7 +1400,11 @@ public class FichaController : Controller
         {
             nameof(FichaForm.AutorizaImagen), nameof(FichaForm.AutorizaConvivencia), nameof(FichaForm.AutorizaPie),
         },
-        [8] = new[] { nameof(FichaForm.Motivo_Correccion), nameof(FichaForm.Confirmo_Revision) },
+        [8] = new[]
+        {
+            nameof(FichaForm.Motivo_Correccion), nameof(FichaForm.Exige_Nueva_Firma),
+            nameof(FichaForm.Confirmo_Revision),
+        },
     };
 
     /// <summary>
@@ -1989,6 +1994,8 @@ public class FichaController : Controller
         AutorizaPie = datos.GetValueOrDefault("autorización de profesionales PIE (SI/NO)"),
 
         Motivo_Correccion = datos.GetValueOrDefault("corrección: motivo"),
+        Exige_Nueva_Firma = string.Equals(
+            datos.GetValueOrDefault("corrección: nueva firma"), "Sí", StringComparison.OrdinalIgnoreCase),
     };
 
 }

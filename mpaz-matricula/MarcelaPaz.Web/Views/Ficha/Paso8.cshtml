@@ -132,8 +132,12 @@
             <label class="acceso__etiqueta" for="motivo-correccion">Motivo de la corrección</label>
             <textarea class="acceso__input" id="motivo-correccion" asp-for="Motivo_Correccion"
                       rows="3" maxlength="500" required></textarea>
-
         </div>
+
+        <label class="wizard__confirmacion">
+            <input asp-for="Exige_Nueva_Firma" type="checkbox" />
+            <span>Este cambio exige nueva firma del apoderado</span>
+        </label>
     }
 
     <label class="wizard__confirmacion">
