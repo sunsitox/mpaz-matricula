@@ -586,7 +586,7 @@ Se cerraron las decisiones que estaban marcadas como bloqueadas por el colegio, 
 
 Decisión del colegio aplicada con el paso 39 (`39-acceso-salud-judicial-por-rol.sql`, copia en `instalacion/14`). Aplicado y verificado en la base local y en Neon.
 
-- [x] [Colegio] **Equipo PIE** — ahora ve el apartado médico: `SALUD:LEER` y `MEDICACION:LEER`. Sigue sin ver el judicial.
+- [x] [Colegio] **Equipo PIE** — ve el apartado de salud (`SALUD:LEER`). No ve el libro de medicación ni el judicial: el paso 40 corrige lo que el paso 39 había dado de más.
 - [x] [Colegio] **UTP y Dirección** — ven el apartado médico y el judicial. Ya lo tenían; el paso no les cambia nada.
 - [x] [Colegio] **Inspectoría** — deja de ver `SALUD`, `JUDICIAL` y `MEDICACION`. Conserva General, Familia, Retiro, PIE, Autorizaciones y Documentos, y sigue editando General y Familia.
 - [x] **Semillas de desarrollo** — `datos-mock-gestion-expediente-2027.sql` y `docker/db-init/04-datos-gestion-expediente.sql` quedaron con la misma matriz, para que una base nueva no vuelva a dar los permisos viejos.

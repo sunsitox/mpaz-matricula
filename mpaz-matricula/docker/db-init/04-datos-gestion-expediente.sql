@@ -279,7 +279,6 @@ from (values
     ('EQUIPO_PIE',  'PIE',            'LEER'),
     ('EQUIPO_PIE',  'DOCUMENTOS',     'LEER'),
     ('EQUIPO_PIE',  'SALUD',          'LEER'),
-    ('EQUIPO_PIE',  'MEDICACION',     'LEER'),
     ('DIRECCION',   'GENERAL',        'LEER'),
     ('DIRECCION',   'GENERAL',        'VALIDAR'),
     ('DIRECCION',   'GENERAL',        'EXPORTAR'),
