@@ -547,3 +547,14 @@ Revisión de la misión `docs/plan-mision-egreso-y-bd-local.md`. Nada se despleg
 - [ ] **[BLOQUEADO] Prueba de restauración de base.** Depende de M6.3.
 - [ ] **[BLOQUEADO] Firma del sostenedor de la política de retención y designación de quién hace la poda anual.**
 - [ ] **[BLOQUEADO] Quién descarga el CSV de egresados y si los anulados se listan como historial aparte.** Hoy usa el mismo permiso que la pantalla y no lista anulados.
+
+## Avances del 10-12-2026 — Egreso probado con datos reales en la base local
+
+Cierra lo que quedaba bloqueado de M1 y M7: el egreso se recorrió completo contra la base PostgreSQL local de M6.1, no sólo con pruebas en memoria.
+
+- [x] [José] **Año 2028 creado y activado desde el portal** (Configuración → Año escolar), para que los alumnos de 8º de 2027 quedaran con el nivel terminado.
+- [x] [José] **Pantalla «Confirmar egreso» con sus dos botones** — aparece al renovar a un alumno de 8º. «Egresado, sin renovar» registra el egreso de 2027; «Repite 8º básico» lo anula con el motivo fijo y abre la ficha nueva.
+- [x] [José] **Constancia emitida y descargada** — folio CEG-2027-000001, PDF de 99.801 bytes, marcada como provisional. La descarga se rechaza después de anular el egreso.
+- [x] [José] **Reporte y CSV** — `/Reportes/Egresados?anio=2027` mostró a la alumna con 8° A y el CSV trajo su fila; al anular, el año quedó sin egresos vigentes.
+- [x] [José] **Auditoría** — 6 filas en `historial_cambios` (dos altas de egreso, una corrección por repetición, alta y folio de la constancia, una anulación) con el funcionario de Secretaría.
+- [x] [José] **Datos de prueba borrados** — la base quedó con 0 egresos, 0 constancias, 10 estudiantes y el año 2027 activo.

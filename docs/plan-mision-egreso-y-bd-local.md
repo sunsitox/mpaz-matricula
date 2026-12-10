@@ -36,13 +36,13 @@ Los pasos 32 y 33 están aplicados sólo en la base de desarrollo actual (Neon).
 
 | Fase | Frente | Estado | Fecha |
 |---|---|---|---|
-| 1 | M1 · Terminar el egreso | ✅ Hecho en local, salvo lo indicado abajo | 09-12-2026 |
+| 1 | M1 · Terminar el egreso | ✅ Hecho y probado con datos reales en la base local | 10-12-2026 |
 | 2 | M2 · Constancia de egreso | ✅ Hecha en local; el texto y la firma oficiales esperan a Dirección | 09-12-2026 |
 | 3 | M3 · Buscar y distinguir egresados | ✅ Hecha en local | 09-12-2026 |
 | 4 | M4 · Reportes de egresados por año | ✅ Hecha en local | 09-12-2026 |
 | 5 | M5 · Retención de datos | ✅ Hecha: política aprobada y vigente; falta la firma de conocimiento del sostenedor | 09-12-2026 |
 | 6 | M6 · Base local con Neon de respaldo | 🟩 M6.1 hecho y verificado contra PostgreSQL 18 local (puerto 5433). M6.2 sigue bloqueado: la clave de Neon guardada ya no autentica | 09-12-2026 |
-| 7 | M7 · Pruebas y datos | 🟨 Hecho lo que no usa la base: pruebas del egreso y año 2028 de prueba, en memoria. La restauración sigue bloqueada | 09-12-2026 |
+| 7 | M7 · Pruebas y datos | ✅ Hecho: pruebas del egreso y recorrido completo con el año 2028 de prueba en la base local. Sólo la restauración sigue bloqueada por M6.3 | 10-12-2026 |
 | 8 | M8 · Documentación y cierre | 🟨 Hechos checklist, manual, despliegue y plan. Falta el commit local, que necesita tu autorización | 09-12-2026 |
 
 ### 3.2 · Bloqueos abiertos
@@ -53,7 +53,6 @@ Los pasos 32 y 33 están aplicados sólo en la base de desarrollo actual (Neon).
 | M6.3 · Servidor principal y Neon de respaldo | **Decisión 1** (pérdida aceptable de datos: opción A o B), **decisión 2** (quién administra copias, restauración y contraseñas) y **decisión 3** (qué hace Neon en una emergencia) | Sostenedor |
 | M7 · Restauración de base | Una base principal y una copia real, es decir, M6.3 terminado | Sostenedor |
 | M8 · Commit local | Autorización explícita para preparar el commit en local (sin push). Las reglas de la misión no permiten commitear sin tu visto bueno | Dueño del equipo |
-| M1 y M7 · Prueba con datos reales | ✅ Desbloqueado: la base de desarrollo ya es la local (M6.1), así que se puede crear el año 2028 de prueba y un egreso sin tocar Neon. Falta hacer el recorrido | Dueño del equipo |
 | Firma de conocimiento de la política de retención | Firmar `docs/politica-retencion-datos.md`, sección 8 | Sostenedor |
 | Designación del responsable de la poda anual | Nombrar a la persona que revisa y borra una vez al año | Sostenedor |
 | Constancia oficial | Texto y firma oficiales, código de verificación en línea y quién puede emitirla (hoy `EGRESO:CREAR`). Dirección debe entregarlos | Dirección |
@@ -83,7 +82,12 @@ Cada frente indica qué se construye, qué se entrega y cómo se sabe que quedó
 - Historial de egresos anulados en la ficha: año, registro, anulación, quién y motivo (antes se veía sólo el último).
 - Paso 34: área de permiso `EGRESO` (Secretaría e Inspectoría leen, registran, corrigen y anulan; Dirección sólo lee) y trigger de auditoría en `egreso_estudiante`.
 - Comprobado: compilación sin errores ni advertencias; 223/223 pruebas; alta, corrección y anulación en la ficha; la auditoría registra las tres acciones; el registro se rechaza mientras el alumno cursa 8º.
-- Pendiente y bloqueado: probar el botón «Registrar egreso» con un alumno real. Los alumnos de 8º de la base de prueba cursan 2027, que es el año activo, así que todavía no hay ninguno con 8º terminado. El caso está cubierto por pruebas automáticas (ver M7), pero no con datos reales. Para probarlo hace falta **autorización para escribir datos de prueba en la base de desarrollo** (crear el año 2028 y un egreso de prueba); esta misión no escribe en la base.
+- **Comprobado con datos reales (10-12-2026).** Sobre la base local de M6.1, con el año 2028 creado y activo desde el portal y dos alumnos de 8º de 2027:
+  - La ficha de un 8º de 2027 lleva a la pantalla «Confirmar egreso», con los dos botones.
+  - «Egresado, sin renovar» dejó el egreso vigente de 2027: la ficha muestra «Egresado de 8º básico · 2027» y los botones de corregir, constancia y anular.
+  - El egreso, la constancia y la anulación se anotaron en `historial_cambios` con el funcionario de Secretaría (6 filas: alta de dos egresos, una corrección por repetición, alta y folio de la constancia y una anulación).
+  - «Anular egreso» con motivo dejó la fila como historial y el estudiante salió del reporte («El año 2027 no tiene egresos vigentes registrados»).
+  - Los datos de prueba se borraron al terminar: la base quedó con 0 egresos, 0 constancias, 10 estudiantes y el año 2027 activo.
 - Pendiente de decisión: si Dirección debe registrar, corregir y anular, o sólo leer (hoy sólo lee).
 
 ### M2 · Constancia de egreso
@@ -244,7 +248,14 @@ Si la base local no mejora de forma clara, la decisión de mover la base debe re
 - Comprobado en el servidor de desarrollo, con lectura y con envíos que se rechazan sin escribir: listado, ficha, ficha de búsqueda, reporte de matrículas, reporte de egresados y reporte de faltantes responden 200; el alta de un alumno que cursa 8º en 2027 se rechaza con su aviso; la anulación sin egreso vigente se rechaza con su aviso; el reporte de egresados sigue vacío.
 - Compilación sin errores ni advertencias; suite completa **256/256** (10 pruebas nuevas).
 - La base de prueba quedó como estaba: 0 egresos y 0 constancias, mismos estudiantes. El año 2028 de prueba vive sólo en memoria, no en la base.
-- Pendiente y bloqueado: la **prueba de restauración de base**, que necesita M6.3, y recorrer la pantalla «Confirmar egreso» con datos reales. Ese recorrido exige **autorización para escribir datos de prueba en la base de desarrollo** (crear el año 2028), que esta misión no hace.
+- **Recorrido con datos reales (10-12-2026): hecho.** Sobre la base local, con el año 2028 creado y activado desde Configuración y dos alumnos de 8º de 2027:
+  - «Confirmar egreso» apareció con sus dos botones y la leyenda del curso y año anterior.
+  - Botón 1, «Egresado, sin renovar»: egreso vigente 2027 y constancia CEG-2027-000001, PDF de 99.801 bytes con cabecera `%PDF`, folio registrado y `provisional = true` (falta el texto oficial de Dirección).
+  - Reporte `/Reportes/Egresados?anio=2027` con Javiera Esperanza Núñez Cáceres, RUN 23.667.788-5 y curso 8° A; el CSV trajo esa fila y el encabezado.
+  - Botón 2, «Repite 8º básico»: el egreso quedó anulado con el motivo fijo «El estudiante repite 8º básico» y el portal abrió el asistente de la ficha nueva sin crear matrícula de 2028.
+  - La descarga de la constancia se rechazó después de anular el egreso (redirección a la ficha).
+  - Datos de prueba borrados: 0 egresos, 0 constancias, año 2027 activo otra vez.
+- Pendiente y bloqueado: la **prueba de restauración de base**, que necesita M6.3.
 
 ### M8 · Documentación y cierre local
 
