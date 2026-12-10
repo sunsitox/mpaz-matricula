@@ -46,6 +46,8 @@ Con `--neon` se adapta a Neon (sin `CREATE ROLE`: omite 00 y 04 y deja el
 | 33 | `modulos/matricula/pasos/33-egreso-anulacion.sql` | Agrega anulación y corrección del egreso, con motivo, responsable y fecha. | Sí |
 | 34 | `modulos/matricula/pasos/34-egreso-permiso-auditoria.sql` | Área de permiso `EGRESO` y trigger de auditoría de `egreso_estudiante`. | Sí |
 | 35 | `modulos/matricula/pasos/35-constancia-egreso.sql` | Crea `constancia_egreso`: folio único, egreso que la respalda, firmante y marca de provisional. | Sí |
+| 36 | `modulos/matricula/pasos/36-indices-llaves-foraneas.sql` | Índice para las 47 llaves foráneas que no tenían: el portal revisaba tablas completas al cambiar un alumno, curso o documento. | Sí |
+| 37 | `modulos/matricula/pasos/37-auditoria-tablas-sensibles.sql` | Auditoría en `ficha_medica_funcionario`, `nota_retiro`, `observacion_situacion_familiar` y `certificado_emitido`. | Sí |
 | 02 | `comun/pasos/02-identidad.sql` | Crea las 7 tablas de ASP.NET Identity y el historial de migraciones en `mpaz_matricula`. Corre ÚLTIMO. | Sí, salvo que se use el bundle de EF Core |
 
 Los datos de prueba están en `modulos/matricula/datos-prueba/` y **no** se
@@ -54,8 +56,13 @@ aplican en producción.
 Una instalación nueva también recibe los pasos 32 a 35 por las copias
 consolidadas `instalacion/07-egreso-estudiante.sql`,
 `08-egreso-anulacion.sql`, `09-egreso-permiso-auditoria.sql` y
-`10-constancia-egreso.sql`. Los pasos 32 a 35 están aplicados en la base de
-desarrollo (Neon) y **no** en el servidor del colegio.
+`10-constancia-egreso.sql`, y los pasos 36 y 37 por
+`instalacion/11-indices-llaves-foraneas.sql` y
+`instalacion/12-auditoria-tablas-sensibles.sql`.
+
+Estado: los pasos 32 a 37 están aplicados en la base en uso (Neon, 10-12-2026)
+y **no** en el servidor del colegio. Antes de mover la base al servidor hay que
+aplicarlos allá.
 ### Identity y emisor SSO: dos bundles, no uno
 
 El proyecto tiene tres contextos de datos (`MatriculaDbContext`, `CuentasDbContext`

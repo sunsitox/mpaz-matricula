@@ -60,6 +60,25 @@ Los pasos 32 y 33 están aplicados sólo en la base de desarrollo actual (Neon).
 | Reporte de egresados | Decidir quién puede descargar el CSV (hoy usa el mismo permiso `EGRESO:LEER` que la pantalla) y si los egresos anulados se listan como historial aparte | Colegio |
 | Pasos 32 a 35 en el servidor | Aplicarlos en la base del colegio cuando se autorice el despliegue. Queda fuera de esta misión | Colegio |
 
+### 3.3 · Revisión de la base en uso y ajuste del esquema (10-12-2026)
+
+El portal se desplegó en `matricula.empass.cl` y sigue escribiendo en Neon (base `mpaz`, Ohio). Se revisó el esquema `mpaz_matricula` con consultas de sólo lectura, en la base en uso.
+
+Lo que se encontró: 46 tablas sin tablas sin clave primaria, 81 llaves foráneas, 73 reglas de negocio, 45 triggers. La forma está bien. Los huecos concretos:
+
+| Hallazgo | Qué se hizo |
+|---|---|
+| 48 llaves foráneas sin índice | Paso 36: índice para 47. La restante ya la cubre un único. |
+| 7 tablas sin auditoría | Paso 37: auditoría en las 4 con datos de personas (ficha médica del personal, nota de retiro, situación familiar, certificado emitido). `alerta_revision` es derivada y `rol`/`rol_permiso` son catálogo de los scripts: quedan sin auditar a propósito. |
+| Índices duplicados | No se tocaron. Quitar un índice o un único es irreversible en la práctica y algunos respaldan llaves foráneas. Necesita tu decisión. |
+| `import_carga_2026` (63 columnas, año en el nombre) | No se movió. Sacarla del esquema vivo cambia la carga y necesita una decisión aparte. |
+| 12 folios de ficha sin fila (secuencia 41, filas 29) | Sólo se anotó. Falta confirmar si fueron fichas regeneradas o filas perdidas. |
+| RUT libre en `ficha_salud_funcionario` | No se tocó: validar el texto puede rechazar datos que hoy se aceptan. |
+
+Aplicado el 10-12-2026 en la base local (puerto 5433) y en Neon. En ambos lados la verificación quedó vacía. **No está aplicado en el servidor del colegio**: los pasos 36 y 37 se aplican en el despliegue.
+
+Copia del esquema vigente en un solo archivo: `mpaz-matricula/database/esquema-completo/mpaz_matricula-esquema.sql` (sólo estructura, sin datos ni claves).
+
 ## 4. Frentes de trabajo
 
 Cada frente indica qué se construye, qué se entrega y cómo se sabe que quedó listo. El orden sugerido es el de la tabla: primero lo que el colegio ya usa, después lo nuevo.

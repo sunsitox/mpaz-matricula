@@ -10,12 +10,15 @@ database/
                         para Neon). Identity (02) corre al final.
   CONEXION.md           Cómo se conecta el portal.
   DESPLIEGUE.md         Cómo aplicar cada recorrido.
+  esquema-completo/     Copia completa del esquema vigente en un solo archivo
+                        (sólo estructura, sin datos ni claves).
   comun/                Rol de aplicación e Identity (compartidos).
     pasos/              00-rol-aplicacion.sql, 02-identidad.sql
   modulos/
     matricula/          Esquema de matrícula (implementado).
-      instalacion/      01-estructura, 02-PL, 03-datos. Base nueva, en orden.
-      pasos/            01 y 03 a 28. Fuente de mantenimiento.
+      instalacion/      01-estructura, 02-PL, 03-datos y copias 04 a 12.
+                        Base nueva, en orden.
+      pasos/            01, 03 y 05 a 37. Fuente de mantenimiento.
       datos-prueba/     Sólo desarrollo: mocks y restablecer-a-usuarios.sql.
     asistencia/         Esquema de asistencia (semilla DDL, paso 10).
     _plantilla-modulo/  Esqueleto para copiar cuando se defina un módulo nuevo.

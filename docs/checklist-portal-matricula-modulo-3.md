@@ -558,3 +558,14 @@ Cierra lo que quedaba bloqueado de M1 y M7: el egreso se recorrió completo cont
 - [x] [José] **Reporte y CSV** — `/Reportes/Egresados?anio=2027` mostró a la alumna con 8° A y el CSV trajo su fila; al anular, el año quedó sin egresos vigentes.
 - [x] [José] **Auditoría** — 6 filas en `historial_cambios` (dos altas de egreso, una corrección por repetición, alta y folio de la constancia, una anulación) con el funcionario de Secretaría.
 - [x] [José] **Datos de prueba borrados** — la base quedó con 0 egresos, 0 constancias, 10 estudiantes y el año 2027 activo.
+
+## Avances del 10-12-2026 — Revisión del esquema en uso
+
+Portal desplegado en `matricula.empass.cl`, escribiendo todavía en Neon. Se revisó el esquema `mpaz_matricula` con consultas de sólo lectura y se corrigieron dos huecos.
+
+- [x] [José] **Paso 36 — índices de llaves foráneas** — de 81 llaves, 48 no tenían índice. Se agregaron 47; la que queda (`prescripcion` a `autorizacion`) ya la cubre un único. Aplicado en la base local y en Neon.
+- [x] [José] **Paso 37 — auditoría de tablas sensibles** — `ficha_medica_funcionario`, `nota_retiro`, `observacion_situacion_familiar` y `certificado_emitido` no escribían en `historial_cambios`. Ahora sí. `alerta_revision`, `rol` y `rol_permiso` quedan sin auditar a propósito, y el paso lo explica.
+- [x] [José] **Copias consolidadas** — `instalacion/11` y `instalacion/12`, más la fila de cada paso en `DESPLIEGUE.md`.
+- [x] [José] **Copia completa del esquema** — `database/esquema-completo/mpaz_matricula-esquema.sql`: 46 tablas, 79 índices, 48 triggers y 60 funciones, sin datos ni claves.
+- [ ] **Pendiente de decisión** — índices duplicados (4 pares), `import_carga_2026` fuera del esquema vivo, 12 folios de ficha sin fila y el RUT libre en `ficha_salud_funcionario`. Se dejaron sin tocar.
+- [ ] **Pendiente de despliegue** — los pasos 36 y 37 no están en el servidor del colegio.
