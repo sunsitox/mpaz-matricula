@@ -1083,9 +1083,9 @@
          aria-labelledby="pestana-salud" tabindex="0">
     <h2 class="admin__titulo-seccion">Salud y restricciones</h2>
 
-    @if (!Model.PuedeVerSalud && !Model.PuedeVerFamilia)
+    @if (!Model.PuedeVerSalud)
     {
-        <p class="admin__ayuda">Su rol no incluye la consulta de datos de salud ni de restricciones familiares.</p>
+        <p class="admin__ayuda">Su rol no incluye la consulta de datos de salud.</p>
     }
 
     @if (Model.PuedeVerSalud)

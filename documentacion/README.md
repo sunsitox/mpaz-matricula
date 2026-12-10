@@ -54,10 +54,12 @@ Todo el esquema `mpaz_matricula`, objeto por objeto.
   `04-direccion-inspectoria`, `05-roles-consulta` (PIE/UTP/Convivencia/
   Docente), `06-tens`, `07-admin-ti`,
   `08-certificados-reportes-alertas`, `09-faq-glosario-soporte`.
-- `capturas/`: 21 capturas del portal en funcionamiento, con nombres y RUN de
-  ejemplo (Ley 19.628 y 21.719). Se regeneran con
-  `mpaz-matricula/pruebas-visuales/capturar-manual.mjs` sobre el portal
-  levantado en `http://localhost:5199`.
+- `capturas/`: 27 capturas del portal en funcionamiento, con nombres y RUN de
+  ejemplo (Ley 19.628 y 21.719). Las 21 generales se regeneran con
+  `mpaz-matricula/pruebas-visuales/capturar-manual.mjs`; las 6 del egreso
+  (bloque, egreso registrado, constancia, reporte, casilla de nueva firma y
+  ficha de Inspectoría sin salud) con `capturar-egreso.mjs`. Ambas usan el
+  portal levantado en `http://localhost:5199`.
 
 ## `cierre-portal-matricula` — Acta de cierre (3-12-2026)
 

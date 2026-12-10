@@ -615,4 +615,6 @@ Decisión del colegio aplicada con el paso 39 (`39-acceso-salud-judicial-por-rol
 - [x] [Colegio] **Inspectoría** — deja de ver `SALUD`, `JUDICIAL` y `MEDICACION`. Conserva General, Familia, Retiro, PIE, Autorizaciones y Documentos, y sigue editando General y Familia.
 - [x] **Semillas de desarrollo** — `datos-mock-gestion-expediente-2027.sql` y `docker/db-init/04-datos-gestion-expediente.sql` quedaron con la misma matriz, para que una base nueva no vuelva a dar los permisos viejos.
 - [x] **Documentación** — `docs/roles-permisos-actuales.md` tiene la matriz y las descripciones al día.
-- [ ] **Sin probar con sesión** — el cambio se verificó en la tabla de permisos de las dos bases. No se recorrió la ficha con un usuario de cada rol.
+- [x] **Probado con sesión (10-12-2026)** — con el portal local y las cuentas de prueba: Inspectoría entra a la ficha y la pestaña Salud muestra «Su rol no incluye la consulta de datos de salud», sin datos; su descarga del CSV de egresados responde redirección, no archivo. Capturas en `documentacion/manual-usuarios/capturas/27-inspectoria-sin-salud.png`.
+- [x] **Pestaña Salud sin permiso** — antes, un rol sin salud pero con familia veía la pestaña vacía, sin explicación. Ahora el panel lo dice siempre que falte `SALUD:LEER`.
+- [x] **Capturas del egreso** — `pruebas-visuales/capturar-egreso.mjs` recorre registro, constancia, reporte, casilla de nueva firma y ficha de Inspectoría, comprueba cada pantalla y deja 6 PNG en el manual. El egreso y la constancia de prueba se borraron al terminar y el año 2027 quedó activo.

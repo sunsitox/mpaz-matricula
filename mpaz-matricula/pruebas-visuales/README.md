@@ -6,6 +6,28 @@ Recorridos automatizados del portal con navegador real (Playwright). Hay dos:
 |---|---|
 | `grabar-flujo.mjs` | Recorre **todos los módulos** y graba el video del flujo completo. |
 | `simulacion-secretaria.mjs` | Corrida corta con capturas PNG por caso (verificación rápida). |
+| `capturar-manual.mjs` | Regenera las 21 capturas del manual de usuarios. |
+| `capturar-egreso.mjs` | Capturas del egreso de 8º y comprobaciones: registro, constancia, reporte, casilla de nueva firma y ficha de Inspectoría sin salud. |
+
+### Capturas del egreso
+
+`capturar-egreso.mjs` necesita el portal con la base local y el **año 2028
+activo**, porque el egreso de un alumno de 8º de 2027 sólo se registra cuando
+el año activo es posterior. Recorre las pantallas reales, comprueba lo que
+debe mostrar cada una y guarda el PNG en
+`documentacion/manual-usuarios/capturas/`:
+
+| Archivo | Qué muestra |
+|---|---|
+| `22-egreso-bloque` | Bloque del egreso con el botón de registro. |
+| `23-egreso-registrado` | Egreso registrado y botón de la constancia. |
+| `24-constancia-egreso` | Constancias emitidas con su folio. |
+| `25-reporte-egresados` | Reporte de egresados del año. |
+| `26-corregir-firma` | Corrección de la ficha con la casilla de nueva firma. |
+| `27-inspectoria-sin-salud` | Inspectoría en la pestaña Salud, sin datos y con el aviso de permiso. |
+
+Al terminar hay que borrar el egreso y la constancia de prueba y volver a
+dejar el año 2027 activo.
 
 El recorrido grabado usa la cuenta con más funciones para la mayoría de los
 casos y cambia de rol cuando el módulo lo exige:
