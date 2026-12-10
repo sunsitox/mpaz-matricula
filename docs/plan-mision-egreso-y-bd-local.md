@@ -207,17 +207,29 @@ Cada frente indica qué se construye, qué se entrega y cómo se sabe que quedó
 
 **M6.2 · medición hecha el 10-12-2026, con una salvedad.** Se midió con el portal ya desplegado en `matricula.empaz.cl`, pero no desde el mismo equipo: Neon se midió desde el servidor del colegio y la base local desde el equipo de desarrollo. La diferencia es tan grande que la salvedad no cambia la conclusión.
 
+Se midió con la cuenta de prueba `prueba.secretaria@mpaz.cl`, cinco cargas por página, en dos puntos: en el servidor del colegio (aplicación sola, puerto 5101) y desde el equipo de desarrollo (pasando por Cloudflare).
+
 | Medición | Neon (Ohio) | Base local (5433) |
 |---|---|---|
 | Consulta trivial `SELECT 1`, dentro de una sesión abierta | 147,8 – 148,5 ms (4 mediciones) | 0,09 – 0,21 ms |
-| Listado de matrículas del año (275 filas, 25 por página) | 149,0 ms | 4,5 ms |
-| Página del portal sin consultas (formulario de acceso, medida en el servidor) | 3 ms | — |
-| Acceso con consulta real a la base (usuario inexistente, medida en el servidor) | 307 ms | — |
-| Página pública desde el equipo de desarrollo (pasa por Cloudflare) | 370 ms de primer byte | — |
+| Listado de matrículas del año (275 filas) | 149,0 ms | 4,5 ms |
 
-Lectura: **cada consulta a Neon cuesta unos 148 ms de puro viaje a Ohio**, haga lo que haga. La aplicación no es el problema: sirve una página sin base en 3 ms. El costo está en la distancia. Una pantalla con 5 consultas pierde unos 0,75 s sólo esperando la red; con 10, unos 1,5 s.
+Páginas, con sesión iniciada. La columna «servidor» es la aplicación sola; «pública» agrega Cloudflare y el túnel.
 
-Lo que no se pudo medir: las pantallas con sesión iniciada (panel, listado, ficha). Las cuentas de prueba del equipo no existen en producción y no se adivinaron contraseñas reales. Para completar la tabla falta medir esas pantallas con una cuenta del colegio, o hacerlo sobre la base local con el portal local.
+| Página | Servidor | Pública | Consultas a la base (estimadas) |
+|---|---|---|---|
+| Panel | 2,7 ms | 0,36 s | 0 |
+| Formulario de búsqueda de ficha | 2,0 ms | 0,35 s | 0 |
+| Reporte de egresados | 0,15 s | 0,50 s | 1 |
+| Reporte de faltantes | 0,46 s | 0,83 s | 3 |
+| Reporte de matrículas | 0,61 s | 1,13 s | 4 |
+| Listado de alumnos (50 por página) | 0,76 s | 1,28 s | 5 |
+| **Ficha del alumno** (`/Alumnos/Detalle/1272`) | **2,86 s** | **3,22 s** | **19** |
+| Acceso (POST) | 1,0 s | 1,4 s | — |
+
+Lectura: **cada consulta a Neon cuesta unos 148 ms de puro viaje a Ohio**, haga lo que haga. La aplicación no es el problema: sirve una página sin base en 2 ms. El costo está en la distancia por cada consulta que hace la página. Cloudflare y el túnel agregan unos 0,35 s fijos, diez veces menos que la base.
+
+Consecuencia: la ficha del alumno es la pantalla más lenta del portal (3,2 s públicos) porque hace unas 19 consultas seguidas. Aun con la base al lado, 19 consultas seguidas costarían 38 ms en lugar de 2,8 s. Los dos arreglos se suman: mover la base al servidor (M6.3) y juntar consultas en las pantallas que hacen muchas.
 
 Es el frente más grande y el que más decisiones requiere. Se divide en tres partes.
 
