@@ -65,6 +65,49 @@ public class CuentaController : Controller
         return View(new LoginForm());
     }
 
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> SsoExterno(string? token)
+    {
+        var secreto = (_configuracion["SsoServiceToken"] ?? string.Empty).Trim();
+        var correo = AuthSsoInternalController.ValidarSsoToken(token, secreto);
+
+        if (string.IsNullOrEmpty(correo))
+        {
+            return RedirectToAction(nameof(Login));
+        }
+
+        Funcionario? funcionario;
+        IdentityUser? usuario;
+
+        try
+        {
+            funcionario = await _db.Funcionarios
+                .AsNoTracking()
+                .FirstOrDefaultAsync(f => f.Correo.ToLower() == correo.ToLower());
+
+            usuario = funcionario is null || !funcionario.Activo
+                ? null
+                : (await _cuentas.AsegurarAsync(funcionario)).Usuario;
+        }
+        catch (Exception ex) when (ex is DbException or InvalidOperationException)
+        {
+            _log.LogError(ex, "Error al validar funcionario en SsoExterno");
+            return RedirectToAction(nameof(Login));
+        }
+
+        if (funcionario is null || !funcionario.Activo || usuario is null)
+        {
+            await _auditoria.RegistrarAsync(
+                "DENEGADO", "GENERAL", "Cuenta/SsoExterno",
+                detalle: "{\"motivo\":\"funcionario no encontrado o inactivo\"}");
+            return RedirectToAction(nameof(Login));
+        }
+
+        await _sesion.SignInAsync(usuario, isPersistent: false);
+        return RedirectToAction("Index", "Home");
+    }
+
     [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
