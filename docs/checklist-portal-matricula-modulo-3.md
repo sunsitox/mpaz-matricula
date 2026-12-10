@@ -580,4 +580,15 @@ Se cerraron las decisiones que estaban marcadas como bloqueadas por el colegio, 
 - [x] [Sostenedor] **Base principal** — por ahora **Neon sigue siendo la base principal**. El cambio al servidor del colegio se discute en el colegio; no se hace ningún corte mientras siga así.
 - [ ] **[BLOQUEADO] Firma de conocimiento de la política de retención y responsable de la poda anual.** Sigue sin firmar.
 - [ ] **Pendiente de decisión** — si la constancia lleva código de verificación en línea como el certificado de alumno regular.
-- [ ] **Pendiente de despliegue** — los pasos 36, 37 y 38 no están en el servidor del colegio.
+- [ ] **Pendiente de despliegue** — los pasos 36, 37, 38 y 39 no están en el servidor del colegio.
+
+## Avances del 10-12-2026 — Quién ve salud y quién ve judicial
+
+Decisión del colegio aplicada con el paso 39 (`39-acceso-salud-judicial-por-rol.sql`, copia en `instalacion/14`). Aplicado y verificado en la base local y en Neon.
+
+- [x] [Colegio] **Equipo PIE** — ahora ve el apartado médico: `SALUD:LEER` y `MEDICACION:LEER`. Sigue sin ver el judicial.
+- [x] [Colegio] **UTP y Dirección** — ven el apartado médico y el judicial. Ya lo tenían; el paso no les cambia nada.
+- [x] [Colegio] **Inspectoría** — deja de ver `SALUD`, `JUDICIAL` y `MEDICACION`. Conserva General, Familia, Retiro, PIE, Autorizaciones y Documentos, y sigue editando General y Familia.
+- [x] **Semillas de desarrollo** — `datos-mock-gestion-expediente-2027.sql` y `docker/db-init/04-datos-gestion-expediente.sql` quedaron con la misma matriz, para que una base nueva no vuelva a dar los permisos viejos.
+- [x] **Documentación** — `docs/roles-permisos-actuales.md` tiene la matriz y las descripciones al día.
+- [ ] **Sin probar con sesión** — el cambio se verificó en la tabla de permisos de las dos bases. No se recorrió la ficha con un usuario de cada rol.

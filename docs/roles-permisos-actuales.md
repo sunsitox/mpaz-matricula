@@ -60,13 +60,13 @@ Leyenda: **L** = leer · **C** = crear · **E** = editar · **V** = validar ·
 | General | L C E X | L V X | L E | L | L X | L | L | L | — |
 | Familia | L C E | L | L E | L | L | L | L | — | — |
 | **Retiro** | **L** | **L** | **L** | — | **L C E** | **L C E** | — | — | — |
-| Salud | L C E | L | L | — | L | — | L | — | — |
+| Salud | L C E | L | — | L | L | — | L | — | — |
 | PIE | — | L | L | L | L | — | — | — | — |
-| Judicial | L C E | L | L | — | L | — | — | — | — |
+| Judicial | L C E | L | — | — | L | — | — | — | — |
 | Autorizaciones | L C E | L V | L | — | L | L | — | — | — |
 | **Situación familiar** | — | **L** | — | — | **L C E** | **L C E** | — | — | — |
 | Documentos | L C E X | L V X | L | L | L X | L | L | — | — |
-| Medicación | — | L | L | — | L | — | L C | — | — |
+| Medicación | — | L | — | L | L | — | L C | — | — |
 | Administración | — | — | — | — | — | — | — | — | L A |
 | Auditoría | L | L | L | — | — | — | — | — | L |
 | **Fichas médicas del personal** | — | **Sí** | — | — | **Sí** | — | — | — | — |
@@ -81,8 +81,8 @@ personal* es por nombre de rol (UTP y Dirección), no por permiso de área.
 | --- | --- | --- |
 | **Secretaría / matrícula** | Crear alumnos y matrículas, capturar y editar los pasos de la ficha, subir documentos, revocar autorizaciones, confirmar y anular, exportar matrículas y CSV, ver salud, antecedentes judiciales, **notas de retiro (solo lectura)** y la actividad del sistema | Escribir notas de retiro, validar, validar documentación, ver PIE, situación familiar o medicación, administrar cuentas, ver fichas médicas del personal |
 | **Dirección** | Ver todo el expediente (salud, PIE, judicial, medicación, situación familiar), validar matrícula/autorizaciones/documentación, exportar, ver fichas médicas del personal y **notas de retiro (solo lectura)** | Crear o editar matrículas y notas de retiro; registrar firma; revocar autorizaciones |
-| **Inspectoría** | Ver el expediente y editar datos del estudiante (General, Familia), ver notas de retiro (solo lectura) | Crear/confirmar matrículas, escribir notas de retiro, validar, exportar, revocar autorizaciones |
-| **Equipo PIE** | Ver datos generales, familia, PIE y documentos | Ver salud, judicial, autorizaciones, retiro, situación familiar o medicación; cualquier escritura |
+| **Inspectoría** | Ver los datos del estudiante (General, Familia), PIE, autorizaciones, documentos y notas de retiro (solo lectura); editar General y Familia | Ver salud, medicación o judicial (se le quitaron el 10-12-2026); crear/confirmar matrículas, escribir notas de retiro, validar, exportar, revocar autorizaciones |
+| **Equipo PIE** | Ver datos generales, familia, PIE, documentos, **salud y medicación** (solo lectura desde el 10-12-2026) | Ver judicial, autorizaciones, retiro o situación familiar; cualquier escritura |
 | **UTP** | Ver todo el expediente y exportar, **registrar y editar notas de retiro**, **ver/crear/editar observaciones de situación familiar**, ver fichas médicas del personal | Crear/eliminar matrículas, validar institucionalmente, revocar autorizaciones |
 | **Convivencia Escolar** | Ver datos generales, familia, retiro, autorizaciones, documentos y situación familiar; **registrar y editar notas de retiro y observaciones de situación familiar** | Ver salud, PIE, judicial o medicación; crear matrículas o revocar autorizaciones |
 | **TENS** | Ver datos generales, familia, salud, medicación y documentos; registrar dosis **si** la medicación está habilitada | Ver PIE, judicial, autorizaciones o retiro; editar, validar o exportar; crear/confirmar matrículas |

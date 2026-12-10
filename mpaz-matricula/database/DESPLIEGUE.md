@@ -49,6 +49,7 @@ Con `--neon` se adapta a Neon (sin `CREATE ROLE`: omite 00 y 04 y deja el
 | 36 | `modulos/matricula/pasos/36-indices-llaves-foraneas.sql` | Índice para las 47 llaves foráneas que no tenían: el portal revisaba tablas completas al cambiar un alumno, curso o documento. | Sí |
 | 37 | `modulos/matricula/pasos/37-auditoria-tablas-sensibles.sql` | Auditoría en `ficha_medica_funcionario`, `nota_retiro`, `observacion_situacion_familiar` y `certificado_emitido`. | Sí |
 | 38 | `modulos/matricula/pasos/38-egreso-direccion-y-exportar.sql` | Dirección registra, corrige y anula el egreso; el CSV de egresados pide `EGRESO:EXPORTAR`. | Sí |
+| 39 | `modulos/matricula/pasos/39-acceso-salud-judicial-por-rol.sql` | Equipo PIE ve salud y medicación; Inspectoría deja de ver salud, judicial y medicación. | Sí |
 | 02 | `comun/pasos/02-identidad.sql` | Crea las 7 tablas de ASP.NET Identity y el historial de migraciones en `mpaz_matricula`. Corre ÚLTIMO. | Sí, salvo que se use el bundle de EF Core |
 
 Los datos de prueba están en `modulos/matricula/datos-prueba/` y **no** se
@@ -59,10 +60,11 @@ consolidadas `instalacion/07-egreso-estudiante.sql`,
 `08-egreso-anulacion.sql`, `09-egreso-permiso-auditoria.sql` y
 `10-constancia-egreso.sql`, y los pasos 36 y 37 por
 `instalacion/11-indices-llaves-foraneas.sql` y
-`instalacion/12-auditoria-tablas-sensibles.sql` y el paso 38 por
-`instalacion/13-egreso-direccion-y-exportar.sql`.
+`instalacion/12-auditoria-tablas-sensibles.sql`, el paso 38 por
+`instalacion/13-egreso-direccion-y-exportar.sql` y el paso 39 por
+`instalacion/14-acceso-salud-judicial-por-rol.sql`.
 
-Estado: los pasos 32 a 38 están aplicados en la base en uso (Neon, 10-12-2026)
+Estado: los pasos 32 a 39 están aplicados en la base en uso (Neon, 10-12-2026)
 y **no** en el servidor del colegio. Antes de mover la base al servidor hay que
 aplicarlos allá.
 ### Identity y emisor SSO: dos bundles, no uno
