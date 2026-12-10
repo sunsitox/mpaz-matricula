@@ -15,7 +15,9 @@ técnica**; la carpeta conserva el nombre del proyecto.
   `01-descripcion`, `02-arquitectura`, `03-base-de-datos`,
   `04-roles-y-permisos`, `05-flujos`, `06-seguridad`, `07-despliegue`,
   `08-pruebas-y-estado`, `09-pendientes`, `10-modulos-adicionales`
-  (módulo Auth/SSO, módulo Asistencia, web service, estructura por módulos).
+  (módulo Auth/SSO, módulo Asistencia, web service, estructura por módulos)
+  y `11-avances-diciembre` (egreso, constancia, reportes, permisos, base
+  local y rendimiento). Corte del documento: 10-12-2026.
 - `documentacion-tecnica.md`: arquitectura 4+1 en Mermaid (escenarios, lógica,
   procesos, desarrollo y física), más modelo de datos, estados, seguridad,
   protección de datos (Ley 21.719) y operación. Es la fuente única de la
@@ -26,11 +28,28 @@ técnica**; la carpeta conserva el nombre del proyecto.
 - `_herramientas/`: `mermaid-cli` instalado sólo para esta carpeta. No se
   versiona: está en `.gitignore` y se recrea con `npm install`.
 
-## `manual-usuarios/` — Manual de uso (07-12-2026)
+## `base-de-datos/` — Documentación de la base (10-12-2026)
+
+Todo el esquema `mpaz_matricula`, objeto por objeto.
+
+- `documentacion-base-datos.tex`: documento principal. Compilar con
+  `pdflatex` (2 pasadas); el resultado es `documentacion-base-datos.pdf`
+  (38 páginas).
+- `bloques/01-general.tex`: escrito a mano (ambientes, esquemas,
+  convenciones, permisos, retención y cómo regenerar).
+- `bloques/02-tablas.tex` y `bloques/03-programacion.tex`: **generados**. No
+  se editan a mano.
+- `generar.py`: lee el catálogo de PostgreSQL (base local en el puerto 5433)
+  y reescribe los dos bloques generados. Uso:
+  `PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres PGPASSWORD=... PGDATABASE=mpaz_matricula python generar.py`.
+
+## `manual-usuarios/` — Manual de uso (10-12-2026)
 
 - `manual-usuarios.tex`: documento principal (preámbulo + `\input`).
   Compilar con `pdflatex manual-usuarios.tex` (2 pasadas).
-- `bloques/`: un archivo por segmento:
+- `bloques/`: un archivo por segmento (actualizado el 10-12-2026 con el
+  egreso, la constancia, la nueva firma tras corregir y los permisos de
+  salud y judicial):
   `01-introduccion-acceso`, `02-panel`, `03-secretaria`,
   `04-direccion-inspectoria`, `05-roles-consulta` (PIE/UTP/Convivencia/
   Docente), `06-tens`, `07-admin-ti`,

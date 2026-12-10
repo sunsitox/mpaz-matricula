@@ -1,0 +1,143 @@
+% Generado por generar.py — no editar a mano.
+\section{Funciones, disparadores, vistas y secuencias}
+
+\subsection{Funciones}
+
+\begin{longtable}{@{}p{0.30\textwidth}p{0.30\textwidth}p{0.30\textwidth}@{}}
+\toprule
+\textbf{Función} & \textbf{Argumentos} & \textbf{Devuelve}\\
+\midrule
+fn\_actualizar\_version & — & trigger\\
+fn\_auditar\_cambio & — & trigger\\
+fn\_auditar\_funcionario\_rol & — & trigger\\
+fn\_bloquear\_delete & — & trigger\\
+fn\_ficha\_asignar\_folio & — & trigger\\
+fn\_ficha\_proteger & — & trigger\\
+fn\_solo\_insercion & — & trigger\\
+fn\_validar\_administracion & — & trigger\\
+fn\_validar\_atencion\_tens & — & trigger\\
+normalizar\_rut & p text & text\\
+rut\_valido & p text & boolean\\
+siguiente\_folio & p\_anio smallint & text\\
+\bottomrule
+\end{longtable}
+
+\subsection{Disparadores}
+
+\begin{longtable}{@{}p{0.26\textwidth}p{0.26\textwidth}p{0.40\textwidth}@{}}
+\toprule
+\textbf{Tabla} & \textbf{Disparador} & \textbf{Cuándo y qué ejecuta}\\
+\midrule
+administracion\_medicamento & trg\_adm\_solo\_insercion & \codigo{CREATE TRIGGER trg\_adm\_solo\_insercion BEFORE DELETE OR UPDATE ON mpaz\_matricula.administracion\_medicamento FOR EACH ROW EXECUTE FUNCTION fn\_solo\_insercion()}\\
+administracion\_medicamento & trg\_adm\_validar & \codigo{CREATE TRIGGER trg\_adm\_validar BEFORE INSERT ON mpaz\_matricula.administracion\_medicamento FOR EACH ROW EXECUTE FUNCTION fn\_validar\_administracion()}\\
+antecedente\_apoyo & trg\_antecedente\_apoyo\_auditoria & \codigo{CREATE TRIGGER trg\_antecedente\_apoyo\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.antecedente\_apoyo FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+antecedente\_apoyo & trg\_antecedente\_apoyo\_version & \codigo{CREATE TRIGGER trg\_antecedente\_apoyo\_version BEFORE UPDATE ON mpaz\_matricula.antecedente\_apoyo FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}\\
+antecedente\_salud & trg\_antecedente\_salud\_auditoria & \codigo{CREATE TRIGGER trg\_antecedente\_salud\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.antecedente\_salud FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+antecedente\_salud & trg\_antecedente\_salud\_version & \codigo{CREATE TRIGGER trg\_antecedente\_salud\_version BEFORE UPDATE ON mpaz\_matricula.antecedente\_salud FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}\\
+atencion\_tens & trg\_atencion\_tens\_solo\_insercion & \codigo{CREATE TRIGGER trg\_atencion\_tens\_solo\_insercion BEFORE DELETE OR UPDATE ON mpaz\_matricula.atencion\_tens FOR EACH ROW EXECUTE FUNCTION fn\_solo\_insercion()}\\
+atencion\_tens & trg\_atencion\_tens\_validar & \codigo{CREATE TRIGGER trg\_atencion\_tens\_validar BEFORE INSERT ON mpaz\_matricula.atencion\_tens FOR EACH ROW EXECUTE FUNCTION fn\_validar\_atencion\_tens()}\\
+autorizacion & trg\_autorizacion\_auditoria & \codigo{CREATE TRIGGER trg\_autorizacion\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.autorizacion FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+autorizacion & trg\_autorizacion\_no\_delete & \codigo{CREATE TRIGGER trg\_autorizacion\_no\_delete BEFORE DELETE ON mpaz\_matricula.autorizacion FOR EACH ROW EXECUTE FUNCTION fn\_bloquear\_delete()}\\
+autorizacion & trg\_autorizacion\_version & \codigo{CREATE TRIGGER trg\_autorizacion\_version BEFORE UPDATE ON mpaz\_matricula.autorizacion FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}\\
+autorizacion\_alcance & trg\_autorizacion\_alcance\_auditoria & \codigo{CREATE TRIGGER trg\_autorizacion\_alcance\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.autorizacion\_alcance FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+certificado\_emitido & trg\_certificado\_emitido\_auditoria & \codigo{CREATE TRIGGER trg\_certificado\_emitido\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.certificado\_emitido FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+constancia\_egreso & trg\_constancia\_egreso\_auditoria & \codigo{CREATE TRIGGER trg\_constancia\_egreso\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.constancia\_egreso FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+contacto\_emergencia & trg\_contacto\_emergencia\_auditoria & \codigo{CREATE TRIGGER trg\_contacto\_emergencia\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.contacto\_emergencia FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+documento & trg\_documento\_auditoria & \codigo{CREATE TRIGGER trg\_documento\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.documento FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+documento & trg\_documento\_no\_delete & \codigo{CREATE TRIGGER trg\_documento\_no\_delete BEFORE DELETE ON mpaz\_matricula.documento FOR EACH ROW EXECUTE FUNCTION fn\_bloquear\_delete()}\\
+egreso\_estudiante & trg\_egreso\_estudiante\_auditoria & \codigo{CREATE TRIGGER trg\_egreso\_estudiante\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.egreso\_estudiante FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+estudiante & trg\_estudiante\_auditoria & \codigo{CREATE TRIGGER trg\_estudiante\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.estudiante FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+estudiante & trg\_estudiante\_version & \codigo{CREATE TRIGGER trg\_estudiante\_version BEFORE UPDATE ON mpaz\_matricula.estudiante FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}\\
+estudiante\_persona & trg\_estudiante\_persona\_auditoria & \codigo{CREATE TRIGGER trg\_estudiante\_persona\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.estudiante\_persona FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+estudiante\_persona & trg\_estudiante\_persona\_version & \codigo{CREATE TRIGGER trg\_estudiante\_persona\_version BEFORE UPDATE ON mpaz\_matricula.estudiante\_persona FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}\\
+ficha\_medica\_funcionario & trg\_ficha\_medica\_funcionario\_auditoria & \codigo{CREATE TRIGGER trg\_ficha\_medica\_funcionario\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.ficha\_medica\_funcionario FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+ficha\_salud\_funcionario & trg\_ficha\_salud\_funcionario\_auditoria & \codigo{CREATE TRIGGER trg\_ficha\_salud\_funcionario\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.ficha\_salud\_funcionario FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+ficha\_version & trg\_ficha\_folio & \codigo{CREATE TRIGGER trg\_ficha\_folio BEFORE INSERT ON mpaz\_matricula.ficha\_version FOR EACH ROW EXECUTE FUNCTION fn\_ficha\_asignar\_folio()}\\
+ficha\_version & trg\_ficha\_no\_delete & \codigo{CREATE TRIGGER trg\_ficha\_no\_delete BEFORE DELETE ON mpaz\_matricula.ficha\_version FOR EACH ROW EXECUTE FUNCTION fn\_bloquear\_delete()}\\
+ficha\_version & trg\_ficha\_proteger & \codigo{CREATE TRIGGER trg\_ficha\_proteger BEFORE UPDATE ON mpaz\_matricula.ficha\_version FOR EACH ROW EXECUTE FUNCTION fn\_ficha\_proteger()}\\
+ficha\_version & trg\_ficha\_version\_auditoria & \codigo{CREATE TRIGGER trg\_ficha\_version\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.ficha\_version FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+funcionario & trg\_funcionario\_auditoria & \codigo{CREATE TRIGGER trg\_funcionario\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.funcionario FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+funcionario\_rol & trg\_funcionario\_rol\_auditoria & \codigo{CREATE TRIGGER trg\_funcionario\_rol\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.funcionario\_rol FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_funcionario\_rol()}\\
+historial\_cambios & trg\_historial\_solo\_insercion & \codigo{CREATE TRIGGER trg\_historial\_solo\_insercion BEFORE DELETE OR UPDATE ON mpaz\_matricula.historial\_cambios FOR EACH ROW EXECUTE FUNCTION fn\_solo\_insercion()}\\
+matricula\_anual & trg\_matricula\_anual\_auditoria & \codigo{CREATE TRIGGER trg\_matricula\_anual\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.matricula\_anual FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+matricula\_anual & trg\_matricula\_anual\_version & \codigo{CREATE TRIGGER trg\_matricula\_anual\_version BEFORE UPDATE ON mpaz\_matricula.matricula\_anual FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}\\
+nota\_retiro & trg\_nota\_retiro\_auditoria & \codigo{CREATE TRIGGER trg\_nota\_retiro\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.nota\_retiro FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+observacion\_situacion\_familiar & trg\_observacion\_situacion\_familiar\_auditoria & \codigo{CREATE TRIGGER trg\_observacion\_situacion\_familiar\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.observacion\_situacion\_familiar FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+persona & trg\_persona\_auditoria & \codigo{CREATE TRIGGER trg\_persona\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.persona FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+persona & trg\_persona\_version & \codigo{CREATE TRIGGER trg\_persona\_version BEFORE UPDATE ON mpaz\_matricula.persona FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}\\
+plantilla\_autorizacion & trg\_plantilla\_autorizacion\_auditoria & \codigo{CREATE TRIGGER trg\_plantilla\_autorizacion\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.plantilla\_autorizacion FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+prescripcion & trg\_prescripcion\_auditoria & \codigo{CREATE TRIGGER trg\_prescripcion\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.prescripcion FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+prescripcion & trg\_prescripcion\_no\_delete & \codigo{CREATE TRIGGER trg\_prescripcion\_no\_delete BEFORE DELETE ON mpaz\_matricula.prescripcion FOR EACH ROW EXECUTE FUNCTION fn\_bloquear\_delete()}\\
+prescripcion & trg\_prescripcion\_version & \codigo{CREATE TRIGGER trg\_prescripcion\_version BEFORE UPDATE ON mpaz\_matricula.prescripcion FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}\\
+registros\_acceso & trg\_acceso\_solo\_insercion & \codigo{CREATE TRIGGER trg\_acceso\_solo\_insercion BEFORE DELETE OR UPDATE ON mpaz\_matricula.registros\_acceso FOR EACH ROW EXECUTE FUNCTION fn\_solo\_insercion()}\\
+requisito\_documental & trg\_requisito\_documental\_auditoria & \codigo{CREATE TRIGGER trg\_requisito\_documental\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.requisito\_documental FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+requisito\_documental & trg\_requisito\_documental\_version & \codigo{CREATE TRIGGER trg\_requisito\_documental\_version BEFORE UPDATE ON mpaz\_matricula.requisito\_documental FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}\\
+restriccion\_familiar & trg\_restriccion\_familiar\_auditoria & \codigo{CREATE TRIGGER trg\_restriccion\_familiar\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.restriccion\_familiar FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+retiro\_autorizado & trg\_retiro\_autorizado\_auditoria & \codigo{CREATE TRIGGER trg\_retiro\_autorizado\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.retiro\_autorizado FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+situacion\_medica & trg\_situacion\_medica\_auditoria & \codigo{CREATE TRIGGER trg\_situacion\_medica\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.situacion\_medica FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
+\bottomrule
+\end{longtable}
+
+\subsection{Vistas}
+
+\subsubsection{v\_alertas\_vencimiento}
+
+\begin{verbatim}
+SELECT 'PRESCRIPCION'::text AS origen,
+    p.id AS registro_id,
+    p.estudiante_id,
+    p.vigente_hasta AS vence_el,
+    p.vigente_hasta < CURRENT_DATE AS vencida
+   FROM prescripcion p
+  WHERE (p.estado::text = ANY (ARRAY['VIGENTE'::character varying, 'PENDIENTE_VALIDACION'::character varying]::text[])) AND p.vigente_hasta >= (CURRENT_DATE - 90) AND p.vigente_hasta <= (CURRENT_DATE + 30)
+UNION ALL
+ SELECT 'AUTORIZACION'::text AS origen,
+    a.id AS registro_id,
+    a.estudiante_id,
+    a.vigente_hasta AS vence_el,
+    a.vigente_hasta < CURRENT_DATE AS vencida
+   FROM autorizacion a
+  WHERE (a.estado::text = ANY (ARRAY['OTORGADA'::character varying, 'VENCIDA'::character varying]::text[])) AND a.revocada_en IS NULL AND a.vigente_hasta >= (CURRENT_DATE - 90) AND a.vigente_hasta <= (CURRENT_DATE + 30) AND (a.tipo::text = 'MEDICACION'::text OR NOT (EXISTS ( SELECT 1
+           FROM autorizacion n
+          WHERE n.estudiante_id = a.estudiante_id AND n.tipo::text = a.tipo::text AND n.id <> a.id AND n.estado::text = 'OTORGADA'::text AND n.revocada_en IS NULL AND ((ROW(COALESCE(n.vigente_desde, n.fecha_firma, '0001-01-01'::date), n.id) > ROW(COALESCE(a.vigente_desde, a.fecha_firma, '0001-01-01'::date), a.id))))));
+\end{verbatim}
+
+\subsubsection{v\_autorizaciones\_vigentes}
+
+\begin{verbatim}
+SELECT a.estudiante_id,
+    a.tipo,
+    al.alcance,
+    a.id AS autorizacion_id,
+    a.fecha_firma,
+    a.vigente_hasta
+   FROM autorizacion a
+     JOIN autorizacion_alcance al ON al.autorizacion_id = a.id AND al.otorgado
+  WHERE a.estado::text = 'OTORGADA'::text AND a.revocada_en IS NULL AND (a.vigente_desde IS NULL OR a.vigente_desde <= CURRENT_DATE) AND (a.vigente_hasta IS NULL OR a.vigente_hasta >= CURRENT_DATE);
+\end{verbatim}
+
+\subsubsection{v\_pendientes\_documentales}
+
+\begin{verbatim}
+SELECT m.anio,
+    c.nombre AS curso,
+    e.id AS estudiante_id,
+    e.tipo_identificador,
+    e.identificador,
+    e.apellido_paterno,
+    e.nombres,
+    r.tipo_documento,
+    r.observacion,
+    m.id AS matricula_id,
+    m.estado AS estado_matricula
+   FROM requisito_documental r
+     JOIN matricula_anual m ON m.id = r.matricula_id AND m.estado::text <> 'ANULADA'::text
+     JOIN estudiante e ON e.id = m.estudiante_id
+     LEFT JOIN curso c ON c.id = m.curso_id
+  WHERE r.estado::text = 'PENDIENTE'::text;
+\end{verbatim}
+
+\subsection{Secuencias}
+
+El esquema tiene 35 secuencias. La del folio de la ficha la entrega la función \codigo{siguiente\_folio}, que reserva el número dentro de \codigo{folio\_secuencia}.
+

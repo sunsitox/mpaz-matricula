@@ -1,0 +1,111 @@
+\section{Qué es esta base}
+
+El portal guarda todo en el esquema \codigo{mpaz\_matricula} de una base
+PostgreSQL. Ese esquema es el principal: contiene el expediente del alumno,
+la ficha de matrícula, las autorizaciones, la salud, los documentos, los
+egresos y la auditoría.
+
+Este documento describe ese esquema objeto por objeto: tablas, columnas,
+restricciones, índices, disparadores, funciones y vistas. La estructura de
+cada tabla está generada desde el catálogo de PostgreSQL; la descripción de
+conjunto es la de esta sección.
+
+\subsection{Dónde vive}
+
+\begin{longtable}{@{}p{0.26\textwidth}p{0.68\textwidth}@{}}
+\toprule
+\textbf{Ambiente} & \textbf{Qué usa}\\
+\midrule
+Producción & Neon, base \codigo{mpaz} (Ohio). Es la base principal desde el
+  10-12-2026. El portal desplegado en \codigo{matricula.empaz.cl} escribe
+  ahí.\\
+Desarrollo & Clúster PostgreSQL 18 propio en \codigo{127.0.0.1:5433}, base
+  \codigo{mpaz\_matricula}. Se levanta con \codigo{database/aplicar.sh} y no
+  toca el servicio del puerto 5432.\\
+Servidor del colegio & PostgreSQL 16 con base \codigo{mpaz\_matricula}. Le
+  faltan los pasos 32 a 40 del esquema.\\
+\bottomrule
+\end{longtable}
+
+La copia versionada de la estructura, sin datos ni claves, está en
+\path{mpaz-matricula/database/esquema-completo/mpaz_matricula-esquema.sql}.
+
+\subsection{Los esquemas de la base}
+
+\begin{itemize}[leftmargin=*,itemsep=0.2em]
+\item \codigo{mpaz\_matricula}: el portal. Es el esquema de este documento.
+\item \codigo{public}: la extensión \codigo{pg\_trgm}, que da la búsqueda por
+  similitud de nombres.
+\item \codigo{mpaz\_auth}: identidad neutral del colegio (persona, credencial
+  y OpenIddict). No pertenece a este documento.
+\item \codigo{mpaz\_asistencia}: semilla del módulo de asistencia, sin datos
+  del portal.
+\end{itemize}
+
+El portal se conecta con \codigo{Search Path=mpaz\_matricula,public}, así que
+ningún objeto necesita el nombre del esquema por delante.
+
+\subsection{Cómo se instala y se actualiza}
+
+Una base nueva se arma en tres partes, en orden, desde
+\path{database/modulos/matricula/instalacion/}:
+\codigo{01-estructura-bd.sql}, \codigo{02-programacion-pl.sql} y
+\codigo{03-datos-iniciales.sql}. Los pasos siguientes viven en
+\codigo{instalacion/04} a \codigo{instalacion/15} y son re-ejecutables.
+
+Una base que ya existe se actualiza con los pasos numerados de
+\path{database/modulos/matricula/pasos/}, que aplica
+\codigo{database/aplicar.sh}. El último es el \codigo{40}. Cada paso explica
+arriba qué cambia y termina con una consulta de verificación.
+
+\subsection{Convenciones}
+
+\begin{itemize}[leftmargin=*,itemsep=0.2em]
+\item Nombres en minúscula y con guion bajo (\codigo{matricula\_anual}). Las
+  tablas de ASP.NET Identity conservan su nombre y sus mayúsculas.
+\item \codigo{id} es la clave primaria, casi siempre \codigo{integer} con
+  identidad. Las tablas nuevas llevan \codigo{created\_at},
+  \codigo{updated\_at} y \codigo{version}.
+\item La baja de datos de negocio es lógica: una columna de anulación
+  (\codigo{anulado\_en}, \codigo{anulado\_por}) en vez de \codigo{DELETE}.
+\item Los estados son texto con \codigo{CHECK}: \codigo{BORRADOR},
+  \codigo{FICHA\_GENERADA}, \codigo{FIRMADA}, \codigo{CONFIRMADA},
+  \codigo{ANULADA}.
+\item Cada tabla con datos de personas escribe en
+  \codigo{historial\_cambios} mediante el disparador
+  \codigo{fn\_auditar\_cambio}.
+\end{itemize}
+
+\subsection{Permisos y auditoría}
+
+El portal no se conecta como dueño de la base: usa el rol
+\codigo{mpaz\_app}. Ese rol no puede borrar ni modificar
+\codigo{historial\_cambios}, \codigo{registros\_acceso} ni
+\codigo{administracion\_medicamento}. El paso \codigo{04} comprueba esos
+privilegios y aborta si el rol los conserva.
+
+Quién ve cada área lo decide la tabla \codigo{rol\_permiso}, con pares
+\codigo{AREA:ACCIÓN}. La matriz vigente está en
+\path{docs/roles-permisos-actuales.md}.
+
+\subsection{Conservación}
+
+Los plazos están en \path{docs/politica-retencion-datos.md}: el expediente se
+guarda la matrícula vigente más cinco años desde el egreso o el retiro; la
+constancia académica y los folios emitidos se conservan siempre; la auditoría
+y las alertas operativas, doce meses. La poda es manual, una vez al año, con
+respaldo previo. No hay borrado automático programado.
+
+\subsection{Cómo se regenera este documento}
+
+Los bloques de tablas y de programación se generan desde el catálogo:
+
+\begin{verbatim}
+cd documentacion/base-de-datos
+PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres \
+PGPASSWORD=... PGDATABASE=mpaz_matricula python generar.py
+\end{verbatim}
+
+Después se compila con \codigo{pdflatex documentacion-base-datos.tex} dos
+veces. La sección escrita a mano (\codigo{bloques/01-general.tex}) no se
+toca al regenerar.

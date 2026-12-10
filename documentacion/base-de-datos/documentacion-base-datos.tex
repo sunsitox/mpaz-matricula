@@ -1,0 +1,86 @@
+% Documentación de la base de datos — Portal de Matrícula MPAZ 2027
+% Esquema mpaz_matricula. Compilar: pdflatex documentacion-base-datos.tex (2 pasadas).
+% Bloques: 01 general (a mano), 02 tablas (generado), 03 programación (generado).
+\documentclass[11pt,a4paper]{article}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+\setlength{\headheight}{13pt}
+
+\definecolor{mpazAzul}{HTML}{0F2537}
+\definecolor{mpazDorado}{HTML}{F59E0B}
+\definecolor{mpazFondo}{HTML}{F8FAFC}
+\definecolor{mpazBorde}{HTML}{E2E5EA}
+\definecolor{mpazGris}{HTML}{5C6470}
+
+\hypersetup{colorlinks=true,linkcolor=mpazAzul,urlcolor=mpazAzul,citecolor=mpazAzul,
+  pdftitle={Base de datos mpaz_matricula — Portal de Matrícula MPAZ 2027},
+  pdfauthor={Escuela Escritora Marcela Paz}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{mpazGris}MPAZ 2027 · Portal de Matrícula}
+\fancyhead[R]{\small\color{mpazGris}Base de datos}
+\fancyfoot[C]{\small\color{mpazGris}\thepage}
+\renewcommand{\headrulewidth}{0.7pt}
+\renewcommand{\headrule}{{\color{mpazDorado}\hrule width\headwidth height\headrulewidth}}
+
+\titleformat{\section}
+  {\Large\bfseries\color{mpazAzul}}{\thesection.}{0.6em}{}
+  [{\color{mpazDorado}\titlerule[0.8pt]}]
+\titleformat{\subsection}
+  {\large\bfseries\color{mpazAzul}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.8em}
+\titlespacing*{\subsection}{0pt}{1.2em}{0.4em}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.15}
+
+\newcommand{\codigo}[1]{\texttt{\color{mpazAzul}#1}}
+\newcommand{\caja}[3]{%
+  \par\noindent\fcolorbox{#1}{mpazFondo}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \small\textbf{\color{#1}#2}\ #3}}\par}
+\newcommand{\nota}[1]{\caja{mpazAzul}{Nota:}{#1}}
+
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+\vspace*{2.5cm}
+\IfFileExists{../../mpaz-matricula/MarcelaPaz.Web/wwwroot/images/logo-mpaz-con-lema.png}{%
+  \includegraphics[width=0.18\textwidth]{../../mpaz-matricula/MarcelaPaz.Web/wwwroot/images/logo-mpaz-con-lema.png}\par}{}
+\vspace{1em}
+{\Huge\bfseries\color{mpazAzul} Base de datos\par}
+\vspace{0.4em}
+{\large\color{mpazGris} Esquema \texttt{mpaz\_matricula} — Portal de Matrícula\par}
+{\large\color{mpazGris} Escuela Escritora Marcela Paz 2027\par}
+\vspace{0.6em}
+{\color{mpazDorado}\rule{0.3\textwidth}{1.2pt}}\par
+\vspace{0.8em}
+Escuela MPAZ\par
+10 de diciembre de 2026\par
+\end{center}
+\newpage
+\tableofcontents
+\newpage
+
+\input{bloques/01-general}
+\input{bloques/02-tablas}
+\input{bloques/03-programacion}
+
+\end{document}

@@ -4,11 +4,14 @@
 
 \codigo{dotnet build MarcelaPaz.Matriculas.slnx -c Release} y
 \codigo{dotnet run} con la app en \codigo{http://localhost:5195} (puerto de
-\codigo{launchSettings.json}; se cambia con \codigo{--urls}); conexión a
-Neon vía \codigo{appsettings.Development.json} completada con user-secrets
-(\codigo{ConnectionStrings:Default}, \codigo{WebService:Token}). Rutas
-verificadas: \codigo{/}, \codigo{/Cuenta/Login}, \codigo{/Alertas} y
-\codigo{/?anio=2027} responden 200.
+\codigo{launchSettings.json}; se cambia con \codigo{--urls}). Desde el
+10-12-2026 el desarrollo usa la base local: clúster PostgreSQL 18 en
+\codigo{127.0.0.1:5433}, base \codigo{mpaz\_matricula}, con el rol
+\codigo{mpaz\_app}. Los datos viven en
+\codigo{\%LOCALAPPDATA\%\textbackslash{}mpaz-postgres} y las credenciales en
+texto plano fuera del repositorio. Las cadenas se cambian en user-secrets
+(\codigo{ConnectionStrings:Default}, \codigo{ConnectionStrings:Auth},
+\codigo{WebService:Token}).
 
 \subsection{Servidor del colegio}
 
@@ -29,13 +32,12 @@ framework-dependent para \codigo{linux-x64} con SHA-256, sin
 
 \subsection{Publicación web}
 
-Vista temporal por Quick Tunnel propio hacia \codigo{127.0.0.1:5100} (URL
-\codigo{trycloudflare.com} aleatoria, sin Access). La publicación definitiva
-requiere subdominio institucional con Cloudflare Access
-(\codigo{matricula.empaz.cl} $\rightarrow$ \codigo{http://127.0.0.1:5100}):
-la zona \codigo{empaz.cl} está activa y el túnel \codigo{mpaz-rfid-tunnel}
-está healthy, pero el panel se administra con la cuenta del colega y se
-espera su invitación como miembro.
+El portal está publicado en \codigo{https://matricula.empaz.cl}, con túnel de
+Cloudflare hacia \codigo{127.0.0.1:5100} del servidor. La aplicación escribe
+en Neon (base \codigo{mpaz}) y los permisos del esquema están aplicados ahí:
+pasos 32 a 40 el 10-12-2026. En el servidor del colegio esos pasos siguen
+pendientes, porque aplican a la base local del colegio y el corte de base
+está en pausa.
 
 \subsection{Docker (entrega final)}
 
@@ -53,6 +55,12 @@ Respaldo y restauración probados el 17-11-2026 en copia local
 PostgreSQL local vía SQL plano (las sentencias \codigo{pg\_attver} no las
 reconoce la versión local). Queda pendiente respaldo programado, copia
 externa cifrada y prueba de restauración en el servidor.
+
+Desde el 10-12-2026 hay además una copia versionada de la estructura, sin
+datos ni claves: \codigo{database/esquema-completo/mpaz\_matricula-esquema.sql},
+generada con \codigo{pg\_dump --schema-only --no-owner --no-privileges
+--no-tablespaces}. Es la foto del esquema que se usa para reconstruir una
+base vacía y para revisar cambios.
 
 \clearpage
 \subsection{Diagrama de operación}

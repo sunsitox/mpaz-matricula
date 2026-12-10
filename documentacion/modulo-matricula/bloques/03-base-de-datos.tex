@@ -1,10 +1,12 @@
 \section{Base de datos}
 
-Motor PostgreSQL. La base de trabajo es \codigo{mpaz} en Neon; el servidor
-del colegio usa PostgreSQL 16 local con base \codigo{mpaz\_matricula}. El
-portal usa doble camino de conexión (endpoint del servicio web y conexión
-directa) con comprobación \codigo{SELECT 1} al arrancar
-(\codigo{ConexionBaseDatos.cs}).
+Motor PostgreSQL. La base principal es \codigo{mpaz} en Neon (Ohio): el portal
+desplegado escribe ahí y así sigue desde el 10-12-2026. El desarrollo usa un
+clúster PostgreSQL 18 propio en \codigo{127.0.0.1:5433} con base
+\codigo{mpaz\_matricula}, que no toca el servicio del puerto 5432. El servidor
+del colegio tiene PostgreSQL 16 y le faltan los pasos 32 a 40. El portal usa
+doble camino de conexión (endpoint del servicio web y conexión directa) con
+comprobación \codigo{SELECT 1} al arrancar (\codigo{ConexionBaseDatos.cs}).
 
 Todos los objetos del portal viven en el esquema \codigo{mpaz\_matricula}
 con \codigo{Search Path=mpaz\_matricula,public}; la extensión
@@ -51,6 +53,14 @@ el aplicador \codigo{database/aplicar.sh} con los pasos numerados de
 \codigo{25--26} & Ficha de salud del funcionario y su auditoría\\
 \codigo{27} & ADMIN\_TI sin acceso a datos de alumnos\\
 \codigo{28} & Acción \codigo{EMITIR} en \codigo{registros\_acceso}\\
+\codigo{29--31} & Autorización de profesionales PIE, autorizaciones de UTP y Convivencia y libro TENS\\
+\codigo{32--33} & Egreso de 8º básico y su anulación con motivo\\
+\codigo{34} & Área de permiso \codigo{EGRESO} y auditoría de \codigo{egreso\_estudiante}\\
+\codigo{35} & \codigo{constancia\_egreso}: folio, egreso que la respalda y firmante\\
+\codigo{36} & Índices para las 47 llaves foráneas que no tenían\\
+\codigo{37} & Auditoría en ficha médica del personal, nota de retiro, situación familiar y certificado emitido\\
+\codigo{38} & Dirección maneja el egreso y el CSV pide \codigo{EGRESO:EXPORTAR}\\
+\codigo{39--40} & Acceso a salud, medicación y judicial por rol\\
 \bottomrule
 \end{longtable}
 
@@ -65,8 +75,12 @@ el aplicador \codigo{database/aplicar.sh} con los pasos numerados de
   ubicación del original y estado de validación.
 \item \textbf{Autorizaciones}: imagen, convivencia y medicación, con
   estados OTORGADA/RECHAZADA/REVOCADA/VENCIDA/REEMPLAZADA.
-\item \textbf{Salud y medicación}: prescripciones y dosis (MAT-05, bloqueado
-  por protocolo TENS).
+\item \textbf{Salud y medicación}: antecedentes, situaciones médicas,
+  prescripciones, dosis y libro TENS. El protocolo está aprobado desde el
+  10-12-2026.
+\item \textbf{Egreso y constancia}: \codigo{egreso\_estudiante} con un egreso
+  vigente por alumno y \codigo{constancia\_egreso} con folio único,
+  firmante y marca de provisional.
 \item \textbf{Seguridad y auditoría}: \codigo{funcionario}, \codigo{rol},
   \codigo{rol\_permiso}, \codigo{historial\_cambios} y
   \codigo{registros\_acceso}.
@@ -80,6 +94,12 @@ inserción (\codigo{historial\_cambios}, \codigo{registros\_acceso},
 privilegios. La columna \codigo{autoriza\_paracetamol} salió del DDL: el dato
 vive en la ficha como campo \codigo{AutorizaParacetamol} (paso 6 del asistente)
 y en \codigo{datos\_snapshot}; la orden médica real va en la prescripción.}
+
+\nota{El detalle objeto por objeto —cada tabla con sus columnas,
+restricciones, índices y disparadores— está en
+\path{documentacion/base-de-datos/documentacion-base-datos.pdf}. Ese
+documento se genera desde el catálogo de PostgreSQL con
+\codigo{documentacion/base-de-datos/generar.py}.}
 
 \clearpage
 \subsection{Diagramas de datos}

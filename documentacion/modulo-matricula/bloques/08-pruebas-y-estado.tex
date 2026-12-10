@@ -5,10 +5,12 @@
 Proyecto \codigo{mpaz-matricula/tests} (xUnit): RUN/IPE/IPA y duplicados,
 validaciones del formulario, cierre de ficha y transiciones de estado,
 formatos y firma real de archivos, alertas MAT-17, reportes CSV, anulación,
-niveles de curso y conexión viva. Última corrida registrada: 213 de 213 casos
-superados (27-11-2026), con \codigo{dotnet test} sin fallos ni omitidos; el
-script \codigo{scripts/pruebas-automatizadas.bat} corre además la compilación,
-el JavaScript y el plan manual con su checklist por módulo.
+niveles de curso, conexión viva, egreso de 8º, constancia y la firma tras
+corregir una ficha. Última corrida registrada: \textbf{261 de 261 casos
+superados} (10-12-2026), sin fallos ni omitidos, con compilación Release sin
+errores ni advertencias; el script
+\codigo{scripts/pruebas-automatizadas.bat} corre además el JavaScript y el
+plan manual con su checklist por módulo.
 
 \subsection{Verificaciones ejecutadas}
 
@@ -32,7 +34,27 @@ el JavaScript y el plan manual con su checklist por módulo.
 
 Cerrar el balance: MAT-01 a MAT-05 y MAT-06 a MAT-14 y MAT-16 a MAT-18
 implementados y verificados. MAT-05 (medicación TENS) está implementado
-(prescripción, registro de dosis y triggers) y se habilitó por orden expresa
-del 25-11-2026; falta el protocolo escrito del colegio. MAT-15 (integración
-Asistencia/Notas/Apoyo) tiene esquema creado y sin flujo de datos. Ver el detalle por ítem en
+(prescripción, registro de dosis y triggers), habilitado por orden expresa
+del 25-11-2026, y el protocolo quedó aprobado el 10-12-2026. MAT-15
+(integración Asistencia/Notas/Apoyo) tiene esquema creado y sin flujo de
+datos. Ver el detalle por ítem en
 \codigo{docs/checklist-portal-matricula-modulo-3.md}.
+
+\subsection{Rendimiento medido (10-12-2026)}
+
+Medido con la cuenta de prueba de Secretaría, cinco cargas por página, contra
+Neon y contra la base local:
+
+\begin{longtable}{@{}p{0.34\textwidth}p{0.18\textwidth}p{0.20\textwidth}p{0.18\textwidth}@{}}
+\toprule
+\textbf{Medición} & \textbf{Neon (Ohio)} & \textbf{Base local} & \textbf{Nota}\\
+\midrule
+\codigo{SELECT 1} en sesión & 148 ms & 0,2 ms & puro viaje a Ohio\\
+Listado de 275 matrículas & 149 ms & 4,5 ms & una consulta\\
+Ficha del alumno & 2,86 s & — & 19 consultas seguidas\\
+Panel & 2,7 ms & — & sin consultas\\
+\bottomrule
+\end{longtable}
+
+La ficha es la pantalla más lenta porque hace 19 consultas; cada una paga el
+viaje a Ohio. Los dos arreglos se suman: acercar la base y juntar consultas.

@@ -3,33 +3,50 @@
 \subsection{Sin autorización externa}
 
 \begin{itemize}[leftmargin=*,itemsep=0.2em]
-\item Construir y probar la imagen Docker y el arranque completo.
 \item Validación final del formulario contra el papel del colegio; los pasos
   2--5 se comprobaron por HTTP el 23-11-2026.
-\item Ejecutar los 14 casos pendientes del plan manual: 11 de la hoja 04
-  (medicación TENS) y TRX-11/12/13.
-\item Cargar alumnos reales (script \codigo{limpiar-para-carga-manual.sql}
-  listo, sin ejecutar).
-\item Manual de uso con capturas reales (la maqueta está en
-  \path{documentacion/manual-usuarios/}).
+\item Ejecutar los casos pendientes del plan manual: hoja 04 (medicación TENS)
+  y TRX-11/12/13.
+\item Cargar alumnos reales con el script
+  \codigo{limpiar-para-carga-manual.sql} (listo, sin ejecutar).
+\item Probar en pantalla la corrección de una ficha firmada con y sin la
+  casilla de nueva firma; hoy está cubierta por pruebas automáticas.
+\item Revisar con un usuario de cada rol que la ficha oculte salud y judicial
+  a Inspectoría y a Equipo PIE, como quedó en los pasos 39 y 40.
 \end{itemize}
 
 \subsection{Despliegue en el servidor}
 
-Aplicar pasos \codigo{12}, \codigo{13}, migración \codigo{AgregarSso}, guarda
-de privilegios, fuentes PDF y release actual. Respaldos programados y copia
-externa, rotación de credenciales visibles, mover la base a
-\codigo{/srv/mpaz-data} y publicación con dominio propio y Cloudflare Access.
+Aplicar los pasos \codigo{32} a \codigo{40}, la migración
+\codigo{AgregarSso}, la guarda de privilegios y el release actual. Respaldos
+programados y copia externa, rotación de credenciales visibles, mover la base
+a \codigo{/srv/mpaz-data} y publicación con dominio propio y Cloudflare
+Access.
 
 \subsection{Decisiones del colegio y del equipo}
 
-Textos legales de autorizaciones, matriz final de permisos, protocolo de
-medicación TENS (MAT-05), paracetamol, formato del certificado de alumno
-regular, conservación de datos, revisión jurídica y Ley 21.719; formato
-ministerial y quién lo sube, identificador común con Asistencia (MAT-15),
-enlace desde la página del colegio, consumo del SSO por otros módulos y
-alcance del registro público.
+Firma de conocimiento de la política de retención y designación de quién hace
+la poda anual; texto exacto de la constancia de egreso y si lleva código de
+verificación en línea; matriz final de permisos y su carga en la base del
+colegio; registro público de apoderados; revisión jurídica y cumplimiento de
+la Ley 21.719; formato ministerial y quién lo sube; identificador común con
+Asistencia (MAT-15); enlace desde la página del colegio; consumo del SSO por
+otros módulos.
 
-\nota{Este documento se revisó contra el código el 27-11-2026: lo descrito
-es lo que la aplicación hace hoy. Los ítems pendientes no se documentan como
+\subsection{Decisiones técnicas abiertas}
+
+Índices duplicados (4 pares), \codigo{import\_carga\_2026} fuera del esquema
+vivo, 12 folios de ficha sin fila y el RUT libre en
+\codigo{ficha\_salud\_funcionario}. Se dejaron sin tocar porque cada uno
+puede rechazar datos que hoy se aceptan o cambiar la carga.
+
+\subsection{Base principal y respaldo}
+
+Neon sigue como base principal desde el 10-12-2026. El paso al servidor del
+colegio, con Neon como respaldo, está en pausa hasta que el colegio decida
+cuánto trabajo puede perder, quién administra copias y restauración, y qué
+hace Neon en una emergencia.
+
+\nota{Este documento se revisó contra el código el 10-12-2026. Lo descrito es
+lo que la aplicación hace hoy; los ítems pendientes no se documentan como
 funcionalidad existente.}
