@@ -731,7 +731,10 @@ public class RegistroFicha
             }
 
             autorizacion.VigenteDesde = hoy;
-            autorizacion.VigenteHasta = null;
+            // Decisión del colegio (12-12-2026): toda autorización vence a los
+            // 30 días de firmada. Sin esta fecha la vista de alertas no tiene
+            // nada que avisar y la pantalla queda siempre vacía.
+            autorizacion.VigenteHasta = respuesta.Value ? hoy.AddDays(30) : null;
 
             if (alcances.Length > 0)
             {
@@ -1148,8 +1151,13 @@ public class RegistroFicha
 
         // MAT-14: cada autorización queda ligada a la ficha en que se firmó. Las
         // que ya estaban ligadas a una versión anterior conservan ese vínculo.
+        // Desde el 12-12-2026 la autorización nace con vencimiento a 30 días, así
+        // que también se enlazan las que siguen vigentes a la fecha.
+        var hoyEnlace = DateOnly.FromDateTime(DateTime.Today);
         var autorizaciones = await _db.Autorizaciones
-            .Where(a => a.EstudianteId == estudiante.Id && a.VigenteHasta == null && a.FichaVersionId == null)
+            .Where(a => a.EstudianteId == estudiante.Id
+                && a.FichaVersionId == null
+                && (a.VigenteHasta == null || a.VigenteHasta >= hoyEnlace))
             .ToListAsync(ct);
 
         foreach (var autorizacion in autorizaciones)

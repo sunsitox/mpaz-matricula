@@ -2,7 +2,7 @@
 -- MPAZ · Paso 27 — ADMIN_TI sin acceso a alumnos
 --
 -- Administración TI gestiona cuentas y auditoría; por diseño no entra al
--- listado ni a la ficha de estudiantes (matriz docs/roles-permisas-actuales.md
+-- listado ni a la ficha de estudiantes (matriz documentacion/proyecto/roles-permisos-actuales.md
 -- §5.6). En producción el rol tenía GENERAL:LEER y FAMILIA:LEER, que abrían
 -- /Alumnos y el detalle. Este paso los quita y conserva ADMIN y AUDITORIA.
 --

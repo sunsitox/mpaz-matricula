@@ -79,7 +79,7 @@ Esa cadena va en user-secrets como `ConnectionStrings:Default` y
 `ConnectionStrings:Auth`. No se escribe en ningún archivo versionado.
 
 El clúster no es un servicio de Windows: se arranca con `pg_ctl` (comandos en
-`docs/migracion-base-local-preparacion.md`, sección 8). El esquema se aplica
+`documentacion/operacion/migracion-base-local-preparacion.md`, sección 8). El esquema se aplica
 con `database/aplicar.sh mpaz_matricula --host 127.0.0.1 --puerto 5433` y el
 esquema del emisor SSO con la migración de `SsoDbContext`.
 

@@ -9,7 +9,7 @@
       1. Compilación Release de la solución (errores y advertencias).
       2. Sintaxis de los JavaScript del portal (node --check).
       3. Pruebas xUnit (dotnet test) con desglose por clase.
-      4. Estado del plan manual (docs/plan-pruebas-portal-mpaz.xlsx).
+      4. Estado del plan manual (documentacion/proyecto/plan-pruebas-portal-mpaz.xlsx).
 
     Al final imprime un checklist por módulo, el estado del plan manual y un
     resumen. Devuelve 0 si compilación y pruebas pasan; 1 si algo falla.

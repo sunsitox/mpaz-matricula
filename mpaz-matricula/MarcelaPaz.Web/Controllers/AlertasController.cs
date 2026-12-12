@@ -35,6 +35,7 @@ public class AlertasController : Controller
                case a.tipo
                     when 'IMAGEN' then 'Imagen'
                     when 'CONVIVENCIA' then 'Convivencia'
+                    when 'PIE' then 'PIE'
                     else 'Medicación'
                end               as "Detalle",
                v.vence_el        as "VenceEl",

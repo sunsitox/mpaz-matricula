@@ -35,6 +35,10 @@ REVOKE UPDATE, DELETE ON TABLE
     mpaz_matricula.administracion_medicamento
 FROM mpaz_app;
 
+-- El resumen de alertas se poda a 12 meses desde el proceso programado
+-- (MAT-17, paso 22). Sin este DELETE la poda falla en cada revisión.
+GRANT DELETE ON TABLE mpaz_matricula.alerta_revision TO mpaz_app;
+
 -- Identity necesita administrar sesiones, credenciales, bloqueos y tokens,
 -- pero sólo en sus propias tablas: el resto del esquema es SELECT/INSERT/UPDATE.
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE

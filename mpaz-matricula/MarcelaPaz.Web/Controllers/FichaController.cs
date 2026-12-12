@@ -1778,9 +1778,13 @@ public class FichaController : Controller
             .OrderBy(s => s.Id)
             .ToListAsync();
 
+        // Desde el 12-12-2026 la autorización nace con vencimiento a 30 días:
+        // «vigente» ya no se reconoce por la fecha nula, sino por la fecha.
+        var hoyAutorizaciones = DateOnly.FromDateTime(DateTime.Today);
         var autorizaciones = await _db.Autorizaciones
             .AsNoTracking()
-            .Where(a => a.EstudianteId == estudiante.Id && a.VigenteHasta == null)
+            .Where(a => a.EstudianteId == estudiante.Id
+                && (a.VigenteHasta == null || a.VigenteHasta >= hoyAutorizaciones))
             .ToListAsync();
 
         foreach (var autorizacion in autorizaciones)
