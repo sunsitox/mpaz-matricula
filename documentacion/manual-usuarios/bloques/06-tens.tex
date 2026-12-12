@@ -4,6 +4,7 @@ El rol TENS trabaja desde el m\'odulo \textbf{Enfermer\'ia} del men\'u, sin abri
 la ficha completa del estudiante. El panel muestra solo lo necesario para
 atender: identidad, curso, alertas de salud vigentes y a qui\'en llamar. Solo
 un TENS registra atenciones y dosis; los dem\'as roles autorizados solo miran.
+El men\'u de TENS no incluye \textbf{Certificados} ni \textbf{Alertas de vencimiento}.
 
 \captura{20-tens-panel}{0.95}{Panel de Enfermer\'ia: lista de estudiantes con sus alertas y el bot\'on Atender.}
 
@@ -38,7 +39,7 @@ un TENS registra atenciones y dosis; los dem\'as roles autorizados solo miran.
   y \textbf{Medicaci\'on vigente}.
 \item Debajo del bot\'on de registro queda el \textbf{historial} de atenciones y
   dosis, con fecha, tipo, qui\'en lo registr\'o y un bot\'on \textbf{Ver} que
-  abre el detalle completo del registro.
+  abre el detalle con el mismo orden de campos que el formulario de registro.
 \end{enumerate}
 
 \captura{21-tens-atender}{0.95}{Ficha Atender: registro, contactos, salud, medicaci\'on e historial.}
@@ -67,9 +68,15 @@ salida al ba\~no y contacto de emergencia. Es solo lectura.
 \item En \textbf{tratamiento aplicado} describa lo que hizo, la evoluci\'on y lo
   que deba saber quien lea el libro. Los botones \textbf{N} y \textbf{K}
   resaltan en negrita o cursiva la selecci\'on.
-\item Pulse \textbf{Registrar atenci\'on}. El registro es solo-inserci\'on: no se
-  puede editar ni borrar despu\'es, y queda en la auditor\'ia.
+\item Pulse \textbf{Registrar atenci\'on}.
+\item Para corregir una atenci\'on propia, pulse \textbf{Ver} en el historial y
+  luego \textbf{Editar}. Ajuste el motivo o el tratamiento y pulse
+  \textbf{Guardar cambios}. Se conserva la versi\'on anterior.
 \end{enumerate}
+
+\captura{29-tens-detalle-atencion}{0.72}{Detalle de una atenci\'on propia en el historial.}
+
+\captura{30-tens-editar-atencion}{0.72}{Correcci\'on del motivo y el tratamiento aplicado.}
 
 \subsection{Registrar una dosis}\label{sec:tens-dosis}
 
