@@ -23,7 +23,7 @@ inmutable en \codigo{/opt/\allowbreak mpaz-matriculas/\allowbreak releases/<fech
 \codigo{127.0.0.1:5100} (servicio de vista temporal) y no toca nginx,
 \codigo{mpaz-rfid} ni \codigo{cloudflared}. La base de datos vive en
 \codigo{/var/lib/postgresql/16/main} (pendiente moverla a
-\codigo{/srv/mpaz-data}), con los pasos 32 a 42 sin aplicar.
+\codigo{/srv/mpaz-data}), con los pasos 32 a 43 sin aplicar.
 
 Publicación con \codigo{scripts/publicar-paquete.sh}: genera un \codigo{.tar.gz}
 framework-dependent para \codigo{linux-x64} con SHA-256, sin
@@ -34,7 +34,8 @@ framework-dependent para \codigo{linux-x64} con SHA-256, sin
 El portal está publicado en \codigo{https://matricula.empaz.cl}, con túnel de
 Cloudflare hacia \codigo{127.0.0.1:5100} del servidor. La aplicación escribe
 en Neon (base \codigo{mpaz}) y los permisos del esquema están aplicados ahí:
-pasos 32 a 42. En el servidor del colegio esos pasos siguen pendientes,
+pasos 32 a 42; el paso 43 (comunas) está pendiente de ejecutar. En el
+servidor del colegio esos pasos siguen pendientes,
 porque aplican a la base local del colegio y el corte de base está en pausa.
 
 \subsection{Docker (entrega final)}

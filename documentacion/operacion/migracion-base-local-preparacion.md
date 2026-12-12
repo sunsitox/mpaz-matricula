@@ -2,7 +2,7 @@
 
 **Estado:** M6.1 ejecutado y verificado contra una base PostgreSQL local el 9 de diciembre de 2026 (ver sección 8). M6.2 y M6.3 siguen pendientes.
 **Fecha:** 9 de diciembre de 2026.
-**Base:** fase M6 del plan `docs/plan-mision-egreso-y-bd-local.md`.
+**Base:** fase M6 del plan de egreso y paso a la base local.
 
 Este documento dejó listos el inventario, los criterios, el plan de corte, el plan de reversa y el guion de medición de M6.2. La sección 8 registra la ejecución real de M6.1.
 
@@ -42,7 +42,7 @@ Notas del inventario:
 2. Los archivos de las fichas y de los documentos **no están en la base**: viven en `App_Data/` fuera de `wwwroot`. Al cambiar de servidor hay que copiar esa carpeta y conservar la misma ruta relativa.
 3. Las claves de `DataProtection` también viven en el servidor. Si no se copian, se cierran todas las sesiones y los enlaces firmados. Copiarlas.
 4. El egreso y la constancia están en 0 filas: no hay datos que migrar de esa fase.
-5. `alerta_revision` y las dos tablas de auditoría crecen solas. Son las que más pesan y las que se podan a 12 meses (política `docs/politica-retencion-datos.md`, R8 y R9).
+5. `alerta_revision` y las dos tablas de auditoría crecen solas. Son las que más pesan y las que se podan a 12 meses (política `documentacion/proyecto/politica-retencion-datos.md`, R8 y R9).
 
 ---
 

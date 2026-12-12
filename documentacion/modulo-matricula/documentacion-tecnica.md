@@ -384,16 +384,22 @@ flowchart TB
 | Paquete | Versión | Para qué |
 | --- | --- | --- |
 | `Npgsql.EntityFrameworkCore.PostgreSQL` | 10.0.3 | Acceso a PostgreSQL |
-| `Microsoft.EntityFrameworkCore` | 10.0.14 | Modelo y consultas |
-| `Microsoft.AspNetCore.Identity.EntityFrameworkCore` | 10.0.14 | Cuentas y hash |
+| `Microsoft.EntityFrameworkCore` | 10.0.16 | Modelo y consultas |
+| `Microsoft.AspNetCore.Identity.EntityFrameworkCore` | 10.0.16 | Cuentas y hash |
+| `Microsoft.Bcl.Cryptography` | 10.0.16 | Criptografía de OpenIddict |
 | `OpenIddict.AspNetCore` / `.EntityFrameworkCore` | 7.8.0 | Emisor SSO |
 | `QuestPDF` | 2026.9.1 | Fichas y certificados |
 | `QRCoder` | 1.8.1 | QR de validación |
 | `Serilog.AspNetCore` | 10.0.0 | Registro de la aplicación |
 | `xunit` + `Microsoft.NET.Test.Sdk` | 2.9.3 / 17.14.1 | Pruebas |
 
+El 12-12-2026 se subieron los paquetes `Microsoft.*` y
+`Microsoft.Bcl.Cryptography` a 10.0.16: esa versión corrige los avisos
+GHSA-47j5-f64q-w7xc, GHSA-fq9x-gv3c-8fxr y GHSA-jhxf-6qff-p2jg. El proyecto
+queda sin paquetes vulnerables.
+
 **Cómo se prueba.** La suite xUnit cubre reglas de negocio, persistencia en
-memoria y documentos. El plan manual `docs/plan-pruebas-portal-mpaz.xlsx`
+memoria y documentos. El plan manual `documentacion/proyecto/plan-pruebas-portal-mpaz.xlsx`
 (89 casos) cubre lo que exige navegador, permisos por rol y base real. Los
 cambios de esquema se agregan como **paso nuevo** en `database/.../pasos/`, no
 editando uno ya aplicado, salvo que el paso sea re-ejecutable y lo declare.
@@ -445,7 +451,7 @@ aparecen en el repositorio o en la documentación.
 46 tablas en `mpaz_matricula`, agrupadas por área. Se muestran en tres
 diagramas —el núcleo de la matrícula, las personas y documentos, y la
 seguridad— porque uno solo de 46 tablas deja de leerse. La vista completa está
-en `docs/diagrama-relacional.md` (borrador) y en el DDL comentado
+en `documentacion/proyecto/diagrama-relacional.md` (borrador) y en el DDL comentado
 (`database/modulos/matricula/pasos/01-ddl-institucional.sql`).
 
 ### 7.1 Núcleo: matrícula, ficha, autorizaciones y medicación
@@ -936,4 +942,4 @@ remite a las notas.
 
 > La matriz de la base del colegio debe cargarse desde los pasos 03, 14, 15,
 > 17, 19, 21, 24, 25, 30, 34, 38, 39, 40 y 41, con respaldo previo de
-> `rol_permiso`. El detalle rol por rol está en `docs/roles-permisos-actuales.md`.
+> `rol_permiso`. El detalle rol por rol está en `documentacion/proyecto/roles-permisos-actuales.md`.

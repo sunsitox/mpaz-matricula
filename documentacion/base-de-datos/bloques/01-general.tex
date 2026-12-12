@@ -23,7 +23,7 @@ Desarrollo & Clúster PostgreSQL 18 propio en \codigo{127.0.0.1:5433}, base
   \codigo{mpaz\_matricula}. Se levanta con \codigo{database/aplicar.sh} y no
   toca el servicio del puerto 5432.\\
 Servidor del colegio & PostgreSQL 16 con base \codigo{mpaz\_matricula}. Le
-  faltan los pasos 32 a 40 del esquema.\\
+  faltan los pasos 32 a 43 del esquema.\\
 \bottomrule
 \end{longtable}
 
@@ -55,7 +55,7 @@ Una base nueva se arma en tres partes, en orden, desde
 
 Una base que ya existe se actualiza con los pasos numerados de
 \path{database/modulos/matricula/pasos/}, que aplica
-\codigo{database/aplicar.sh}. El último es el \codigo{40}. Cada paso explica
+\codigo{database/aplicar.sh}. El último es el \codigo{43}. Cada paso explica
 arriba qué cambia y termina con una consulta de verificación.
 
 \subsection{Convenciones}
@@ -86,11 +86,11 @@ privilegios y aborta si el rol los conserva.
 
 Quién ve cada área lo decide la tabla \codigo{rol\_permiso}, con pares
 \codigo{AREA:ACCIÓN}. La matriz vigente está en
-\path{docs/roles-permisos-actuales.md}.
+\path{documentacion/proyecto/roles-permisos-actuales.md}.
 
 \subsection{Conservación}
 
-Los plazos están en \path{docs/politica-retencion-datos.md}: el expediente se
+Los plazos están en \path{documentacion/proyecto/politica-retencion-datos.md}: el expediente se
 guarda la matrícula vigente más cinco años desde el egreso o el retiro; la
 constancia académica y los folios emitidos se conservan siempre; la auditoría
 y las alertas operativas, doce meses. La poda es manual, una vez al año, con

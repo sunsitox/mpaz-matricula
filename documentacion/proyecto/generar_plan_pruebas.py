@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Plan de pruebas completo del Portal de Matrícula MPAZ.
-Genera docs/plan-pruebas-portal-mpaz.xlsx (portada + 1 hoja por módulo).
+Genera documentacion/proyecto/plan-pruebas-portal-mpaz.xlsx (portada + 1 hoja por módulo).
 """
 import os
 
@@ -9,7 +9,7 @@ import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 
-OUT = "docs/plan-pruebas-portal-mpaz.xlsx"
+OUT = "documentacion/proyecto/plan-pruebas-portal-mpaz.xlsx"
 
 # Los resultados ya cargados en el Excel mandan: regenerar el plan no borra la
 # ejecución, que es el dato que no se puede reconstruir desde este guion.

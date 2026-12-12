@@ -4,7 +4,7 @@ Motor PostgreSQL. La base principal es \codigo{mpaz} en Neon (Ohio): el portal
 desplegado escribe ahí y así sigue desde el 10-12-2026. El desarrollo usa un
 clúster PostgreSQL 18 propio en \codigo{127.0.0.1:5433} con base
 \codigo{mpaz\_matricula}, que no toca el servicio del puerto 5432. El servidor
-del colegio tiene PostgreSQL 16 y le faltan los pasos 32 a 42. El portal usa
+del colegio tiene PostgreSQL 16 y le faltan los pasos 32 a 43. El portal usa
 doble camino de conexión (endpoint del servicio web y conexión directa) con
 comprobación \codigo{SELECT 1} al arrancar (\codigo{ConexionBaseDatos.cs}).
 
@@ -64,6 +64,7 @@ el aplicador \codigo{database/aplicar.sh} con los pasos numerados de
 \codigo{39--40} & Acceso a salud, medicación y judicial por rol\\
 \codigo{41} & Inspectoría descarga el CSV de egresados (\codigo{EGRESO:EXPORTAR})\\
 \codigo{42} & Corrección de atenciones TENS: se conserva la versión previa\\
+\codigo{43} & 346 comunas de Chile en la tabla \codigo{comuna}, para enlazar la comuna del estudiante\\
 \bottomrule
 \end{longtable}
 \endgroup

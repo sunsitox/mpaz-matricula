@@ -70,7 +70,7 @@ Las correcciones anteriores están verificadas en compilación Release, rutas lo
   - TENS/DOCENTE/ADMIN_TI: Johan no los menciona; se mantienen como están hasta la matriz final.
   - "admin" que edita junto a INSPECTORIA está ambiguo: hoy `ADMIN_TI` solo tiene `ADMIN:ADMINISTRAR/LEER` + `AUDITORIA:LEER`, sin acceso al expediente. Falta definir si es ADMIN_TI o Secretaría/encargado de matrícula.
   **Sin modificar `rol_permiso` ni crear roles UTP/CONVIVENCIA hasta la confirmación final.** — **Actualizado 26-11-2026:** la matriz del área de matrícula quedó confirmada y es la ya cargada (ver "quién formaliza"); la escritura de UTP y Convivencia en notas de retiro y situación familiar pertenece a otras áreas y se mantiene. Falta sólo cargar la matriz en la base del colegio. — **Actualizado 10-12-2026:** además se fijó quién ve cada apartado sensible: Equipo PIE ve salud; UTP y Dirección ven salud, medicación y judicial; Inspectoría no ve ninguna de las tres (pasos 39 y 40).
-- [x] [Colegio] Conservación de datos — **Plazos definidos el 03-12-2026 (decisiones 14 y 15):** constancia académica permanente; expediente la matrícula vigente + 5 años desde el egreso o retiro; auditoría y alertas operativas 12 meses, con poda anual. Tabla completa en `docs/revision-ley-21719.md` §4. Pendiente: firma del sostenedor y habilitar la poda de auditoría (hoy `registros_acceso` y `historial_cambios` son de solo inserción).
+- [x] [Colegio] Conservación de datos — **Plazos definidos el 03-12-2026 (decisiones 14 y 15):** constancia académica permanente; expediente la matrícula vigente + 5 años desde el egreso o retiro; auditoría y alertas operativas 12 meses, con poda anual. Tabla completa en `documentacion/proyecto/revision-ley-21719.md` §4. Pendiente: firma del sostenedor y habilitar la poda de auditoría (hoy `registros_acceso` y `historial_cambios` son de solo inserción).
 - [x] [Colegio] Documentos exigidos — **Retirado del alcance 26-11-2026:** se siguen definiendo; cada dato se formalizará como documento puntual. No hay lista que bloquee.
 - [ ] [Colegio] [BLOQUEADO] Formato único de ficha para matrícula nueva y renovación, con anexos opcionales
 - [x] [Colegio] Certificado de alumno regular: **formato aprobado 26-11-2026** (ya revisado). Secretaría emite y Dirección firma. Único punto abierto: el dato identificatorio del colegio en el membrete debe verse más. — **Implementado en código y validado por el colegio:** `CertificadosController` lo emite desde los datos confirmados, conserva historial y expone validación pública por folio.
@@ -188,8 +188,8 @@ Las correcciones anteriores están verificadas en compilación Release, rutas lo
 - [ ] [José] Retirar y rotar las credenciales visibles antes de producción — hoy `preview.env` y `LEEME-ACCESO.txt` tienen la clave en claro a propósito, para pruebas.
 - [ ] [José] Paquete Docker para la entrega final — **Parcial:** `mpaz-matricula/docker/` con Dockerfile multi-stage, compose (app + PostgreSQL 16), semilla SQL ordenada, `.env.example` y README; revisado, pero la imagen no se construyó ni se ejecutó.
 - [x] [José] Acceso remoto gráfico temporal al servidor — **Completado y ya retirado:** RDP de sistema (`grdctl --system`) en 3389, abierto solo por `tailscale0`, verificado desde Windows (`TcpTestSucceeded=True`); **retirado el 06-11-2026 04:17** con `scripts/servidor/quitar-rdp.sh`: servicio detenido y deshabilitado, reglas 3389 eliminadas, certificado borrado y sin listener. Registro en `scripts/servidor/README-acceso-remoto.md`.
-- [x] [José] Túnel y hostname `matricula.empaz.cl` vivos y sirviendo el portal — **Verificado 23-11-2026:** DNS a Cloudflare, `https://matricula.empaz.cl/` 200 → `/Cuenta/Login`, login con antiforgery, `Cache-Control: no-cache, no-store`, CSP/HSTS. Falta: app de Access (hoy entra directo al login) y confirmar `Seguridad__ExigirInicioSesion=true` en el servicio. Detalle en `docs/respuesta-ti-cloudflare.md`.
-- [x] [José] Revisar qué se publica por Cloudflare y a quién se expone — documentado en `docs/deployment.md` y `migracion-servidor-runbook.md`.
+- [x] [José] Túnel y hostname `matricula.empaz.cl` vivos y sirviendo el portal — **Verificado 23-11-2026:** DNS a Cloudflare, `https://matricula.empaz.cl/` 200 → `/Cuenta/Login`, login con antiforgery, `Cache-Control: no-cache, no-store`, CSP/HSTS. Falta: app de Access (hoy entra directo al login) y confirmar `Seguridad__ExigirInicioSesion=true` en el servicio. Detalle en `documentacion/operacion/respuesta-ti-cloudflare.md`.
+- [x] [José] Revisar qué se publica por Cloudflare y a quién se expone — documentado en `documentacion/operacion/deployment.md` y `migracion-servidor-runbook.md`.
 - [ ] [Colegio] [BLOQUEADO] Revisión jurídica y del sostenedor antes de operar (consentimientos, tratamiento de datos, protocolos de salud)
 - [ ] [Colegio] [BLOQUEADO] Preparar el cumplimiento de la Ley 21.719 (**vigente desde el 15-10-2027**, fecha fijada por la Ley 21.855 publicada el 23-11-2026; antes era el 01-12-2026)
 - [ ] [José] Documentar cómo crear cuentas, cómo respaldar y cómo restaurar — **Parcial:** existe el runbook y un `LEEME-ACCESO.txt` en el servidor, sin procedimiento de restauración probado.
@@ -330,7 +330,7 @@ No son tareas: no se marcan ni se construyen.
 - Reportes y exportación (MAT-16) — **cerrado** (`ReportesController` y `ReportesCsvTests`); control de concurrencia al editar — **cerrado** (`version` como token de concurrencia en `MatriculaDbContext`). Sigue abierto MAT-17 (alertas), con el detalle de la sección 6.
 - Construir y probar la imagen Docker, probar respaldo/restauración y rotar las credenciales del servidor.
 - Publicar con dominio propio y Cloudflare Access.
-- Textos legales, matriz de permisos aprobada, firma de la tabla de retención (propuesta en `docs/revision-ley-21719.md` §4, decisiones 14 y 15) y revisión de la Ley 21.719 (bloqueados por el colegio).
+- Textos legales, matriz de permisos aprobada, firma de la tabla de retención (propuesta en `documentacion/proyecto/revision-ley-21719.md` §4, decisiones 14 y 15) y revisión de la Ley 21.719 (bloqueados por el colegio).
 - Revisión visual en un equipo con Windows en alto contraste y a 200 % de zoom, más allá de la comprobación automatizada de desborde.
 
 ---
@@ -377,7 +377,7 @@ No son tareas: no se marcan ni se construyen.
 
 ## 16. Revisión actualizada y lista vigente (17-11-2026)
 
-> **Actualización 26-11-2026:** esta sección conserva el estado al 17-11-2026 como registro histórico. Lo que el colegio confirmó después (quién formaliza la matrícula, paracetamol, formato del certificado, documentos obligatorios y conservación de datos) está aplicado en §0, en `docs/decisiones-pendientes-colegio.md` y en `docs/ficha-pendientes-portal-mpaz.md`, y ya no se repite como pendiente aquí.
+> **Actualización 26-11-2026:** esta sección conserva el estado al 17-11-2026 como registro histórico. Lo que el colegio confirmó después (quién formaliza la matrícula, paracetamol, formato del certificado, documentos obligatorios y conservación de datos) está aplicado en §0 y en `documentacion/proyecto/decisiones-pendientes-colegio.md`, y ya no se repite como pendiente aquí.
 
 ### Estado real hoy
 
@@ -504,7 +504,7 @@ Los 302 corresponden a la política de permisos (redirección a Sin permiso); en
 - Flag de medicación puesto en `true` por orden expresa (`Medicacion:Habilitada=true` en `appsettings.json`, `docker-compose.yml` y `deploy/mpaz-matriculas.env.example`; en el servidor, `_servidor/privado/entorno.json`, que es lo que manda por sobre el `appsettings`). Desde ahora TENS ve el panel de medicación y puede registrar dosis, siempre con orden VIGENTE validada + autorización otorgada (lo exige el trigger, no solo la pantalla).
 - Desplegado en el servidor con `_servidor/actualizar.sh`: publicación `20261125T061732Z`, portal en línea (HTTP 302) con el commit `679554d`, Docker verificado.
 - Revisión funcional TENS: build Release 0 errores, 213/213 pruebas.
-- Pendiente del colegio (sigue bloqueado): protocolo escrito (las 12 preguntas están en `docs/protocolo-medicacion-preguntas-TENS-direccion.docx`), pantalla de ingreso/validación de prescripciones y prueba de aceptación con una orden válida.
+- Pendiente del colegio (sigue bloqueado): protocolo escrito (las 12 preguntas están en `documentacion/proyecto/protocolo-medicacion-preguntas-TENS-direccion.docx`), pantalla de ingreso/validación de prescripciones y prueba de aceptación con una orden válida.
 
 ---
 
@@ -542,7 +542,7 @@ Los 302 corresponden a la política de permisos (redirección a Sin permiso); en
 
 ## Avances del 09-12-2026 — Egreso de 8º básico y retención
 
-Revisión de la misión `docs/plan-mision-egreso-y-bd-local.md`. Nada se desplegó ni se subió al repositorio remoto.
+Revisión de la misión local de egreso y base local. Nada se desplegó ni se subió al repositorio remoto.
 
 ### Código y pruebas
 
@@ -555,9 +555,9 @@ Revisión de la misión `docs/plan-mision-egreso-y-bd-local.md`. Nada se despleg
 
 ### Documentación
 
-- [x] [José] **Política de retención** — `docs/politica-retencion-datos.md`, aprobada el 09-12-2026: 12 reglas (R1 a R12) sobre las decisiones 13 a 15, poda manual anual y bloque de firma de conocimiento del sostenedor vacío.
+- [x] [José] **Política de retención** — `documentacion/proyecto/politica-retencion-datos.md`, aprobada el 09-12-2026: 12 reglas (R1 a R12) sobre las decisiones 13 a 15, poda manual anual y bloque de firma de conocimiento del sostenedor vacío.
 - [x] [José] **Base local con PostgreSQL (M6.1)** — clúster propio en `127.0.0.1:5433`, base `mpaz_matricula` con el esquema aplicado por `database/aplicar.sh`, esquema `mpaz_auth` del emisor SSO y datos de prueba cargados. El portal de desarrollo usa esa base por user-secrets. **Comprobado:** 45 tablas y 4 en el esquema SSO, 10 estudiantes, 7 cuentas enlazadas, panel, listado, ficha, reportes y dos PDF descargados, sin errores en el registro. Se corrigió un error de orden en `aplicar.sh`: los privilegios corrían antes de Identity.
-- [x] [José] **Preparación de la base local** — `docs/migracion-base-local-preparacion.md`: inventario medido, criterios de respaldo como propuesta, plan de corte, plan de reversa, guion de medición y registro de la ejecución de M6.1.
+- [x] [José] **Preparación de la base local** — `documentacion/operacion/migracion-base-local-preparacion.md`: inventario medido, criterios de respaldo como propuesta, plan de corte, plan de reversa, guion de medición y registro de la ejecución de M6.1.
 - [x] [José] **Despliegue documentado** — `database/DESPLIEGUE.md` incluye los pasos 32 a 35 y su copia consolidada en `instalacion/07` a `10`.
 - [x] [José] **Manual del portal** — `03-secretaria.tex` (registrar egreso, constancia, repetición de 8º) y `08-certificados-reportes-alertas.tex` (reporte de egresados).
 
@@ -614,7 +614,7 @@ Decisión del colegio aplicada con el paso 39 (`39-acceso-salud-judicial-por-rol
 - [x] [Colegio] **Firma después de corregir una ficha** — la corrección pide nueva firma sólo si el colegio marca «Este cambio exige nueva firma del apoderado». Sin la marca, la ficha sigue firmada y no aparece ningún aviso. Comprobado con 5 casos en `CorreccionesAuditoriaTests`.
 - [x] [Colegio] **Inspectoría** — deja de ver `SALUD`, `JUDICIAL` y `MEDICACION`. Conserva General, Familia, Retiro, PIE, Autorizaciones y Documentos, y sigue editando General y Familia.
 - [x] **Semillas de desarrollo** — `datos-mock-gestion-expediente-2027.sql` y `docker/db-init/04-datos-gestion-expediente.sql` quedaron con la misma matriz, para que una base nueva no vuelva a dar los permisos viejos.
-- [x] **Documentación** — `docs/roles-permisos-actuales.md` tiene la matriz y las descripciones al día.
+- [x] **Documentación** — `documentacion/proyecto/roles-permisos-actuales.md` tiene la matriz y las descripciones al día.
 - [x] **Probado con sesión (10-12-2026)** — con el portal local y las cuentas de prueba: Inspectoría entra a la ficha y la pestaña Salud muestra «Su rol no incluye la consulta de datos de salud», sin datos. Su descarga del CSV respondía redirección porque el paso 38 no le dio `EGRESO:EXPORTAR`; el paso 41 se lo agrega y ahora baja `reporte-egresados-2027.csv` con encabezado y la fila del egreso. Capturas en `documentacion/manual-usuarios/capturas/27-inspectoria-sin-salud.png`.
 - [x] **Pestaña Salud sin permiso** — antes, un rol sin salud pero con familia veía la pestaña vacía, sin explicación. Ahora el panel lo dice siempre que falte `SALUD:LEER`.
 - [x] **Capturas del egreso** — `pruebas-visuales/capturar-egreso.mjs` recorre registro, constancia, reporte, casilla de nueva firma, ficha de Inspectoría y descarga del CSV, comprueba cada pantalla (falla si el archivo no baja o viene vacío) y deja 7 PNG en el manual.

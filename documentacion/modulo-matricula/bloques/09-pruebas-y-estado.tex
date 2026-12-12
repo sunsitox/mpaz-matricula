@@ -29,9 +29,20 @@ plan manual con su checklist por módulo.
 \item Egreso de 8º probado sobre base local: año 2028 activado, pantalla de
   confirmación, egreso registrado, constancia emitida y descargada, reporte y
   CSV con la fila, y seis filas de auditoría. Los datos de prueba se borraron.
-\item Accesibilidad documentada en \codigo{docs/auditorias/} (axe/Lighthouse,
-  teclado, NVDA, reflow 200\,\%, \codigo{prefers-contrast} y
-  \codigo{forced-colors} sin desborde horizontal).
+\item Accesibilidad comprobada con axe/Lighthouse, teclado, NVDA, reflow
+  200\,\%, \codigo{prefers-contrast} y \codigo{forced-colors} sin desborde
+  horizontal.
+\item Sugerencias de escritura del paso 1 comprobadas en el navegador el
+  12-12-2026: 189 nacionalidades y 346 comunas, filtro sin tildes, selección
+  con flechas y \textbf{Enter}, sin desplegable ni llamadas al servidor.
+\item Alta de año escolar por ventana modal comprobada en el navegador el
+  12-12-2026: el botón \textbf{+ Agregar año} abre el formulario y el año queda
+  registrado.
+\item Dependencias NuGet revisadas el 12-12-2026 con
+  \codigo{dotnet list package -{}-vulnerable}: sin paquetes vulnerables. Los
+  paquetes \codigo{Microsoft.*} y \codigo{Microsoft.Bcl.Cryptography} quedaron
+  en 10.0.16, que corrige los avisos GHSA-47j5-f64q-w7xc,
+  GHSA-fq9x-gv3c-8fxr y GHSA-jhxf-6qff-p2jg.
 \end{itemize}
 
 \subsection{Estado por requisito (MAT)}
@@ -41,7 +52,7 @@ verificados. MAT-05 (medicación TENS) incluye prescripción, registro de dosis
 y disparadores, habilitado por orden expresa, y su protocolo está aprobado.
 MAT-15 (integración Asistencia/Notas/Apoyo) tiene el esquema creado y sin
 flujo de datos. MAT-19 (egreso de 8º) está implementado. El detalle por ítem
-está en \codigo{docs/checklist-portal-matricula-modulo-3.md}.
+está en \codigo{documentacion/proyecto/checklist-portal-matricula-modulo-3.md}.
 
 \subsection{Rendimiento medido}
 

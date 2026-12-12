@@ -115,7 +115,7 @@ personal* es por nombre de rol (UTP y Dirección), no por permiso de área.
    Dirección e Inspectoría registran, corrigen y anulan; los tres descargan el
    CSV de egresados (paso 41, pedido del colegio al cerrar la prueba).
 6. **Administración TI no puede ver alumnos**, por diseño.
-7. Matriz aprobada como base, pero evolutiva: seguirá ajustándose por implementaciones aún no aplicadas del todo. En la base del **colegio** aún no está cargada: queda pendiente según `docs/decisiones-pendientes-colegio.md`.
+7. Matriz aprobada como base, pero evolutiva: seguirá ajustándose por implementaciones aún no aplicadas del todo. En la base del **colegio** aún no está cargada: queda pendiente según `documentacion/proyecto/decisiones-pendientes-colegio.md`.
 8. **Confirmado por el colegio el 26-11-2026:** la matrícula la crea y formaliza
    **Secretaría**; sobre el área `General` la matriz vigente ya coincide con lo
    confirmado (Secretaría L C E X · Dirección L V X · Inspectoría L E · PIE L ·

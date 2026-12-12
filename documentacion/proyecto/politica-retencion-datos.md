@@ -3,7 +3,7 @@
 **Estado:** **aprobada** el 9 de diciembre de 2026 por el responsable del portal (decisión tomada en la misión `mpaz_matricula`). Sustituye a la propuesta del mismo día.
 **Vigente desde:** 9 de diciembre de 2026.
 **Fecha de redacción:** 9 de diciembre de 2026.
-**Base:** decisiones 13 a 15 del proyecto (3 de diciembre de 2026, tabla en `docs/revision-ley-21719.md` §4) y la regla «5 años desde el egreso» del plan `docs/plan-mision-egreso-y-bd-local.md`.
+**Base:** decisiones 13 a 15 del proyecto (3 de diciembre de 2026, tabla en `documentacion/proyecto/revision-ley-21719.md` §4) y la regla «5 años desde el egreso» del proyecto.
 **Qué falta:** la firma de conocimiento del sostenedor (sección 8, vacía) y la designación de quien hace la revisión anual. Mientras falte la designación, la revisión la hace el responsable del portal.
 
 ---

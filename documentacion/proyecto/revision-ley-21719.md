@@ -59,7 +59,7 @@ ley y qué falta para cumplirla. No sustituye asesoría legal.
 
 1. Aprobar el aviso de privacidad y publicarlo en el portal.
 2. Definir el procedimiento ARCO con plazos y responsable.
-3. Firmar la tabla de retención de §4 (decisiones 13 a 15). Ya aprobada como política el 09-12-2026 en `docs/politica-retencion-datos.md`: falta la firma de conocimiento del sostenedor.
+3. Firmar la tabla de retención de §4 (decisiones 13 a 15). Ya aprobada como política el 09-12-2026 en `documentacion/proyecto/politica-retencion-datos.md`: falta la firma de conocimiento del sostenedor.
 4. Nombrar al responsable de datos del sostenedor.
 5. Documentar la evaluación de impacto de salud/PIE/judicial.
 6. Prueba de restauración de respaldo y revisión de sesiones.

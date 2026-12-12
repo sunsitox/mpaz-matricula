@@ -1,7 +1,7 @@
 # Portal de Matrícula MPAZ — Documento de presentación
 
 **Escuela Básica «Escritora Marcela Paz» · Dirección**
-Versión 1.1 · 03-12-2026 (revisado contra el código y la base)
+Versión 1.2 · 12-12-2026 (revisado contra el código y la base)
 
 ---
 
@@ -24,7 +24,7 @@ Al final de cada sección hay una marca:
 
 El portal está **funcionando y desplegado en el servidor del colegio**: cubre el ciclo
 completo de matrícula, desde el asistente de ocho pasos hasta el certificado de alumno
-regular, con auditoría de cada acción y control de acceso por rol. Todavía **no tiene
+regular y el egreso de 8º básico, con auditoría de cada acción y control de acceso por rol. Todavía **no tiene
 dominio público**: se publica en cuanto se habilite el hostname del túnel y quede
 protegido con Cloudflare Access (sección 8.1).
 
@@ -50,22 +50,23 @@ trazabilidad: quién inscribió, quién corrigió, quién firmó, quién validó
 | 01 · Acceso y sesión | Login por correo institucional, bloqueo por intentos, cierre de sesión | **[LISTO]** |
 | 02 · Ficha de matrícula | Asistente de 8 pasos con revisión final y folio | **[LISTO]** |
 | 03 · Estudiantes y expediente | Búsqueda, ficha por pestañas, documentos, autorizaciones, firma, confirmación, corrección con historial y anulación | **[LISTO]** |
-| 04 · Medicación (TENS) | Panel de medicación con base legal y control por rol | **[LISTO]**, operando con el protocolo pendiente |
+| 04 · Enfermería (TENS) | Identidad, alertas de salud y contactos; registro de atenciones y dosis, y corrección de las propias | **[LISTO]** |
 | 05 · Alertas y reportes | Vencimientos, reporte de matrículas y faltantes con exportación CSV | **[LISTO]** |
 | 06 · Fichas médicas del personal | Ficha de salud del personal, reservada a UTP y Dirección | **[LISTO]** (campos oficiales **[DATO]**) |
 | 07 · Funcionarios y roles | Alta de cuentas, clave temporal, activar/desactivar, cierre de rol | **[LISTO]** |
 | 08 · Certificados | Emisión con folio, QR y código de verificación pública | **[LISTO]** |
 | 09 · Configuración | Año escolar de matrícula y su periodo | **[LISTO]** |
-| 10 · Transversal | Auditoría, exportaciones, integridad de datos | **[LISTO]** (respaldos programados: **[NUESTRO]**) |
+| 10 · Egreso de 8º básico | Registro, corrección y anulación del egreso; constancia con folio; reporte y CSV de egresados | **[LISTO]** |
+| 11 · Transversal | Auditoría, exportaciones, integridad de datos | **[LISTO]** (respaldos programados: **[NUESTRO]**) |
 
 **Evidencia disponible para mostrar en la reunión:**
 
-- 215 pruebas automatizadas en verde y un script que las corre y muestra el
-  checklist por módulo (`scripts/pruebas-automatizadas.bat`).
-- Documentación técnica con 15 diagramas (arquitectura 4+1, modelo de datos,
-  estados, seguridad y operación).
-- Plan de pruebas con 89 casos: 75 ejecutados, 14 pendientes (casi todos de
-  medicación TENS).
+- 261 pruebas automatizadas en verde (10-12-2026) y un script que las corre y
+  muestra el checklist por módulo (`scripts/pruebas-automatizadas.bat`).
+- Documentación técnica de 37 páginas con 15 diagramas (arquitectura 4+1, modelo
+  de datos, estados, seguridad y operación).
+- Plan de pruebas con 89 casos: 75 ejecutados y 14 pendientes, de medicación TENS
+  y de la firma tras corregir una ficha.
 
 ---
 
@@ -92,7 +93,7 @@ Para no repetir acuerdos ya tomados:
     │                            │                     │
     ▼                            ▼                     ▼
  Portal funcionando  ──►  5 decisiones + 5 datos ──► Manual, BD y despliegue
- (10 módulos)               (sección 6 y 7)          (sección 8)
+ (11 módulos)               (sección 6 y 7)          (sección 8)
 ```
 
 Sin las decisiones de la sección 6 el portal **funciona igual**, pero queda con
@@ -107,18 +108,18 @@ colegio no responde, se queda esa propuesta; si responde otra cosa, se cambia.
 
 | # | Decisión | Propuesta por defecto | Qué pasa si no se responde |
 |---|---|---|---|
-| 1 | **Matriz de permisos** que regirá en la base del colegio | La del repositorio (`docs/roles-permisos-actuales.md`) | Las pantallas responden «sin permiso» tras el login |
-| 2 | **Protocolo de medicación TENS** (MAT-05) y qué hacer si no hay TENS | Medicación habilitada por orden expresa desde el 25-11-2026 | El registro de dosis queda sin respaldo normativo escrito |
+| 1 | **Matriz de permisos** que regirá en la base del colegio | La del repositorio (`documentacion/proyecto/roles-permisos-actuales.md`) | Las pantallas responden «sin permiso» tras el login |
+| 2 | **Firma del protocolo de medicación TENS** (MAT-05) y qué hacer si no hay TENS | La información del TENS ya está recibida y la medicación está habilitada por orden expresa desde el 25-11-2026 | El registro de dosis y la corrección de atenciones quedan sin respaldo firmado |
 | 3 | **Textos legales** de las autorizaciones de imagen y convivencia | Texto actual marcado «Pendiente de aprobación (Dirección)», versión 1 | Se firma un texto que no está aprobado formalmente |
 | 4 | **Observaciones de situación familiar** | ✅ **ACORDADO: se mantiene sin adjuntos** (pedido de Convivencia y UTP) | — |
 | 5 | **Ficha médica del personal** | ✅ **ACORDADO: se mantiene la ficha general** de «Personal» | — |
-| 6 | **Ley 21.719**: aviso de privacidad y derechos de acceso/rectificación | Revisión con 7 brechas detectadas (`docs/revision-ley-21719.md`) | Riesgo legal desde el 15-10-2027 |
+| 6 | **Ley 21.719**: aviso de privacidad y derechos de acceso/rectificación | Revisión con 7 brechas detectadas (`documentacion/proyecto/revision-ley-21719.md`) | Riesgo legal desde el 15-10-2027 |
 | 7 | **Membrete del certificado** | ✅ **ACORDADO: el formato actual está bien** | — |
 | 8 | **Login único (SSO)**: ¿la web del colegio pasa a ser el login principal? | El portal queda como está y se integra después | Cada sistema mantiene su propia clave (ver sección 8.3) |
 | 9 | **Registro público de matrícula** | ✅ **ACORDADO: no se habilita**; el registro lo hace el colegio, no los apoderados | — |
 | 10 | **Esquema `mpaz_web`** (web antigua, fuera del proyecto) | ✅ **ACORDADO: no se toca**; solo `mpaz_matricula` es parte del proyecto | — |
 
-### Tabla de accesos por rol (decisión 1, matriz vigente en `docs/roles-permisos-actuales.md`)
+### Tabla de accesos por rol (decisión 1, matriz vigente en `documentacion/proyecto/roles-permisos-actuales.md`)
 
 Cada funcionario ve sólo lo que su rol permite; todo acceso queda registrado.
 
@@ -126,11 +127,11 @@ Cada funcionario ve sólo lo que su rol permite; todo acceso queda registrado.
 |---|---|---|
 | Secretaría | Crear y editar matrículas y fichas, subir documentos, confirmar y anular, exportar listados; ver salud, antecedentes judiciales y notas de retiro (solo lectura) | Escribir notas de retiro, validar, ver PIE, situación familiar o medicación, administrar cuentas |
 | Dirección | Ver todo el expediente, validar matrícula y documentos, exportar, ver fichas médicas del personal y notas de retiro (solo lectura) | Crear o editar matrículas y notas de retiro, revocar autorizaciones |
-| Inspectoría | Ver el expediente y editar los datos del estudiante | Crear o confirmar matrículas, escribir notas de retiro, validar, exportar |
-| PIE | Ver datos generales, familia, PIE y documentos | Ver salud, judicial, autorizaciones, retiro o medicación; ninguna escritura |
+| Inspectoría | Ver datos generales, familia, autorizaciones, documentos, notas de retiro y situación familiar; editar General y Familia; registrar el egreso de 8º y descargar el CSV de egresados | Ver PIE, salud, medicación, judicial o la sección Actividad; crear o confirmar matrículas, escribir notas de retiro, validar o exportar |
+| PIE | Ver datos generales, familia, PIE, documentos y salud (solo lectura) | Ver judicial, autorizaciones, retiro o medicación; ninguna escritura |
 | UTP | Ver todo el expediente y exportar; escribir notas de retiro y observaciones de situación familiar; ver fichas médicas del personal | Crear matrículas, validar, revocar autorizaciones |
 | Convivencia | Ver datos generales, familia, retiro, autorizaciones y documentos; escribir notas de retiro y observaciones de situación familiar | Ver salud, PIE, judicial o medicación; crear matrículas |
-| TENS | Ver ficha de salud y medicación; registrar dosis con orden vigente (si está habilitada) | Ver PIE, judicial o autorizaciones; editar, validar o exportar |
+| TENS | Ver identidad, curso, alertas de salud, medicación y contactos en el panel de Enfermería; registrar atenciones y dosis con orden vigente; corregir el motivo y el tratamiento de sus propias atenciones | Entrar a Certificados o Alertas de vencimiento; ver PIE, judicial, autorizaciones o retiro; editar el expediente, validar o exportar |
 | Docente | Ver el listado y los datos mínimos del alumno | Ver familia, salud, retiro, PIE, judicial, autorizaciones, documentos o medicación |
 | Administración TI | Crear y gestionar cuentas y roles, revisar la auditoría | Ver fichas de alumnos o datos clínicos |
 
@@ -140,11 +141,12 @@ Cada funcionario ve sólo lo que su rol permite; todo acceso queda registrado.
 
 | # | Qué | Para qué | Quién |
 |---|---|---|---|
-| 1 | Protocolo TENS aprobado y firmado | Habilitar el registro de dosis con respaldo | Dirección |
+| 1 | Firma del protocolo TENS | Respaldar el registro de dosis y la corrección de atenciones | Dirección |
 | 2 | Ficha médica oficial del personal, por secciones | Completar el módulo 06 | Dirección / UTP |
 | 3 | Textos definitivos de autorizaciones (imagen y convivencia) | Reemplazar el texto «pendiente de aprobación» | Dirección |
 | 4 | Dato identificatorio del colegio para el membrete | Certificado de alumno regular | Dirección |
 | 5 | Usuarios reales y sus roles (o el listado de funcionarios) | Cargar cuentas y permisos en la base del colegio | Dirección / Secretaría |
+| 6 | Texto exacto y firma de la constancia de egreso | Quitar la marca «provisional» del PDF | Dirección |
 
 ---
 
@@ -155,16 +157,18 @@ Cada funcionario ve sólo lo que su rol permite; todo acceso queda registrado.
 | Entregable | Estado | Qué falta |
 |---|---|---|
 | Manual de uso (Secretaría y Dirección) | **Listo** | `documentacion/manual-usuarios/manual-usuarios.pdf` |
+| Documentación técnica | **Listo** | `documentacion/modulo-matricula/documentacion-tecnica.pdf` |
 | Documentación de base de datos | Parcial | Esquema, restricciones e índices explicados |
 | Despliegue y respaldo | Parcial | Prueba de restauración desde cero |
 | Carga de alumnos reales | Pendiente | Ejecutar la limpieza y cargar el listado del colegio |
 
 ### 8.2 Cobertura de pruebas
 
-- 215 pruebas automatizadas cubren los módulos 02, 03, 05, 06, 08 y 10.
+- 261 pruebas automatizadas cubren los módulos 02, 03, 05, 06, 08 y 10.
 - **Sin prueba automatizada:** 01 (Identity), 04 (triggers PL/pgSQL), 07
   (`UserManager`) y 09 (SQL crudo). Se probaron a mano; falta automatizarlos.
-- **Plan manual:** 14 casos pendientes, 11 de ellos de medicación TENS.
+- **Plan manual:** 14 casos pendientes, de medicación TENS y de la firma tras
+  corregir una ficha.
 
 ### 8.3 Integración con el login del colegio (SSO)
 
@@ -209,7 +213,7 @@ todo lo que se muestra es ficticio.
 
 | Fase | Contenido | Depende de |
 |---|---|---|
-| 1 | Cerrar las 5 decisiones pendientes (1, 2, 3, 6 y 8) y recibir los 5 datos | Dirección |
+| 1 | Cerrar las 5 decisiones pendientes (1, 2, 3, 6 y 8) y recibir los 6 datos | Dirección |
 | 2 | Documentación de base de datos (el manual de uso ya está listo) | Nosotros |
 | 3 | Carga de alumnos reales y prueba de restauración | Colegio + nosotros |
 | 4 | Login único con la web del colegio | Decisión 8 y saneamiento de claves |
@@ -220,10 +224,10 @@ todo lo que se muestra es ficticio.
 
 - `documentacion/modulo-matricula/documentacion-tecnica.md` — arquitectura
   completa con diagramas.
-- `docs/plan-pruebas-portal-mpaz.xlsx` — plan de pruebas con su estado.
-- `docs/decisiones-pendientes-colegio.md` — detalle de cada decisión.
-- `docs/roles-permisos-actuales.md` — matriz de permisos vigente.
-- `docs/revision-ley-21719.md` — brechas de protección de datos.
+- `documentacion/proyecto/plan-pruebas-portal-mpaz.xlsx` — plan de pruebas con su estado.
+- `documentacion/proyecto/decisiones-pendientes-colegio.md` — detalle de cada decisión.
+- `documentacion/proyecto/roles-permisos-actuales.md` — matriz de permisos vigente.
+- `documentacion/proyecto/revision-ley-21719.md` — brechas de protección de datos.
 
 ---
 

@@ -34,6 +34,10 @@ scripts/conectar-mpaz-server.bat
 scripts/conectar-servidor-mpaz.bat
 scripts/fill_informe_plan_trabajo.py
 
+# Scripts de consola personales (recordatorio de comandos) y la carga de
+# estudiantes con datos reales (Ley 21.719): no se publican.
+despliege/
+
 # Carpeta de trabajo con datos reales de alumnos (Ley 21.719):
 # nunca subir al repositorio, ni siquiera con git add -f
 datos-alumnos/

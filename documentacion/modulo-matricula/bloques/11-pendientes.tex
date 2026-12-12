@@ -11,11 +11,14 @@
   \codigo{limpiar-para-carga-manual.sql} (listo, sin ejecutar).
 \item Revisar con un usuario de cada rol que la ficha oculte salud y judicial
   a Inspectoría y a Equipo PIE, como quedó en los pasos 39 y 40.
+\item Ejecutar el paso \codigo{43} (346 comunas) en la base del colegio. Hoy la
+  tabla \codigo{comuna} tiene 6 filas: si se escribe otra comuna, el alumno
+  queda sin comuna y el portal muestra el aviso.
 \end{itemize}
 
 \subsection{Despliegue en el servidor}
 
-Aplicar los pasos \codigo{32} a \codigo{41}, la migración
+Aplicar los pasos \codigo{32} a \codigo{43}, la migración
 \codigo{AgregarSso}, la guarda de privilegios y el release actual. Respaldos
 programados y copia externa, rotación de credenciales visibles, mover la base
 a \codigo{/srv/mpaz-data} y publicación con dominio propio y Cloudflare

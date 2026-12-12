@@ -1,84 +1,81 @@
-# Documentación — Portal de Matrícula MPAZ 2027
+# Documentación — Portal de Matrícula MPAZ
 
-Dos documentos, cada uno en su carpeta y dividido en segmentos para revisar
-de a poco sin abrir archivos largos.
+Escuela Básica «Escritora Marcela Paz». Esta carpeta reúne todo lo escrito
+sobre el portal: los documentos que se entregan al colegio, los del proyecto y
+los de puesta en marcha.
 
-## `modulo-matricula/` — Documentación técnica
+Los documentos largos están divididos en bloques (`bloques/`) para revisarlos
+de a poco.
 
-Aquí vive todo lo técnico del sistema. El documento se llama **documentación
-técnica**; la carpeta conserva el nombre del proyecto.
+## Documentos que se entregan al colegio
 
-- `documentacion-tecnica.tex`: documento formal (preámbulo + `\input`).
-  Compilar con `pdflatex documentacion-tecnica.tex` (2 pasadas); el resultado
-  es `documentacion-tecnica.pdf`.
-- `bloques/`: un archivo por bloque:
-  `01-descripcion`, `02-arquitectura`, `03-base-de-datos`,
-  `04-roles-y-permisos`, `05-flujos`, `06-seguridad`, `07-despliegue`,
-  `08-pruebas-y-estado`, `09-pendientes`, `10-modulos-adicionales`
-  (módulo Auth/SSO, módulo Asistencia, web service, estructura por módulos)
-  y `11-avances-diciembre` (egreso, constancia, reportes, permisos, base
-  local y rendimiento). Corte del documento: 10-12-2026.
-- `documentacion-tecnica.md`: arquitectura 4+1 en Mermaid (escenarios, lógica,
-  procesos, desarrollo y física), más modelo de datos, estados, seguridad,
-  protección de datos (Ley 21.719) y operación. Es la fuente única de la
-  arquitectura: el bloque `02-arquitectura` remite a él.
-- `diagramas/`: los 15 diagramas renderizados en `.svg` (para PDF) y `.png`
-  (para presentaciones); las fuentes Mermaid quedan en `diagramas/fuentes/`.
-- `extraer_diagramas.py`: extrae los bloques del Markdown a `diagramas/fuentes/`.
-- `_herramientas/`: `mermaid-cli` instalado sólo para esta carpeta. No se
-  versiona: está en `.gitignore` y se recrea con `npm install`.
+| Carpeta | Documento | Para qué sirve |
+|---|---|---|
+| `modulo-matricula/` | Documentación técnica (37 páginas) | Cómo está construido el portal: arquitectura, base de datos, roles, flujos, seguridad y pruebas. |
+| `manual-usuarios/` | Manual de uso (29 páginas) | Cómo trabaja cada rol, paso por paso, con capturas. |
+| `base-de-datos/` | Documentación de la base (38 páginas) | Cada tabla, vista y función del esquema `mpaz_matricula`. |
 
-## `base-de-datos/` — Documentación de la base (10-12-2026)
+En la raíz de esta carpeta hay tres documentos de reunión:
 
-Todo el esquema `mpaz_matricula`, objeto por objeto.
+- `presentacion-colegio.md`: estado por módulo, decisiones que faltan y datos que
+  debe entregar el colegio. Es el documento de la reunión con Dirección.
+- `pendientes-colegio.tex` y `.pdf` (5 páginas): la lista de pendientes en
+  formato imprimible. Se genera con `generar_pendientes_colegio.py`.
 
-- `documentacion-base-datos.tex`: documento principal. Compilar con
-  `pdflatex` (2 pasadas); el resultado es `documentacion-base-datos.pdf`
-  (38 páginas).
-- `bloques/01-general.tex`: escrito a mano (ambientes, esquemas,
-  convenciones, permisos, retención y cómo regenerar).
-- `bloques/02-tablas.tex` y `bloques/03-programacion.tex`: **generados**. No
-  se editan a mano.
-- `generar.py`: lee el catálogo de PostgreSQL (base local en el puerto 5433)
-  y reescribe los dos bloques generados. Uso:
-  `PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres PGPASSWORD=... PGDATABASE=mpaz_matricula python generar.py`.
+## `proyecto/` — Documentos del proyecto
 
-## `manual-usuarios/` — Manual de uso (10-12-2026)
+Describen el sistema o el trato con el colegio.
 
-- `manual-usuarios.tex`: documento principal (preámbulo + `\input`).
-  Compilar con `pdflatex manual-usuarios.tex` (2 pasadas).
-- `bloques/`: un archivo por segmento (actualizado el 10-12-2026 con el
-  egreso, la constancia, la nueva firma tras corregir y los permisos de
-  salud y judicial):
-  `01-introduccion-acceso`, `02-panel`, `03-secretaria`,
-  `04-direccion-inspectoria`, `05-roles-consulta` (PIE/UTP/Convivencia/
-  Docente), `06-tens`, `07-admin-ti`,
-  `08-certificados-reportes-alertas`, `09-faq-glosario-soporte`.
-- `capturas/`: 28 capturas del portal en funcionamiento, con nombres y RUN de
-  ejemplo (Ley 19.628 y 21.719). Las 21 generales se regeneran con
-  `mpaz-matricula/pruebas-visuales/capturar-manual.mjs`; las 7 del egreso
-  (bloque, egreso registrado, constancia, reporte, casilla de nueva firma,
-  ficha de Inspectoría sin salud y CSV descargado) con
-  `capturar-egreso.mjs`. Ambas usan el portal levantado en
-  `http://localhost:5199`.
+- `SRS_Escuela_Marcela_Paz.md` y `Documento 1 — SRS … .docx`: especificación de
+  requisitos. Borrador histórico del 15-10-2026; el alcance vigente está en la
+  documentación técnica.
+- `roles-permisos-actuales.md`: matriz de permisos vigente, rol por rol.
+- `revision-legal-portal-mpaz.md`: marco legal completo, con 14 hallazgos.
+- `revision-ley-21719.md`: detalle de la Ley 21.719.
+- `politica-retencion-datos.md`: reglas R1 a R12 de conservación y borrado.
+- `decisiones-pendientes-colegio.md`: lo que falta que decida el colegio.
+- `checklist-portal-matricula-modulo-3.md`: avance por requisito, MAT-01 a MAT-19.
+- `design-system.md`: colores, tipografía, componentes y estados visuales.
+- `diagrama-relacional.md`: borrador del modelo de datos.
+- `plan-limpieza-y-recarga-2027.md`: limpieza y recarga de alumnos. Planificado.
+- `plan-pruebas-portal-mpaz.xlsx` y `generar_plan_pruebas.py`: plan de pruebas y
+  el script que lo genera.
+- `protocolo-medicacion-preguntas-TENS-direccion.docx`: protocolo de medicación
+  aprobado el 10-12-2026.
+- `fuente-escuela/`: requerimientos y ficha 2026 que entregó el colegio, más los
+  logos de la marca.
 
-## `cierre-portal-matricula` — Acta de cierre (3-12-2026)
+## `operacion/` — Puesta en marcha
 
-Documento para la reunión con el colegio: qué se verificó y con qué evidencia,
-las 10 decisiones por responder (con espacio para escribir la respuesta), los
-documentos que debe entregar el colegio, el trabajo pendiente con criterio de
-aceptación, la puesta en marcha y las firmas.
+- `deployment.md`: distribución, software, Cloudflare y respaldos.
+- `migracion-servidor-runbook.md`: pasos de la migración al servidor.
+- `ficha-servidor-mpaz-server.md`: hardware y estado de `mpaz-server`.
+- `migracion-base-local-preparacion.md`: paso de Neon a PostgreSQL local.
+- `respuesta-ti-cloudflare.md`: respuestas al equipo TI del colegio.
 
-- `cierre-portal-matricula.md`: versión para llevar y anotar (checklists y tablas
-  en blanco).
-- `cierre-portal-matricula.tex` + `.pdf`: misma acta en formato imprimible con la
-  paleta institucional. Se compila con `pdflatex cierre-portal-matricula.tex`
-  (2 pasadas) desde esta carpeta.
+## Cómo se compila un PDF
 
-## `presentacion-colegio.md`
+Cada documento es un `.tex` con un `bloques/` al lado. Compile dos veces desde
+la carpeta del documento:
 
-Documento de presentación para Dirección: estado por módulo, decisiones
-pendientes y datos que debe entregar el colegio.
+```bash
+cd documentacion/modulo-matricula
+pdflatex documentacion-tecnica.tex
+pdflatex documentacion-tecnica.tex
+```
 
-Supuestos a confirmar con el colegio: matriz final, protocolo TENS, textos
-legales y Ley 21.719, quién formaliza, registro público, borrado de `mpaz_web`.
+Los bloques `base-de-datos/bloques/02-tablas.tex` y `03-programacion.tex` son
+generados por `base-de-datos/generar.py`: no se editan a mano. El script lee el
+catálogo de PostgreSQL y los reescribe.
+
+`modulo-matricula/documentacion-tecnica.md` es la fuente de la arquitectura y de
+los diagramas. Los diagramas se extraen con `extraer_diagramas.py` y quedan en
+`modulo-matricula/diagramas/`.
+
+## Reglas de esta carpeta
+
+- Los archivos de compilación (`.aux`, `.log`, `.out`, `.toc`, `.lof`, `.lot`)
+  no se versionan. Están en `.gitignore`.
+- Las capturas del manual usan datos de ejemplo, no de alumnos reales.
+- `modulo-matricula/_herramientas/` (mermaid-cli) es local y tampoco se versiona:
+  se recrea con `npm install`.

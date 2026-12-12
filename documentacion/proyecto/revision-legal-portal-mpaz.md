@@ -1,7 +1,7 @@
 # Revisión legal del Portal de Matrícula MPAZ
 
 **Corte: 29-11-2026 · Revisión interna del equipo, no asesoría jurídica.**
-Este documento amplía `docs/revision-ley-21719.md`: aquel mira sólo la Ley 21.719;
+Este documento amplía `documentacion/proyecto/revision-ley-21719.md`: aquel mira sólo la Ley 21.719;
 éste cubre **todo el marco que toca al portal** y lo cruza con lo que el sistema
 guarda y expone hoy.
 
@@ -108,7 +108,7 @@ documentada en ninguna parte.
 
 ## 4. Hallazgos
 
-Severidad según el mismo criterio de `docs/auditorias/01-auditoria-seguridad.md`:
+Severidad según el mismo criterio de la auditoría de seguridad interna:
 crítico = expone datos sensibles o deja el tratamiento sin base legal; alto =
 incumple una obligación exigible; medio = debilidad que agrava el riesgo; bajo =
 mejora recomendada.
