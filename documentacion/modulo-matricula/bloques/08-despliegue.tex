@@ -4,10 +4,9 @@
 
 \codigo{dotnet build MarcelaPaz.Matriculas.slnx -c Release} y
 \codigo{dotnet run} con la app en \codigo{http://localhost:5195} (puerto de
-\codigo{launchSettings.json}; se cambia con \codigo{--urls}). Desde el
-10-12-2026 el desarrollo usa la base local: clúster PostgreSQL 18 en
-\codigo{127.0.0.1:5433}, base \codigo{mpaz\_matricula}, con el rol
-\codigo{mpaz\_app}. Los datos viven en
+\codigo{launchSettings.json}; se cambia con \codigo{--urls}). El desarrollo usa
+la base local: clúster PostgreSQL 18 en \codigo{127.0.0.1:5433}, base
+\codigo{mpaz\_matricula}, con el rol \codigo{mpaz\_app}. Los datos viven en
 \codigo{\%LOCALAPPDATA\%\textbackslash{}mpaz-postgres} y las credenciales en
 texto plano fuera del repositorio. Las cadenas se cambian en user-secrets
 (\codigo{ConnectionStrings:Default}, \codigo{ConnectionStrings:Auth},
@@ -17,14 +16,14 @@ texto plano fuera del repositorio. Las cadenas se cambian en user-secrets
 
 Ubuntu 24.04 con runtime ASP.NET Core 10 (10.0.14) y PostgreSQL 16 (16.15)
 instalados desde los repositorios de Ubuntu, sin SDK ni Docker. Release
-inmutable en \codigo{/opt/mpaz-matriculas/releases/<fecha>} con enlace
+inmutable en \codigo{/opt/\allowbreak mpaz-matriculas/\allowbreak releases/<fecha>} con enlace
 \codigo{current}; usuario de sistema \codigo{mpaz-matriculas} sin login ni
 \codigo{sudo}; configuración en \codigo{/etc/mpaz-matriculas/}; claves en
 \codigo{/var/lib/mpaz-matriculas/keys/}. La app escucha solo en
 \codigo{127.0.0.1:5100} (servicio de vista temporal) y no toca nginx,
 \codigo{mpaz-rfid} ni \codigo{cloudflared}. La base de datos vive en
 \codigo{/var/lib/postgresql/16/main} (pendiente moverla a
-\codigo{/srv/mpaz-data}).
+\codigo{/srv/mpaz-data}), con los pasos 32 a 42 sin aplicar.
 
 Publicación con \codigo{scripts/publicar-paquete.sh}: genera un \codigo{.tar.gz}
 framework-dependent para \codigo{linux-x64} con SHA-256, sin
@@ -35,9 +34,8 @@ framework-dependent para \codigo{linux-x64} con SHA-256, sin
 El portal está publicado en \codigo{https://matricula.empaz.cl}, con túnel de
 Cloudflare hacia \codigo{127.0.0.1:5100} del servidor. La aplicación escribe
 en Neon (base \codigo{mpaz}) y los permisos del esquema están aplicados ahí:
-pasos 32 a 40 el 10-12-2026. En el servidor del colegio esos pasos siguen
-pendientes, porque aplican a la base local del colegio y el corte de base
-está en pausa.
+pasos 32 a 42. En el servidor del colegio esos pasos siguen pendientes,
+porque aplican a la base local del colegio y el corte de base está en pausa.
 
 \subsection{Docker (entrega final)}
 
@@ -46,21 +44,21 @@ runtime ASP.NET 10), compose con app + PostgreSQL 16, scripts
 \codigo{db-init/} en orden \codigo{00} $\rightarrow$ \codigo{06} y
 \codigo{.env.example}. La app queda en \codigo{http://127.0.0.1:5101} y
 \codigo{ALLOWED\_HOSTS} es obligatorio (no se acepta \codigo{*}). La imagen
-aún no se construyó: Docker estaba en instalación al redactar este bloque.
+todavía no se construyó.
 
 \subsection{Respaldos}
 
 Respaldo y restauración probados el 17-11-2026 en copia local
 (\codigo{artifacts/respaldo/}): volcado \codigo{pg\_dump} restaurado en
 PostgreSQL local vía SQL plano (las sentencias \codigo{pg\_attver} no las
-reconoce la versión local). Queda pendiente respaldo programado, copia
-externa cifrada y prueba de restauración en el servidor.
+reconoce la versión local). Falta respaldo programado, copia externa cifrada
+y prueba de restauración en el servidor.
 
-Desde el 10-12-2026 hay además una copia versionada de la estructura, sin
-datos ni claves: \codigo{database/esquema-completo/mpaz\_matricula-esquema.sql},
-generada con \codigo{pg\_dump --schema-only --no-owner --no-privileges
---no-tablespaces}. Es la foto del esquema que se usa para reconstruir una
-base vacía y para revisar cambios.
+Hay además una copia versionada de la estructura, sin datos ni claves:
+\codigo{database/\allowbreak esquema-completo/\allowbreak mpaz\_matricula-esquema.sql}, generada con
+\codigo{pg\_dump --schema-only --no-owner --no-privileges --no-tablespaces}.
+Es la foto del esquema que se usa para reconstruir una base vacía y para
+revisar cambios.
 
 \clearpage
 \subsection{Diagrama de operación}

@@ -27,8 +27,9 @@ TENS & Lee GENERAL/FAMILIA/SALUD/MEDICACION/DOCUMENTOS; crea dosis
   (\codigo{MEDICACION:CREAR}).\\
 UTP & Lee todas las áreas, incluidos salud, medicación y judicial; exporta.
   Sin escritura salvo notas de retiro y situación familiar.\\
-CONVIVENCIA & Solo lee GENERAL/FAMILIA/RETIRO/AUTORIZACIONES/DOCUMENTOS
-  (sin salud, PIE, judicial ni medicación).\\
+CONVIVENCIA & Solo lee GENERAL/\allowbreak FAMILIA/\allowbreak RETIRO/
+  AUTORIZACIONES/\allowbreak DOCUMENTOS (sin salud, PIE, judicial ni
+  medicación).\\
 DOCENTE & Solo \codigo{GENERAL:LEER}: datos mínimos (identificación, curso,
   estado).\\
 ADMIN\_TI & \codigo{ADMIN:ADMINISTRAR/LEER} y \codigo{AUDITORIA:LEER};
@@ -50,20 +51,14 @@ UTP & leer, crear, editar & leer & leer\\
 INSPECTORIA & — & — & —\\
 EQUIPO\_PIE & leer & — & —\\
 TENS & leer, validar & leer, validar, administrar & —\\
-CONVIVENCIA y DOCENTE & — & — & —\\
+CONVIVENCIA & — & — & —\\
+DOCENTE & — & — & —\\
 \bottomrule
 \end{longtable}
-
-\subsection{El egreso tiene permiso propio}
-
-El área \codigo{EGRESO} (paso 34) separa el egreso del resto del expediente:
-Secretaría, Inspectoría y Dirección registran, corrigen y anulan; la
-constancia se emite con \codigo{EGRESO:CREAR}. Ver el reporte pide
-\codigo{EGRESO:LEER}; descargar su CSV pide \codigo{EGRESO:EXPORTAR}, que
-tienen Secretaría y Dirección (paso 38) e Inspectoría (paso 41).
 
 \nota{El colegio confirmó la matriz del área de matrícula el 26-11-2026 y el
 reparto de salud, medicación y judicial el 10-12-2026. Falta cargar esa
 matriz en la base del colegio, tomando un respaldo de \codigo{rol\_permiso}
-antes. La matriz completa, rol por rol, está en
+antes. La matriz completa, área por área y sección por sección, está en el
+anexo A; el detalle por pantalla, en
 \path{docs/roles-permisos-actuales.md}.}

@@ -1,14 +1,17 @@
 % Documentación técnica — Portal de Matrícula MPAZ 2027
-% Estructura por bloques: cada bloque es un archivo en bloques/ e se incluye
+% Estructura por bloques: cada bloque es un archivo en bloques/ y se incluye
 % con \input. Compilar: pdflatex documentacion-tecnica.tex (2 pasadas).
-% Bloques: 01 descripcion, 02 arquitectura, 03 base de datos,
-% 04 roles y permisos, 05 flujos, 06 seguridad, 07 despliegue y operacion,
-% 08 pruebas y estado, 09 pendientes, 10 modulos adicionales.
+% Bloques: 01 descripción, 02 arquitectura, 03 base de datos,
+% 04 roles y permisos, 05 flujos, 06 egreso y constancia, 07 seguridad,
+% 08 despliegue y operación, 09 pruebas y estado, 10 módulos adicionales,
+% 11 pendientes, 12 anexo de matriz de permisos.
 \documentclass[11pt,a4paper]{article}
 \usepackage[spanish,es-tabla]{babel}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
+% Libertinus: serif legible para el texto, sans para los títulos y mono para
+% el código. Reemplaza a Latin Modern, que se lee más apretado en pantalla.
+\usepackage[mono=true]{libertinus}
 \usepackage{microtype}
 \usepackage{geometry}
 \usepackage{array}
@@ -17,12 +20,13 @@
 \usepackage{enumitem}
 \usepackage{fancyhdr}
 \usepackage{graphicx}
+\usepackage{float}
 \usepackage{xcolor}
 \usepackage{titlesec}
 \usepackage{hyperref}
-\geometry{margin=2.5cm}
+\geometry{margin=2.5cm,top=2.6cm,bottom=2.6cm,headheight=14pt}
+\linespread{1.08}
 
-% Paleta institucional
 % Paleta institucional, la misma del portal (wwwroot/css): azul #0F2537,
 % ámbar #F59E0B, gris #5C6470 y borde #E2E5EA.
 \definecolor{mpazAzul}{HTML}{0F2537}
@@ -33,32 +37,37 @@
 
 \hypersetup{colorlinks=true,linkcolor=mpazAzul,urlcolor=mpazAzul,citecolor=mpazAzul,
   pdftitle={Portal de Matrícula MPAZ 2027 — Documentación técnica},
-  pdfauthor={Escuela Escritora Marcela Paz}}
+  pdfauthor={Escuela Escritora Marcela Paz},
+  pdfsubject={Documentación técnica del portal de matrícula}}
 
 % Encabezado y pie (mismo estilo que el manual de usuarios)
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{mpazGris}MPAZ 2027 · Portal de Matrícula}
-\fancyhead[R]{\small\color{mpazGris}Documentación técnica}
-\fancyfoot[C]{\small\color{mpazGris}\thepage}
+\fancyhead[L]{\small\sffamily\color{mpazGris}MPAZ 2027 · Portal de Matrícula}
+\fancyhead[R]{\small\sffamily\color{mpazGris}Documentación técnica}
+\fancyfoot[C]{\small\sffamily\color{mpazGris}\thepage}
 \renewcommand{\headrulewidth}{0.7pt}
 \renewcommand{\headrule}{{\color{mpazDorado}\hrule width\headwidth height\headrulewidth}}
 
-% Títulos
+% Títulos en sans para separarlos del texto y guiar la lectura.
 \titleformat{\section}
-  {\Large\bfseries\color{mpazAzul}}{\thesection.}{0.6em}{}
+  {\Large\sffamily\bfseries\color{mpazAzul}}{\thesection.}{0.6em}{}
   [{\color{mpazDorado}\titlerule[0.8pt]}]
 \titleformat{\subsection}
-  {\large\bfseries\color{mpazAzul}}{\thesubsection}{0.6em}{}
-\titlespacing*{\section}{0pt}{1.6em}{0.8em}
-\titlespacing*{\subsection}{0pt}{1.2em}{0.4em}
+  {\large\sffamily\bfseries\color{mpazAzul}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+  {\normalsize\sffamily\bfseries\color{mpazAzul}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.9em}
+\titlespacing*{\subsection}{0pt}{1.3em}{0.5em}
+\titlespacing*{\subsubsection}{0pt}{1em}{0.3em}
 
-\setlength{\parskip}{0.5em}
+\setlength{\parskip}{0.6em}
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{2em}
-\renewcommand{\arraystretch}{1.2}
+\tolerance=1000
+\renewcommand{\arraystretch}{1.25}
 
-% Código en línea: tipografía monoespaciada con color sobrio.
+% Código en línea: monoespaciado de la misma familia, con color sobrio.
 \newcommand{\codigo}[1]{\texttt{\color{mpazAzul}#1}}
 
 % Cajas de nota y de pendiente (robustas, sin paquetes extra).
@@ -93,22 +102,28 @@
 \begin{document}
 \thispagestyle{empty}
 \begin{center}
-\vspace*{2cm}
+\vspace*{2.2cm}
 \IfFileExists{../../mpaz-matricula/MarcelaPaz.Web/wwwroot/images/logo-mpaz-con-lema.png}{%
   \includegraphics[width=0.18\textwidth]{../../mpaz-matricula/MarcelaPaz.Web/wwwroot/images/logo-mpaz-con-lema.png}\par}{}
-\vspace{1em}
-{\Huge\bfseries\color{mpazAzul} Portal de Matrícula\par}
-\vspace{0.4em}
-{\large\color{mpazGris} Escuela Escritora Marcela Paz 2027\par}
-{\large\color{mpazGris} Documentación técnica\par}
-\vspace{0.6em}
+\vspace{1.2em}
+{\Huge\sffamily\bfseries\color{mpazAzul} Portal de Matrícula\par}
+\vspace{0.5em}
+{\large\sffamily\color{mpazGris} Documentación técnica\par}
+\vspace{1.2em}
 {\color{mpazDorado}\rule{0.3\textwidth}{1.2pt}}\par
-\vspace{0.8em}
-Escuela MPAZ\par
-2026
+\vspace{1.2em}
+{\large Escuela Básica Escritora Marcela Paz\par}
+{\large Año escolar 2027\par}
+\vfill
+{\normalsize\color{mpazGris} Versión 2.0\par}
+{\normalsize\color{mpazGris} Actualizada el 12 de diciembre de 2026\par}
+\vspace{1.5cm}
 \end{center}
 \newpage
+\begingroup
+\setlength{\parskip}{0.25em}% índice más compacto, sin saltos de página vacíos
 \tableofcontents
+\endgroup
 \newpage
 \listoffigures
 \newpage
@@ -118,11 +133,12 @@ Escuela MPAZ\par
 \input{bloques/03-base-de-datos}
 \input{bloques/04-roles-y-permisos}
 \input{bloques/05-flujos}
-\input{bloques/06-seguridad}
-\input{bloques/07-despliegue}
-\input{bloques/08-pruebas-y-estado}
-\input{bloques/09-pendientes}
+\input{bloques/06-egreso-y-constancia}
+\input{bloques/07-seguridad}
+\input{bloques/08-despliegue}
+\input{bloques/09-pruebas-y-estado}
 \input{bloques/10-modulos-adicionales}
-\input{bloques/11-avances-diciembre}
+\input{bloques/11-pendientes}
+\input{bloques/12-anexo-matriz-permisos}
 
 \end{document}

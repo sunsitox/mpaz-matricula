@@ -26,7 +26,13 @@ desde el borrador. La corrección crea una versión nueva con motivo y deja la
 anterior \codigo{REEMPLAZADA} sin tocar el documento firmado. La descarga
 queda registrada como \codigo{DESCARGAR}. La ficha está pensada para una sola
 hoja e idealmente se imprime en tamaño carta (8,5 $\times$ 11 pulgadas) a
-escala 100\%, sin ajustar a la página.
+escala 100\,\%, sin ajustar a la página.
+
+Al corregir una ficha ya firmada, el paso 8 ofrece la casilla «Este cambio
+exige nueva firma del apoderado». Con la casilla, la matrícula vuelve a
+\codigo{FICHA\_GENERADA} para firmarla de nuevo; sin ella, la firma se
+mantiene. La regla vive en \codigo{RegistroFicha.EstadoTrasCorreccion} y tiene
+cinco casos de prueba.
 
 \subsection{Expediente documental}
 
@@ -50,11 +56,33 @@ programada corre cada 15 minutos. Los reportes (\codigo{ReportesController})
 exportan CSV de matrículas y faltantes con permiso EXPORTAR y descarga
 auditada.
 
+\subsection{Medicación}
+
+El módulo registra prescripción, dosis y libro TENS con disparadores en la
+base. TENS registra la dosis con \codigo{MEDICACION:CREAR}, solo si
+\codigo{Medicacion:Habilitada} está activo, la orden médica está vigente y la
+autorización de medicación está otorgada. La columna
+\codigo{autoriza\_paracetamol} salió del DDL: el dato vive en la ficha como
+campo \codigo{AutorizaParacetamol} (paso 6 del asistente) y en
+\codigo{datos\_snapshot}; la orden médica real va en la prescripción.
+
+Cada corrección de una atención conserva la versión previa: solo el TENS
+activo que la registró puede corregirla, y la corrección queda enlazada al
+registro original (paso 42).
+
+\subsection{Notas de retiro y situación familiar}
+
+Las notas de retiro las escriben Secretaría, UTP y Convivencia
+(\codigo{RETIRO:CREAR} o \codigo{RETIRO:EDITAR}) y las lee quien tenga
+\codigo{RETIRO:LEER}. Las observaciones de situación familiar están separadas
+del área de salud: las registran UTP y Convivencia y las ven además PIE,
+Inspectoría y Dirección, por regla de rol.
+
 \subsection{Cuentas}
 
 ADMIN\_TI crea, activa, desactiva, cierra rol, restablece contraseña (clave
 temporal de un solo uso con cierre de sesiones) y desbloquea cuentas desde
-\codigo{FuncionariosController}.
+\codigo{FuncionariosController}. No tiene acceso al expediente de alumnos.
 
 \clearpage
 \subsection{Diagramas de los procesos}

@@ -1,9 +1,9 @@
 # Roles y permisos actuales del portal · Matrícula MPAZ
 
-**07-12-2026 (actualizado).** Describe lo que el sistema permite **hoy** con la
+**12-12-2026 (actualizado).** Describe lo que el sistema permite **hoy** con la
 matriz cargada en la base de desarrollo (`mpaz_matricula`, Neon) y escrita en
-el repositorio (`docker/db-init/04-datos-gestion-expediente.sql` y
-`database/modulos/matricula/pasos/24-retiro-utp-convivencia.sql`).
+el repositorio (`database/modulos/matricula/pasos/`, últimos pasos 38 a 41).
+La versión resumida está en el anexo A de la documentación técnica.
 
 ## 1. Cómo funciona el permiso
 
@@ -44,7 +44,12 @@ el repositorio (`docker/db-init/04-datos-gestion-expediente.sql` y
 | Reportes en pantalla | `GENERAL:EXPORTAR` (el código exige exportar para abrir el reporte) |
 | Reportes en CSV | `GENERAL:EXPORTAR` o `DOCUMENTOS:EXPORTAR` |
 | Reporte de faltantes documentales | `DOCUMENTOS:LEER` |
-| Alertas de vencimiento | `AUTORIZACIONES:LEER` y/o `MEDICACION:LEER` |
+| Alertas de vencimiento | `AUTORIZACIONES:LEER` y/o `MEDICACION:LEER` (solo Secretaría y Dirección) |
+| Certificados (`/Certificados`) | `DOCUMENTOS:LEER` (TENS no entra) |
+| Enfermería (`/Enfermeria`, panel TENS) | `MEDICACION:LEER` (solo TENS y UTP) |
+| Descarga de la ficha de matrícula, comprobante y versión | `DESCARGAMATRICULA` (Secretaría, Dirección, Inspectoría, UTP, Convivencia) |
+| Botón Reportes de estudiantes | `GENERAL:EXPORTAR` o rol Convivencia |
+| Reporte de egresados en pantalla y CSV | `EGRESO:LEER` / `EGRESO:EXPORTAR` |
 | Cuentas de funcionarios (`/admin/funcionarios`) | `ADMIN:ADMINISTRAR` |
 | Actividad y auditoría (`/Home/Actividad`) | `AUDITORIA:LEER` (Secretaría, Dirección, Inspectoría y Administración TI) |
 | Año escolar (`/Configuracion`, activar año) | roles `SECRETARIA` o `DIRECCION` (por nombre de rol, no por permiso) |
@@ -61,16 +66,20 @@ Leyenda: **L** = leer · **C** = crear · **E** = editar · **V** = validar ·
 | Familia | L C E | L | L E | L | L | L | L | — | — |
 | **Retiro** | **L** | **L** | **L** | — | **L C E** | **L C E** | — | — | — |
 | Salud | L C E | L | — | L | L | — | L | — | — |
-| PIE | — | L | L | L | L | — | — | — | — |
+| PIE | — | L | —* | L | L | — | — | — | — |
 | Judicial | L C E | L | — | — | L | — | — | — | — |
 | Autorizaciones | L C E | L V | L | — | L | L | — | — | — |
-| **Situación familiar** | — | **L** | — | — | **L C E** | **L C E** | — | — | — |
+| **Situación familiar** | — | **L** | **L*** | **L*** | **L C E** | **L C E** | — | — | — |
 | Documentos | L C E X | L V X | L | L | L X | L | L | — | — |
 | Medicación | — | L | — | — | L | — | L C | — | — |
 | Administración | — | — | — | — | — | — | — | — | L A |
-| Auditoría | L | L | L | — | — | — | — | — | L |
+| Auditoría | L | L | —* | — | —* | —* | — | — | L |
 | **Fichas médicas del personal** | — | **Sí** | — | — | **Sí** | — | — | — | — |
 | **Egreso de 8º básico** | **L C E X** | **L C E X** | **L C E X** | — | — | — | — | — | — |
+
+El asterisco marca una sección que el portal **oculta** aunque la tabla de
+permisos conserve la fila: las reglas por rol viven en
+`Seguridad/AccesoSecciones.cs`.
 
 Notas: el área `RETIRO` cubre notas de retiro (orden de alejamiento, retiro
 autorizado/no autorizado) y retiro autorizado. La columna *Fichas médicas del
@@ -82,11 +91,11 @@ personal* es por nombre de rol (UTP y Dirección), no por permiso de área.
 | --- | --- | --- |
 | **Secretaría / matrícula** | Crear alumnos y matrículas, capturar y editar los pasos de la ficha, subir documentos, revocar autorizaciones, confirmar y anular, exportar matrículas y CSV, ver salud, antecedentes judiciales, **notas de retiro (solo lectura)** y la actividad del sistema | Escribir notas de retiro, validar, validar documentación, ver PIE, situación familiar o medicación, administrar cuentas, ver fichas médicas del personal |
 | **Dirección** | Ver todo el expediente (salud, PIE, judicial, medicación, situación familiar), validar matrícula/autorizaciones/documentación, exportar, ver fichas médicas del personal y **notas de retiro (solo lectura)** | Crear o editar matrículas y notas de retiro; registrar firma; revocar autorizaciones |
-| **Inspectoría** | Ver los datos del estudiante (General, Familia), PIE, autorizaciones, documentos y notas de retiro (solo lectura); editar General y Familia | Ver salud, medicación o judicial (se le quitaron el 10-12-2026); crear/confirmar matrículas, escribir notas de retiro, validar el resto del expediente, revocar autorizaciones. Desde el paso 41 **registra el egreso de 8º y descarga el CSV de egresados** |
-| **Equipo PIE** | Ver datos generales, familia, PIE, documentos y **salud** (solo lectura desde el 10-12-2026) | Ver judicial, autorizaciones, retiro, situación familiar o el libro de medicación; cualquier escritura |
+| **Inspectoría** | Ver los datos del estudiante (General, Familia), autorizaciones, documentos, notas de retiro y situación familiar (solo lectura); editar General y Familia; **registrar el egreso de 8º y descargar el CSV de egresados** | Ver PIE, salud, medicación, judicial o la sección Actividad (se le quitaron el 10-12-2026); crear/confirmar matrículas, escribir notas de retiro, validar el resto del expediente, revocar autorizaciones |
+| **Equipo PIE** | Ver datos generales, familia, PIE, documentos, **salud** y situación familiar (solo lectura desde el 10-12-2026) | Ver judicial, autorizaciones, retiro o el libro de medicación; cualquier escritura |
 | **UTP** | Ver todo el expediente y exportar, **registrar y editar notas de retiro**, **ver/crear/editar observaciones de situación familiar**, ver fichas médicas del personal | Crear/eliminar matrículas, validar institucionalmente, revocar autorizaciones |
 | **Convivencia Escolar** | Ver datos generales, familia, retiro, autorizaciones, documentos y situación familiar; **registrar y editar notas de retiro y observaciones de situación familiar** | Ver salud, PIE, judicial o medicación; crear matrículas o revocar autorizaciones |
-| **TENS** | Ver datos generales, familia, salud, medicación y documentos; registrar dosis **si** la medicación está habilitada | Ver PIE, judicial, autorizaciones o retiro; editar, validar o exportar; crear/confirmar matrículas |
+| **TENS** | Ver datos generales, familia, salud, medicación y documentos del expediente. Con medicación habilitada, registrar dosis y atenciones y corregir el motivo y tratamiento de sus propias atenciones | Entrar a Certificados o Alertas de vencimiento; ver PIE, judicial, autorizaciones o retiro; editar el expediente, validar o exportar; crear/confirmar matrículas |
 | **Docente** | Ver solo el listado y los datos mínimos del alumno (identificación, curso, estado) | Ver familia, salud, retiro, PIE, judicial, autorizaciones, documentos, situación familiar o medicación |
 | **Administración TI** | Gestionar cuentas de funcionarios, roles y consultar auditoría | Entrar al listado o a la ficha de alumnos; ver datos clínicos |
 

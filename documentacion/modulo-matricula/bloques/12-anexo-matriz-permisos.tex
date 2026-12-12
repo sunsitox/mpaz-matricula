@@ -1,0 +1,96 @@
+\clearpage
+\section*{Anexo A. Matriz de permisos}
+\addcontentsline{toc}{section}{Anexo A. Matriz de permisos}
+
+Esta matriz muestra el acceso efectivo del portal al 12-12-2026. Las filas son
+las áreas de permiso guardadas en \codigo{rol\_permiso} y las columnas, los
+nueve roles. Las secciones que no son un área propia (certificados, alertas,
+enfermería, actividad, fichas médicas del personal y descarga de la ficha de
+matrícula) están en la segunda tabla.
+
+\textbf{Leyenda:} L = leer, C = crear, E = editar, V = validar,
+X = exportar, A = administrar, --- = sin acceso. Una celda con varios
+códigos acumula esas acciones. Un asterisco remite a las notas del final.
+
+\subsection*{A.1 Acciones por área y rol}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{0.17\textwidth}*{9}{p{0.078\textwidth}}@{}}
+\toprule
+\textbf{Área} & \textbf{SEC} & \textbf{DIR} & \textbf{INS} & \textbf{PIE} &
+\textbf{UTP} & \textbf{CONV} & \textbf{TENS} & \textbf{DOC} & \textbf{TI}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Área} & \textbf{SEC} & \textbf{DIR} & \textbf{INS} & \textbf{PIE} &
+\textbf{UTP} & \textbf{CONV} & \textbf{TENS} & \textbf{DOC} & \textbf{TI}\\
+\midrule
+\endhead
+General          & L C E X & L V X & L E   & L     & L X   & L     & L  & L & ---\\
+Familia          & L C E   & L     & L E   & L     & L     & L     & L  & --- & ---\\
+Retiro           & L       & L     & L     & ---   & L C E & L C E & --- & --- & ---\\
+Salud            & L C E   & L     & ---   & L     & L C E & ---   & L  & --- & ---\\
+PIE              & ---     & L     & ---*  & L     & L     & ---   & --- & --- & ---\\
+Judicial         & L C E   & L     & ---   & ---   & L     & ---   & --- & --- & ---\\
+Autorizaciones   & L C E   & L V   & L     & ---   & L E   & L E   & --- & --- & ---\\
+Medicación       & ---     & L     & ---   & ---   & L     & ---   & L C & --- & ---\\
+Documentos       & L C E X & L V X & L     & L     & L X   & L     & L  & --- & ---\\
+Situación familiar & ---   & L     & L*    & L*    & L C E & L C E & --- & --- & ---\\
+Auditoría        & L       & L     & ---*  & ---   & ---*  & ---*  & --- & --- & L\\
+Administración   & ---     & ---   & ---   & ---   & ---   & ---   & --- & --- & A\\
+Egreso de 8º     & L C E X & L C E X & L C E X & --- & --- & --- & --- & --- & ---\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\subsection*{A.2 Secciones del portal por rol}
+
+\begin{center}
+\footnotesize
+\begin{longtable}{@{}p{0.26\textwidth}p{0.66\textwidth}@{}}
+\toprule
+\textbf{Sección} & \textbf{Roles que la ven}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Sección} & \textbf{Roles que la ven}\\
+\midrule
+\endhead
+Certificados & SEC, DIR, INS, PIE, UTP, CONV (exige \codigo{DOCUMENTOS:LEER}; TENS queda fuera)\\
+Alertas de vencimiento & SEC, DIR\\
+Enfermería (panel TENS) & TENS, UTP (exige \codigo{MEDICACION:LEER}; Dirección queda fuera)\\
+Actividad y auditoría & SEC, DIR, TI\\
+Fichas médicas del personal & DIR, UTP (por nombre de rol)\\
+Descarga de la ficha de matrícula & SEC, DIR, INS, UTP, CONV\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\subsection*{A.3 Notas}
+
+\begin{itemize}[leftmargin=*,itemsep=0.25em]
+\item \textbf{PIE e Inspectoría:} el portal oculta a Inspectoría el apartado de
+  PIE y el de salud, aunque la tabla de permisos conserve la fila
+  \codigo{PIE:LEER}.
+\item \textbf{Situación familiar:} la ven UTP, Convivencia, PIE, Inspectoría y
+  Dirección. PIE e Inspectoría la ven por rol, sin fila propia en
+  \codigo{rol\_permiso}. Solo UTP y Convivencia la registran.
+\item \textbf{Auditoría:} la tabla conserva \codigo{AUDITORIA:LEER} para
+  Inspectoría, UTP y Convivencia; el portal oculta la sección Actividad a esos
+  tres roles.
+\item \textbf{Alertas:} TENS, Inspectoría, Convivencia y UTP no ven el apartado,
+  aunque tengan el permiso del área.
+\item \textbf{Medicación:} TENS registra dosis solo con
+  \codigo{Medicacion:Habilitada=true}, orden vigente validada y autorización
+  otorgada.
+\item \textbf{Reglas por rol:} las restricciones marcadas con asterisco viven en
+  \codigo{Seguridad/\allowbreak AccesoSecciones.cs} y se aplican junto con la tabla de
+  permisos, no en su reemplazo.
+\end{itemize}
+
+\nota{La matriz de la base del colegio debe cargarse desde los pasos 03, 14,
+15, 17, 19, 21, 24, 25, 30, 34, 38, 39, 40 y 41, con respaldo previo de
+\codigo{rol\_permiso}. El detalle rol por rol está en
+\path{docs/roles-permisos-actuales.md}.}

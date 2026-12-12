@@ -1,6 +1,6 @@
 # Documentación técnica — Portal de Matrícula MPAZ 2027
 
-**Escuela Básica Escritora Marcela Paz** · Versión 1.0 · 27-11-2026
+**Escuela Básica Escritora Marcela Paz** · Versión 2.0 · 12-12-2026
 
 Este documento describe la arquitectura del portal con el modelo **4+1**
 (escenarios, lógica, procesos, desarrollo y física) y agrega las vistas que el
@@ -25,9 +25,9 @@ presentaciones) y las fuentes sueltas en `diagramas/fuentes/*.mmd`.
 | Tipo | Aplicación web MVC renderizada en servidor (ASP.NET Core 10) |
 | Usuarios | Funcionarios del colegio con 9 roles; el apoderado no tiene cuenta |
 | Módulos | Matrícula, expediente, documentos, salud/PIE, autorizaciones, medicación TENS, certificados, reportes, alertas, funcionarios, configuración |
-| Base de datos | PostgreSQL, un esquema `mpaz_matricula` con 27 tablas + tablas de Identity |
+| Base de datos | PostgreSQL, un esquema `mpaz_matricula` con 46 tablas + tablas de Identity |
 | Documentos | PDF generados en el servidor (QuestPDF) con folio y QR |
-| Pruebas | 213 pruebas xUnit y un plan manual de 89 casos (75 ejecutados al 27-11-2026) |
+| Pruebas | 261 pruebas xUnit y un plan manual con checklist por módulo |
 | Despliegue | Servicio systemd detrás de Cloudflare Tunnel; alternativa Docker Compose |
 
 Tres decisiones explican casi todo el diseño:
@@ -165,7 +165,7 @@ flowchart TB
 | `MarcelaPaz.Web` | Controladores, vistas, servicios de aplicación, seguridad, PDF de presentación | SQL directo ni reglas de persistencia |
 | `MarcelaPaz.Domain` | Entidades, enums, identificadores chilenos, validadores puros | Dependencias de EF o ASP.NET |
 | `MarcelaPaz.Infrastructure` | DbContext, Identity, OpenIddict, QuestPDF, elección de conexión | Lógica de pantalla |
-| `MarcelaPaz.Tests` | 213 pruebas xUnit | Código de producción |
+| `MarcelaPaz.Tests` | 261 pruebas xUnit | Código de producción |
 
 **Controladores y su responsabilidad:**
 
@@ -373,7 +373,7 @@ Responde **cómo se organiza el trabajo y qué se puede cambiar sin romper**.
 <!-- diagrama: 07-desarrollo -->
 ```mermaid
 flowchart TB
-    TST["MarcelaPaz.Tests<br/>213 pruebas xUnit"] -.->|"referencia"| WEB
+    TST["MarcelaPaz.Tests<br/>261 pruebas xUnit"] -.->|"referencia"| WEB
     WEB["MarcelaPaz.Web<br/>MVC + Razor"] --> INF["MarcelaPaz.Infrastructure<br/>EF Core, Identity, OpenIddict, PDF"]
     INF --> DOM["MarcelaPaz.Domain<br/>entidades, RUN/IPE/IPA, reglas"]
     INF --> PKG["Paquetes: Npgsql, QuestPDF,<br/>QRCoder, OpenIddict, Serilog"]
@@ -442,9 +442,9 @@ aparecen en el repositorio o en la documentación.
 
 ## 7. Modelo de datos
 
-27 tablas en `mpaz_matricula`, agrupadas por área. Se muestran en tres
+46 tablas en `mpaz_matricula`, agrupadas por área. Se muestran en tres
 diagramas —el núcleo de la matrícula, las personas y documentos, y la
-seguridad— porque uno solo de 27 tablas deja de leerse. La vista completa está
+seguridad— porque uno solo de 46 tablas deja de leerse. La vista completa está
 en `docs/diagrama-relacional.md` (borrador) y en el DDL comentado
 (`database/modulos/matricula/pasos/01-ddl-institucional.sql`).
 
@@ -785,7 +785,7 @@ Cuando el colegio apruebe los puntos 1 a 4, en el portal quedaría:
 ```mermaid
 flowchart TB
     DEV["Cambio en el código"] --> BUILD["dotnet build -c Release"]
-    BUILD --> TEST["dotnet test<br/>213 pruebas"]
+    BUILD --> TEST["dotnet test<br/>261 pruebas"]
     TEST -->|"falla"| DEV
     TEST -->|"pasa"| REL["Publicación<br/>deploy/build-release.sh"]
     REL --> SVC["systemd: reiniciar servicio"]
@@ -876,3 +876,64 @@ done
 versiona. Si no está, se puede instalar de nuevo con
 `npm install @mermaid-js/mermaid-cli` dentro de esa carpeta, o pegar cada bloque
 en [mermaid.live](https://mermaid.live).
+
+---
+
+## Anexo A. Matriz de permisos
+
+Acceso efectivo del portal al 12-12-2026. Las filas son las áreas de permiso
+de `rol_permiso` y las columnas, los nueve roles. La segunda tabla cubre las
+secciones que no son un área propia.
+
+**Leyenda:** **L** = leer · **C** = crear · **E** = editar · **V** = validar ·
+**X** = exportar · **A** = administrar · **—** = sin acceso. Un asterisco
+remite a las notas.
+
+### A.1 Acciones por área y rol
+
+| Área | SEC | DIR | INS | PIE | UTP | CONV | TENS | DOC | TI |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| General | L C E X | L V X | L E | L | L X | L | L | L | — |
+| Familia | L C E | L | L E | L | L | L | L | — | — |
+| Retiro | L | L | L | — | L C E | L C E | — | — | — |
+| Salud | L C E | L | — | L | L C E | — | L | — | — |
+| PIE | — | L | —* | L | L | — | — | — | — |
+| Judicial | L C E | L | — | — | L | — | — | — | — |
+| Autorizaciones | L C E | L V | L | — | L E | L E | — | — | — |
+| Medicación | — | L | — | — | L | — | L C | — | — |
+| Documentos | L C E X | L V X | L | L | L X | L | L | — | — |
+| Situación familiar | — | L | L* | L* | L C E | L C E | — | — | — |
+| Auditoría | L | L | —* | — | —* | —* | — | — | L |
+| Administración | — | — | — | — | — | — | — | — | A |
+| Egreso de 8º | L C E X | L C E X | L C E X | — | — | — | — | — | — |
+
+### A.2 Secciones del portal por rol
+
+| Sección | Roles que la ven |
+| --- | --- |
+| Certificados | SEC, DIR, INS, PIE, UTP, CONV (exige `DOCUMENTOS:LEER`; TENS queda fuera) |
+| Alertas de vencimiento | SEC, DIR |
+| Enfermería (panel TENS) | TENS, UTP (exige `MEDICACION:LEER`; Dirección queda fuera) |
+| Actividad y auditoría | SEC, DIR, TI |
+| Fichas médicas del personal | DIR, UTP (por nombre de rol) |
+| Descarga de la ficha de matrícula | SEC, DIR, INS, UTP, CONV |
+
+### A.3 Notas
+
+- **PIE e Inspectoría:** el portal oculta a Inspectoría el apartado de PIE y el
+  de salud, aunque la tabla conserve la fila `PIE:LEER`.
+- **Situación familiar:** la ven UTP, Convivencia, PIE, Inspectoría y Dirección.
+  PIE e Inspectoría la ven por rol, sin fila propia en `rol_permiso`. Solo UTP y
+  Convivencia la registran.
+- **Auditoría:** la tabla conserva `AUDITORIA:LEER` para Inspectoría, UTP y
+  Convivencia; el portal oculta la sección Actividad a esos tres roles.
+- **Alertas:** TENS, Inspectoría, Convivencia y UTP no ven el apartado, aunque
+  tengan el permiso del área.
+- **Medicación:** TENS registra dosis solo con `Medicacion:Habilitada=true`,
+  orden vigente validada y autorización otorgada.
+- **Reglas por rol:** las restricciones con asterisco viven en
+  `Seguridad/AccesoSecciones.cs` y se aplican junto con la tabla de permisos.
+
+> La matriz de la base del colegio debe cargarse desde los pasos 03, 14, 15,
+> 17, 19, 21, 24, 25, 30, 34, 38, 39, 40 y 41, con respaldo previo de
+> `rol_permiso`. El detalle rol por rol está en `docs/roles-permisos-actuales.md`.

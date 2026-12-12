@@ -10,8 +10,8 @@ ingreso y tras restablecimiento, antiforgery global y rate limiter de login
 la ventana es amplia porque todo el colegio comparte la misma IP pública).
 El interruptor \codigo{Seguridad:ExigirInicioSesion} (propiedad
 \codigo{ModoRevision} en \codigo{AutorizacionPorPermiso}) solo puede apagarse
-en Development: en producción el arranque falla si se intenta. Las páginas autenticadas
-envían \codigo{Cache-Control: no-store, no-cache, must-revalidate}.
+en Development: en producción el arranque falla si se intenta. Las páginas
+autenticadas envían \codigo{Cache-Control: no-store, no-cache, must-revalidate}.
 
 \subsection{Autorización y auditoría}
 
@@ -24,20 +24,32 @@ modo que \codigo{historial\_cambios} identifica al funcionario responsable.
 La fecha de firma no puede ser posterior a hoy ni anterior a la generación
 de la ficha.
 
+La tabla de permisos no basta por sí sola: el portal aplica además reglas por
+rol en \codigo{Seguridad/\allowbreak AccesoSecciones.cs}, que ocultan secciones completas
+antes de dibujarlas. La matriz efectiva está en el anexo A.
+
 \subsection{Inicio de sesión único (SSO)}
 
-Emisor OpenIddict propio (\codigo{Seguridad/EmisorSso.cs},
-\codigo{AutorizacionController}, \codigo{/connect/authorize} y
+Emisor OpenIddict propio (\codigo{Seguridad/\allowbreak EmisorSso.cs},
+\codigo{AutorizacionController}, \codigo{/connect/\allowbreak authorize} y
 \codigo{/connect/token}, scope \codigo{mpaz\_api}), migración
 \codigo{AgregarSso} en \codigo{mpaz\_auth} y prototipo de prueba
 \codigo{scripts/probar-sso.py}. El secreto SSO vive en user-secrets, fuera
 del repositorio.
 
+\subsection{Retención y conservación}
+
+La política \path{docs/politica-retencion-datos.md} tiene 12 reglas (R1 a R12),
+poda manual una vez al año y sin borrado automático. Solo se poda el resumen
+técnico de alertas (\codigo{alerta\_revision}, 24 meses); el expediente y la
+auditoría no se borran. Falta la firma de conocimiento del sostenedor y la
+designación de quién hace la poda.
+
 \subsection{Medidas parciales}
 
 Cookies/HSTS configurados en producción, pero TLS en tránsito, archivos y
 respaldos protegidos y publicación con Cloudflare Access aún no desplegados
-ni comprobados (ver bloque de despliegue).
+ni comprobados (ver el bloque de despliegue).
 
 \clearpage
 \subsection{Diagrama de defensas}

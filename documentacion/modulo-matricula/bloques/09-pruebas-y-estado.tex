@@ -8,7 +8,7 @@ formatos y firma real de archivos, alertas MAT-17, reportes CSV, anulación,
 niveles de curso, conexión viva, egreso de 8º, constancia y la firma tras
 corregir una ficha. Última corrida registrada: \textbf{261 de 261 casos
 superados} (10-12-2026), sin fallos ni omitidos, con compilación Release sin
-errores ni advertencias; el script
+errores ni advertencias. El script
 \codigo{scripts/pruebas-automatizadas.bat} corre además el JavaScript y el
 plan manual con su checklist por módulo.
 
@@ -20,11 +20,15 @@ plan manual con su checklist por módulo.
 \item Concurrencia optimista verificada en base real (versión antigua
   actualiza 0 filas).
 \item PDF desde \codigo{datos\_snapshot} descargado por HTTP
-  (\codigo{/Ficha/Version/43} y \codigo{/44}, 200 \codigo{application/pdf}).
+  (\codigo{/Ficha/\allowbreak Version/43} y \codigo{/44}, 200
+  \codigo{application/\allowbreak pdf}).
 \item Renovación al año siguiente probada por HTTP con 2028 activado
   temporalmente.
 \item Alertas probadas contra la base real: años 2026 (9 matrículas) y 2027
   (27), con una autorización temporal vencida y contador de vuelta a 0.
+\item Egreso de 8º probado sobre base local: año 2028 activado, pantalla de
+  confirmación, egreso registrado, constancia emitida y descargada, reporte y
+  CSV con la fila, y seis filas de auditoría. Los datos de prueba se borraron.
 \item Accesibilidad documentada en \codigo{docs/auditorias/} (axe/Lighthouse,
   teclado, NVDA, reflow 200\,\%, \codigo{prefers-contrast} y
   \codigo{forced-colors} sin desborde horizontal).
@@ -32,15 +36,14 @@ plan manual con su checklist por módulo.
 
 \subsection{Estado por requisito (MAT)}
 
-Cerrar el balance: MAT-01 a MAT-05 y MAT-06 a MAT-14 y MAT-16 a MAT-18
-implementados y verificados. MAT-05 (medicación TENS) está implementado
-(prescripción, registro de dosis y triggers), habilitado por orden expresa
-del 25-11-2026, y el protocolo quedó aprobado el 10-12-2026. MAT-15
-(integración Asistencia/Notas/Apoyo) tiene esquema creado y sin flujo de
-datos. Ver el detalle por ítem en
-\codigo{docs/checklist-portal-matricula-modulo-3.md}.
+MAT-01 a MAT-05, MAT-06 a MAT-14 y MAT-16 a MAT-18 están implementados y
+verificados. MAT-05 (medicación TENS) incluye prescripción, registro de dosis
+y disparadores, habilitado por orden expresa, y su protocolo está aprobado.
+MAT-15 (integración Asistencia/Notas/Apoyo) tiene el esquema creado y sin
+flujo de datos. MAT-19 (egreso de 8º) está implementado. El detalle por ítem
+está en \codigo{docs/checklist-portal-matricula-modulo-3.md}.
 
-\subsection{Rendimiento medido (10-12-2026)}
+\subsection{Rendimiento medido}
 
 Medido con la cuenta de prueba de Secretaría, cinco cargas por página, contra
 Neon y contra la base local:

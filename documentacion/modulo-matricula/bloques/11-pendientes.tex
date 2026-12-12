@@ -9,15 +9,13 @@
   y TRX-11/12/13.
 \item Cargar alumnos reales con el script
   \codigo{limpiar-para-carga-manual.sql} (listo, sin ejecutar).
-\item Probar en pantalla la corrección de una ficha firmada con y sin la
-  casilla de nueva firma; hoy está cubierta por pruebas automáticas.
 \item Revisar con un usuario de cada rol que la ficha oculte salud y judicial
   a Inspectoría y a Equipo PIE, como quedó en los pasos 39 y 40.
 \end{itemize}
 
 \subsection{Despliegue en el servidor}
 
-Aplicar los pasos \codigo{32} a \codigo{40}, la migración
+Aplicar los pasos \codigo{32} a \codigo{41}, la migración
 \codigo{AgregarSso}, la guarda de privilegios y el release actual. Respaldos
 programados y copia externa, rotación de credenciales visibles, mover la base
 a \codigo{/srv/mpaz-data} y publicación con dominio propio y Cloudflare
@@ -26,12 +24,11 @@ Access.
 \subsection{Decisiones del colegio y del equipo}
 
 Firma de conocimiento de la política de retención y designación de quién hace
-la poda anual; texto exacto de la constancia de egreso y si lleva código de
-verificación en línea; matriz final de permisos y su carga en la base del
-colegio; registro público de apoderados; revisión jurídica y cumplimiento de
-la Ley 21.719; formato ministerial y quién lo sube; identificador común con
-Asistencia (MAT-15); enlace desde la página del colegio; consumo del SSO por
-otros módulos.
+la poda anual; texto exacto de la constancia de egreso en la configuración;
+matriz final de permisos y su carga en la base del colegio; registro público
+de apoderados; revisión jurídica y cumplimiento de la Ley 21.719; formato
+ministerial y quién lo sube; identificador común con Asistencia (MAT-15);
+enlace desde la página del colegio; consumo del SSO por otros módulos.
 
 \subsection{Decisiones técnicas abiertas}
 
@@ -42,11 +39,11 @@ puede rechazar datos que hoy se aceptan o cambiar la carga.
 
 \subsection{Base principal y respaldo}
 
-Neon sigue como base principal desde el 10-12-2026. El paso al servidor del
-colegio, con Neon como respaldo, está en pausa hasta que el colegio decida
-cuánto trabajo puede perder, quién administra copias y restauración, y qué
-hace Neon en una emergencia.
+Neon es la base principal. El paso al servidor del colegio, con Neon como
+respaldo, está en pausa hasta que el colegio decida cuánto trabajo puede
+perder, quién administra copias y restauración, y qué hace Neon en una
+emergencia.
 
-\nota{Este documento se revisó contra el código el 10-12-2026. Lo descrito es
-lo que la aplicación hace hoy; los ítems pendientes no se documentan como
+\nota{Documento revisado contra el código el 12-12-2026. Lo descrito es lo que
+la aplicación hace hoy; los ítems pendientes no se documentan como
 funcionalidad existente.}

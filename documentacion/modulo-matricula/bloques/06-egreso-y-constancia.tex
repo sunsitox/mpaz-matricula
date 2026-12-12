@@ -1,0 +1,48 @@
+\section{Egreso de 8º básico y constancia}
+
+El egreso se registra desde la ficha del alumno, no desde la renovación.
+
+\subsection{Registro y corrección}
+
+\begin{itemize}[leftmargin=*,itemsep=0.2em]
+\item Botón \textbf{Registrar egreso}, visible solo si el alumno terminó 8º en
+  un año anterior, no tiene egreso vigente y la sesión tiene
+  \codigo{EGRESO:CREAR}. Se rechaza mientras curse 8º.
+\item Corrección del año y anulación con motivo obligatorio. La anulación
+  conserva la fila como historial.
+\item Repetir 8º anula solo el egreso vigente, con el motivo «El estudiante
+  repite 8º básico».
+\item Historial de egresos anulados en la ficha: año, registro, anulación,
+  quién y motivo.
+\item Área de permiso \codigo{EGRESO} y auditoría en
+  \codigo{egreso\_estudiante} (paso 34). Dirección también registra, corrige y
+  anula, igual que Secretaría e Inspectoría.
+\end{itemize}
+
+\subsection{Constancia de egreso}
+
+La tabla \codigo{constancia\_egreso} (paso 35) guarda folio único
+\codigo{CEG-año-id}, el egreso que la respalda, el firmante y la marca de
+provisional. El PDF ocupa una página y lleva el membrete del establecimiento.
+
+Mientras falte uno de los dos valores de \codigo{ConstanciaEgreso} en la
+configuración (texto y firma), el PDF sale con la marca «Texto y firma
+provisionales» y la fila queda con \codigo{provisional = true}.
+
+\subsection{Buscar egresados y reporte por año}
+
+\begin{itemize}[leftmargin=*,itemsep=0.2em]
+\item El listado marca «Egresado» al alumno sin matrícula del año consultado y
+  deja de mezclarlo con «Sin matrícula». La matrícula manda sobre el egreso.
+\item El reporte \codigo{/Reportes/Egresados} muestra año, curso, nombre, RUN y
+  fecha, con selector de años que tienen egresos vigentes. Un egreso anulado
+  no aparece.
+\item La pantalla pide \codigo{EGRESO:LEER}. La descarga del CSV pide
+  \codigo{EGRESO:EXPORTAR}: sin ese permiso el botón no se muestra y la
+  descarga directa se rechaza. Lo tienen Secretaría, Dirección e Inspectoría.
+  El archivo trae encabezado y una fila por egreso vigente.
+\end{itemize}
+
+\nota{El texto y la firma de la constancia están aprobados. Falta cargar el
+texto exacto en la configuración; hasta entonces el PDF sigue marcado como
+provisional.}
