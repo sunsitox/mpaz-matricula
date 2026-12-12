@@ -1171,3 +1171,71 @@ input[type="file"].acceso__input::-webkit-file-upload-button:hover {
         flex: 1 1 100%;
     }
 }
+
+/* Cabecera del panel de años: el título y el botón de alta en la misma línea. */
+.configuracion__cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.configuracion__cabecera .admin__titulo-seccion {
+    margin: 0;
+}
+
+.configuracion__cabecera .admin__boton {
+    min-height: 2.75rem;
+    white-space: nowrap;
+}
+
+/* Alta de un año en ventana modal: el formulario vive oculto hasta que se abre. */
+.configuracion__modal {
+    width: min(720px, 94vw);
+    max-height: 92vh;
+    padding: 0;
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 24px 64px rgb(15 37 55 / 30%);
+    color: inherit;
+}
+
+.configuracion__modal::backdrop {
+    background: rgb(15 37 55 / 55%);
+}
+
+.configuracion__modal-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 1.1rem;
+    color: var(--color-primary);
+}
+
+.configuracion__cerrar {
+    padding: 0 0.4rem;
+    border: none;
+    background: none;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+}
+
+.configuracion__modal-cuerpo {
+    padding: 1.25rem;
+    overflow: auto;
+}
+
+.configuracion__modal-acciones {
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}

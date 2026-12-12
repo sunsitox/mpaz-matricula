@@ -150,6 +150,32 @@
     color: var(--color-placeholder);
 }
 
+/* Sugerencias de escritura: la lista sólo aparece mientras se escribe. */
+.sugerencias {
+    position: fixed;
+    z-index: 50;
+    max-height: 15rem;
+    margin: 0;
+    padding: 0.25rem 0;
+    overflow-y: auto;
+    list-style: none;
+    border: 1px solid var(--color-input-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    box-shadow: 0 8px 20px rgb(15 37 55 / 12%);
+}
+
+.sugerencias__opcion {
+    padding: 0.5rem 0.85rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.sugerencias__opcion:hover,
+.sugerencias__opcion[aria-selected="true"] {
+    background: var(--color-bg);
+}
+
 .acceso__boton {
     display: block;
     width: 100%;

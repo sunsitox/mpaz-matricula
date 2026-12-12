@@ -4,7 +4,12 @@
     ViewData["Title"] = "Configuración";
 }
 <div class="admin__tarjeta">
-    <h1 class="admin__titulo-seccion">Año escolar de matrícula</h1>
+    <div class="configuracion__cabecera">
+        <h1 class="admin__titulo-seccion">Año escolar de matrícula</h1>
+        <button type="button" class="admin__boton admin__boton--primario" data-ux-abrir="modal-nuevo-anio">
+            + Agregar año
+        </button>
+    </div>
 
     @if (TempData["Aviso"] is string aviso)
     {
@@ -13,7 +18,7 @@
 
     @if (Model.Count == 0)
     {
-        <p class="admin__ayuda">Todavía no hay años escolares registrados. Agregue el primero abajo.</p>
+        <p class="admin__ayuda">Todavía no hay años escolares registrados. Use el botón «Agregar año».</p>
     }
     else
     {
@@ -155,23 +160,32 @@
     }
 </div>
 
-<div class="admin__tarjeta">
-    <h2 class="admin__titulo-seccion">Agregar un año</h2>
-
-    <form method="post" asp-action="Agregar" class="configuracion__form">
-        <div class="acceso__campo">
-            <label class="acceso__etiqueta" for="nuevo-anio">Año escolar</label>
-            <input class="acceso__input" id="nuevo-anio" name="anio" type="number"
-                   min="2000" max="2100" step="1" required />
-        </div>
-        <div class="acceso__campo">
-            <label class="acceso__etiqueta" for="apertura">Apertura del periodo</label>
-            <input class="acceso__input" id="apertura" name="apertura" type="date" />
-        </div>
-        <div class="acceso__campo">
-            <label class="acceso__etiqueta" for="cierre">Cierre del periodo</label>
-            <input class="acceso__input" id="cierre" name="cierre" type="date" />
-        </div>
-        <button type="submit" class="admin__boton admin__boton--primario">Registrar año</button>
-    </form>
-</div>
+@* El alta de un año va en una ventana modal: el botón de la cabecera la abre
+   y el formulario es el mismo de antes. *@
+<dialog id="modal-nuevo-anio" class="configuracion__modal" aria-labelledby="modal-nuevo-anio-titulo" data-ux-modal>
+    <div class="configuracion__modal-cabecera">
+        <strong id="modal-nuevo-anio-titulo">Agregar un año escolar</strong>
+        <button type="button" class="configuracion__cerrar" data-ux-cerrar aria-label="Cerrar">×</button>
+    </div>
+    <div class="configuracion__modal-cuerpo">
+        <form method="post" asp-action="Agregar" class="configuracion__form">
+            <div class="acceso__campo">
+                <label class="acceso__etiqueta" for="nuevo-anio">Año escolar</label>
+                <input class="acceso__input" id="nuevo-anio" name="anio" type="number"
+                       min="2000" max="2100" step="1" required />
+            </div>
+            <div class="acceso__campo">
+                <label class="acceso__etiqueta" for="apertura">Apertura del periodo</label>
+                <input class="acceso__input" id="apertura" name="apertura" type="date" />
+            </div>
+            <div class="acceso__campo">
+                <label class="acceso__etiqueta" for="cierre">Cierre del periodo</label>
+                <input class="acceso__input" id="cierre" name="cierre" type="date" />
+            </div>
+            <div class="configuracion__modal-acciones">
+                <button type="button" class="admin__boton" data-ux-cerrar>Cancelar</button>
+                <button type="submit" class="admin__boton admin__boton--primario">Registrar año</button>
+            </div>
+        </form>
+    </div>
+</dialog>

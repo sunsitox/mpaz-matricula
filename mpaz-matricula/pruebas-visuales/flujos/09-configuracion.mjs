@@ -29,8 +29,13 @@ export async function ejecutar() {
   }, { critico: true });
 
   await caso('02-formulario-de-alta', async () => {
+    // El alta vive en una ventana modal: primero se abre con su botón.
+    const botonAlta = pag().getByRole('button', { name: /agregar año/i });
+    if ((await botonAlta.count()) === 0) return 'sin botón de alta visible';
+    await botonAlta.click();
     const campoAnio = pag().locator('#nuevo-anio');
-    if ((await campoAnio.count()) === 0) return 'sin formulario de alta visible';
+    await campoAnio.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    if (!(await campoAnio.isVisible())) return 'sin formulario de alta visible';
     // El año y su periodo salen de la misma fecha: así el formulario sigue
     // siendo válido en cualquier año en que se grabe la demostración.
     const anio = new Date().getFullYear() + 6;
