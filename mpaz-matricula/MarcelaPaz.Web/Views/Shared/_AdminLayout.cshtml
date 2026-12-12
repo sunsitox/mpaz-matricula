@@ -1,5 +1,6 @@
 @inject MarcelaPaz.Web.Servicios.AnioEscolar AniosEscolares
 @inject Microsoft.Extensions.Options.IOptions<MarcelaPaz.Web.Servicios.DatosInstitucion> Institucion
+@using MarcelaPaz.Web.Seguridad
 @{
     var nombre = User.FindFirst("nombre_funcionario")?.Value ?? User.Identity?.Name ?? "sin sesión";
 
@@ -18,16 +19,13 @@
     // servidor no concede (S-01).
     var puedeAlumnos = User.HasClaim("permiso", "GENERAL:LEER");
     var puedeMatricula = User.HasClaim("permiso", "GENERAL:CREAR");
-    // MAT-17: las alertas son por área; basta con una para ver esa parte.
-    var puedeAlertas = User.HasClaim("permiso", "AUTORIZACIONES:LEER")
-                       || User.HasClaim("permiso", "MEDICACION:LEER");
+    var puedeAlertas = User.PuedeVerAlertas();
     // Panel de trabajo del TENS: lista y atención sin abrir la ficha completa.
-    var puedeTens = User.HasClaim("permiso", "MEDICACION:LEER");
+    var puedeTens = User.PuedeVerEnfermeria();
     var puedeFuncionarios = User.HasClaim("permiso", "ADMIN:ADMINISTRAR");
     // Actividad es auditoría: si se muestra sin el permiso, el clic termina en denegado.
-    var puedeActividad = User.HasClaim("permiso", "AUDITORIA:LEER");
-    // Historial de certificados: el servidor exige DOCUMENTOS:LEER, no un rol.
-    var puedeCertificados = User.HasClaim("permiso", "DOCUMENTOS:LEER");
+    var puedeActividad = User.PuedeVerActividad();
+    var puedeCertificados = User.PuedeVerCertificados();
     var puedeConfigurarAnio = User.IsInRole("SECRETARIA") || User.IsInRole("DIRECCION");
     // Las fichas médicas del personal son información sensible: sección
     // «Personal», fuera de UTP, con acceso UTP + Dirección.

@@ -55,11 +55,15 @@ public class ReportesController : Controller
     private static FileContentResult Csv(string contenido, string nombre) =>
         new(CsvEncoding.GetBytes(contenido), "text/csv") { FileDownloadName = nombre };
 
-    // DOCENTE solo tiene LEER: ver el reporte exige EXPORTAR (SECRETARIA/DIRECCION/UTP).
+    // Convivencia puede consultar el reporte; descargar el CSV sigue exigiendo EXPORTAR.
     [HttpGet]
-    [Authorize(Policy = PermisoPolicyProvider.Prefijo + "GENERAL:EXPORTAR")]
     public async Task<IActionResult> Matriculas(int? anio)
     {
+        if (!User.PuedeVerReporteMatriculas())
+        {
+            return Forbid();
+        }
+
         var anioConsulta = await ResolverAnioAsync(anio);
 
         if (anioConsulta is null)

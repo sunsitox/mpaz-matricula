@@ -8,6 +8,7 @@ using MarcelaPaz.Web.Servicios;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace MarcelaPaz.Web.Controllers;
 
@@ -17,7 +18,7 @@ namespace MarcelaPaz.Web.Controllers;
 /// y a quién llamar en emergencia): no es la ficha del estudiante, que
 /// sigue en <c>Alumnos/Detalle</c> para los demás roles.
 /// </summary>
-[Authorize(Policy = PermisoPolicyProvider.Prefijo + "MEDICACION:LEER")]
+[Authorize(Policy = AccesoSecciones.Enfermeria)]
 public class TensController : Controller
 {
     private readonly MatriculaDbContext _db;
@@ -49,6 +50,10 @@ public class TensController : Controller
 
     private bool MedicacionHabilitada =>
         _configuracion.GetValue("Medicacion:Habilitada", false);
+
+    private IQueryable<AtencionTens> AtencionesVigentes =>
+        _db.AtencionesTens.AsNoTracking()
+            .Where(a => !_db.AtencionesTens.Any(correccion => correccion.CorrigeId == a.Id));
 
     [HttpGet]
     public async Task<IActionResult> Index(string? q, string? curso, string? alerta, string? orden, int pagina = 1)
@@ -99,8 +104,7 @@ public class TensController : Controller
 
         var hoy = ids.Count == 0
             ? new Dictionary<int, int>()
-            : await _db.AtencionesTens
-                .AsNoTracking()
+            : await AtencionesVigentes
                 .Where(a => ids.Contains(a.EstudianteId) && a.AtendidoEn >= inicioHoy)
                 .GroupBy(a => a.EstudianteId)
                 .Select(g => new { EstudianteId = g.Key, Total = g.Count() })
@@ -279,8 +283,7 @@ public class TensController : Controller
             .OrderBy(p => p.VigenteHasta)
             .ToListAsync();
 
-        var atenciones = await _db.AtencionesTens
-            .AsNoTracking()
+        var atenciones = await AtencionesVigentes
             .Where(a => a.EstudianteId == id)
             .OrderByDescending(a => a.AtendidoEn)
             .ThenByDescending(a => a.Id)
@@ -312,9 +315,13 @@ public class TensController : Controller
                 .Where(f => idsTens.Contains(f.Id))
                 .ToDictionaryAsync(f => f.Id, f => f.Nombre);
 
+        var puedeRegistrar = MedicacionHabilitada && User.HasClaim("permiso", "MEDICACION:CREAR");
+        var editorId = puedeRegistrar && User.IsInRole("TENS") ? FuncionarioActualId : null;
         var historial = atenciones
             .Select(a => new TensAtencion.HistorialItem
             {
+                AtencionEditableId = a.TensId == editorId ? a.Id : null,
+                Corregida = a.CorrigeId.HasValue,
                 Cuando = a.AtendidoEn,
                 Tipo = "ATENCION",
                 Motivo = a.Motivo,
@@ -383,8 +390,7 @@ public class TensController : Controller
                 })
                 .ToList(),
             Historial = historial,
-            PuedeRegistrar = MedicacionHabilitada
-                && User.HasClaim("permiso", "MEDICACION:CREAR"),
+            PuedeRegistrar = puedeRegistrar,
         });
     }
 
@@ -458,6 +464,72 @@ public class TensController : Controller
             recursoId: atencion.Id);
 
         TempData["Notificacion"] = "Atención registrada en el libro TENS.";
+        return RedirectToAction(nameof(Atender), new { id });
+    }
+
+    [HttpPost("atencion/{id:int}/corregir")]
+    [Authorize(Policy = PermisoPolicyProvider.Prefijo + "MEDICACION:CREAR", Roles = "TENS")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CorregirAtencion(
+        int id, int atencionId, string? motivo, string? tratamiento, CancellationToken ct)
+    {
+        if (!MedicacionHabilitada || FuncionarioActualId is not int funcionarioId)
+        {
+            return Forbid();
+        }
+
+        var atencion = await _db.AtencionesTens.AsNoTracking()
+            .SingleOrDefaultAsync(a => a.Id == atencionId && a.EstudianteId == id && a.TensId == funcionarioId, ct);
+        if (atencion is null)
+        {
+            return NotFound();
+        }
+
+        motivo = motivo?.Trim();
+        tratamiento = tratamiento?.Trim();
+        if (string.IsNullOrEmpty(motivo) || string.IsNullOrEmpty(tratamiento)
+            || motivo.Length > 2000 || tratamiento.Length > 2000)
+        {
+            TempData["Aviso"] = "Indique el motivo y el tratamiento aplicado, con hasta 2000 caracteres por campo.";
+            return RedirectToAction(nameof(Atender), new { id });
+        }
+
+        if (atencion.Motivo == motivo && atencion.Tratamiento == tratamiento)
+        {
+            return RedirectToAction(nameof(Atender), new { id });
+        }
+
+        var correccion = new AtencionTens
+        {
+            CorrigeId = atencion.Id,
+            EstudianteId = id,
+            AtendidoEn = atencion.AtendidoEn,
+            Motivo = motivo,
+            Tratamiento = tratamiento,
+            TensId = funcionarioId,
+        };
+
+        try
+        {
+            await _escritura.EjecutarAsync(funcionarioId, _ =>
+            {
+                _db.AtencionesTens.Add(correccion);
+                return Task.CompletedTask;
+            }, ct);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+            { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "ux_atencion_tens_corrige" })
+        {
+            TempData["Aviso"] = "La atención ya fue corregida. Abra la versión actual antes de editar.";
+            return RedirectToAction(nameof(Atender), new { id });
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+            { SqlState: PostgresErrorCodes.InsufficientPrivilege })
+        {
+            return Forbid();
+        }
+
+        TempData["Notificacion"] = "Cambios guardados en el historial de enfermería.";
         return RedirectToAction(nameof(Atender), new { id });
     }
 

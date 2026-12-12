@@ -1,0 +1,20 @@
+@model string
+@{
+    var motivo = Model + "motivo";
+    var tratamiento = Model + "tratamiento";
+}
+
+<div class="acceso__campo">
+    <label class="acceso__etiqueta" for="@motivo">Motivo (por qué llegó)</label>
+    <input class="acceso__input" id="@motivo" name="motivo" type="text" maxlength="2000" required />
+</div>
+<div class="acceso__campo">
+    <label class="acceso__etiqueta" for="@tratamiento">Tratamiento aplicado</label>
+    <div class="atencion__barra" role="toolbar" aria-label="Resaltado del texto">
+        <button type="button" class="atencion__formato" data-ux-formato="**" data-ux-formato-destino="@tratamiento" aria-label="Negrita" title="Negrita"><strong>N</strong></button>
+        <button type="button" class="atencion__formato" data-ux-formato="*" data-ux-formato-destino="@tratamiento" aria-label="Cursiva" title="Cursiva"><em>K</em></button>
+        <span class="atencion__barra-ayuda">Lo resaltado se ve destacado en el historial</span>
+    </div>
+    <textarea class="acceso__input atencion__textarea" id="@tratamiento" name="tratamiento" rows="8" maxlength="2000" required
+        placeholder="Describa el tratamiento aplicado, la evolución observada y lo que deba saber quien lea el libro…"></textarea>
+</div>

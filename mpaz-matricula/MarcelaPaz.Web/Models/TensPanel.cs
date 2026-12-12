@@ -128,6 +128,10 @@ public class TensAtencion
 
     public class HistorialItem
     {
+        public int? AtencionEditableId { get; set; }
+
+        public bool Corregida { get; set; }
+
         /// <summary>Instante del registro, en UTC como se guarda en la base.</summary>
         public DateTimeOffset Cuando { get; set; }
 

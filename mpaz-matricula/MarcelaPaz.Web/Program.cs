@@ -190,7 +190,17 @@ builder.Services.AddScoped<EscrituraAuditada>();
 builder.Services.AddScoped<CuentasFuncionario>();
 builder.Services.AddHttpContextAccessor();
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(opciones =>
+{
+    opciones.AddPolicy(AccesoSecciones.Certificados, politica =>
+        politica.RequireAssertion(contexto => contexto.User.PuedeVerCertificados()));
+    opciones.AddPolicy(AccesoSecciones.DescargaMatricula, politica =>
+        politica.RequireAuthenticatedUser()
+            .RequireAssertion(contexto => contexto.User.PuedeDescargarMatricula()));
+    opciones.AddPolicy(AccesoSecciones.Enfermeria, politica =>
+        politica.RequireAuthenticatedUser()
+            .RequireAssertion(contexto => contexto.User.PuedeVerEnfermeria()));
+});
 
 // Interruptor de revisión de estilos: sin la clave, el portal exige inicio de sesión.
 // Falla cerrado: nunca se asume «sin login» por omisión de configuración.

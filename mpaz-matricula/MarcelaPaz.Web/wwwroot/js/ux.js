@@ -648,41 +648,58 @@
         });
     });
 
-    // Detalle de un registro del historial: vuelca los datos del botón en el
-    // modal y copia el texto con formato desde la plantilla de esa fila.
-    document.querySelectorAll('[data-ux-ver-detalle]').forEach(boton => {
-        boton.addEventListener('click', () => {
-            const dialogo = document.getElementById('modal-historial');
-            const plantilla = document.getElementById(boton.getAttribute('data-ux-ver-detalle') || '');
+    const historial = document.getElementById('modal-historial');
+    if (historial) {
+        const lectura = historial.querySelector('[data-h-lectura]');
+        const formulario = historial.querySelector('[data-h-formulario]');
+        const editar = historial.querySelector('[data-h-editar]');
+        const titulo = historial.querySelector('[data-h-titulo]');
+        let registro;
 
-            if (!dialogo) {
-                return;
+        const mostrarLectura = () => {
+            lectura.hidden = false;
+            if (formulario) {
+                formulario.hidden = true;
+                editar.hidden = !registro.atencionId;
             }
+            titulo.textContent = registro.tipo === 'Atención' ? 'Detalle de la atención' : 'Detalle de la dosis';
+        };
 
-            const poner = (campo, texto) => {
-                const destino = dialogo.querySelector('[data-h-' + campo + ']');
+        document.querySelectorAll('[data-ux-ver-detalle]').forEach(boton => {
+            boton.addEventListener('click', () => {
+                registro = boton.dataset;
+                historial.querySelector('[data-h-fecha]').textContent = registro.fecha;
+                historial.querySelector('[data-h-por]').textContent = registro.por;
+                historial.querySelector('[data-h-motivo-et]').textContent = registro.etiquetaMotivo;
+                historial.querySelector('[data-h-motivo]').textContent = registro.motivo;
+                historial.querySelector('[data-h-detalle-et]').textContent = registro.etiquetaDetalle;
+                historial.querySelector('[data-h-corregida]').hidden = registro.corregida !== 'true';
 
-                if (destino) {
-                    destino.textContent = texto ?? '';
-                }
-            };
-
-            poner('fecha', boton.dataset.fecha);
-            poner('tipo', boton.dataset.tipo);
-            poner('por', boton.dataset.por);
-            poner('motivo', boton.dataset.motivo);
-            poner('motivo-et', boton.dataset.etiquetaMotivo);
-            poner('detalle-et', boton.dataset.etiquetaDetalle);
-
-            const detalle = dialogo.querySelector('[data-h-detalle]');
-
-            if (detalle) {
-                detalle.innerHTML = plantilla ? plantilla.innerHTML : '';
-            }
-
-            dialogo.showModal();
+                const plantilla = document.getElementById(registro.uxVerDetalle);
+                historial.querySelector('[data-h-detalle]').replaceChildren(plantilla.content.cloneNode(true));
+                mostrarLectura();
+                historial.showModal();
+            });
         });
-    });
+
+        if (formulario) {
+            editar.addEventListener('click', () => {
+                const motivo = formulario.elements.motivo;
+                formulario.elements.atencionId.value = registro.atencionId;
+                motivo.value = registro.motivo;
+                formulario.elements.tratamiento.value = registro.tratamiento;
+                lectura.hidden = true;
+                formulario.hidden = false;
+                titulo.textContent = 'Editar atención';
+                motivo.focus();
+            });
+
+            formulario.querySelector('[data-h-cancelar]').addEventListener('click', () => {
+                mostrarLectura();
+                editar.focus();
+            });
+        }
+    }
 
     // Fecha y hora del registro: se propone el momento actual para no escribirla
     // a mano en cada atención o dosis. El servidor usa la hora del envío si el

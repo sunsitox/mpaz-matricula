@@ -54,10 +54,9 @@ public class CertificadosController : Controller
     /// </summary>
     [HttpGet]
     [Authorize(Policy = PermisoPolicyProvider.Prefijo + "DOCUMENTOS:LEER")]
+    [Authorize(Policy = AccesoSecciones.Certificados)]
     public async Task<IActionResult> Index()
     {
-        // El historial responde a la matriz de la hoja de permisos: lo ven los
-        // perfiles con DOCUMENTOS:LEER. Docentes y Administración TI no lo tienen.
         var emitidos = await _db.CertificadosEmitidos
             .AsNoTracking()
             .OrderByDescending(c => c.Id)
@@ -111,6 +110,7 @@ public class CertificadosController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PermisoPolicyProvider.Prefijo + "DOCUMENTOS:LEER")]
+    [Authorize(Policy = AccesoSecciones.Certificados)]
     public async Task<IActionResult> Emitir(int id, string? proposito = null)
     {
         // Lo genera quien tiene DOCUMENTOS:CREAR o DOCUMENTOS:EDITAR (Secretaría).

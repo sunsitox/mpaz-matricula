@@ -42,10 +42,11 @@ public class HomeController : Controller
 
         try
         {
+            var puedeVerAlertas = User.PuedeVerAlertas();
             return View(await _panel.CargarAsync(
                 anioConsulta.Value,
-                User.HasClaim("permiso", "AUTORIZACIONES:LEER"),
-                User.HasClaim("permiso", "MEDICACION:LEER")));
+                puedeVerAlertas && User.HasClaim("permiso", "AUTORIZACIONES:LEER"),
+                puedeVerAlertas && User.HasClaim("permiso", "MEDICACION:LEER")));
         }
         catch (Exception ex) when (ex is DbException or InvalidOperationException)
         {
@@ -66,7 +67,7 @@ public class HomeController : Controller
     {
         // El registro de accesos dice quién consultó qué área: es auditoría y
         // exige el permiso de auditoría, no basta con tener sesión.
-        if (!User.HasClaim("permiso", "AUDITORIA:LEER"))
+        if (!User.PuedeVerActividad())
         {
             await _auditoria.RegistrarAsync(
                 "DENEGADO",

@@ -1,4 +1,5 @@
 @model MarcelaPaz.Web.Models.PerfilAlumno
+@using MarcelaPaz.Web.Seguridad
 @{
     Layout = "_AdminLayout";
     ViewData["Title"] = "Estudiantes";
@@ -37,7 +38,7 @@
                 {
                     <span class="admin__chip admin__chip--alerta">Restricción vigente</span>
                 }
-                @if (notaVigente is not null)
+                @if (notaVigente is not null && Model.PuedeVerRetiro)
                 {
                     <a class="admin__chip admin__chip--alerta" href="#panel-retiro">
                         ⚠ @notaVigente.Etiqueta vigente@(notaVigente.VigenteHasta is DateOnly hastaChip ? $" hasta {hastaChip:dd-MM-yyyy}" : "")
@@ -55,12 +56,15 @@
         </div>
 
         <div class="alumnos__acciones">
-            <a class="admin__boton admin__boton--primario"
-               asp-controller="Ficha" asp-action="FormularioAlumno" asp-route-id="@Model.Id"
-               asp-route-anio="@Model.Anio"
-               data-ux-cargando>
-                Descargar formulario
-            </a>
+            @if (User.PuedeDescargarMatricula())
+            {
+                <a class="admin__boton admin__boton--primario"
+                   asp-controller="Ficha" asp-action="FormularioAlumno" asp-route-id="@Model.Id"
+                   asp-route-anio="@Model.Anio"
+                   data-ux-cargando>
+                    Descargar formulario
+                </a>
+            }
             @if (puedeMatricula && Model.PuedeAbrirMatricula)
             {
                 @* Abre el asistente con los datos del estudiante ya cargados: no se
@@ -81,29 +85,43 @@
     </div>
 </div>
 
-@* Pestañas con acceso condicionado (sección 9 del requerimiento): cada pestaña
-   muestra solo lo que el rol puede ver; sin el permiso, el panel explica la
-   ausencia en vez de mostrar una lista vacía (S-02). Sin JS, todo queda visible. *@
+@* Regla general: si el rol no tiene acceso a un área, ni la pestaña ni el panel
+   se muestran. La ruta directa queda protegida por el controlador. *@
 <nav class="perfil__pestanas" aria-label="Secciones de la ficha" data-ux-pestanas>
     <div role="tablist" aria-label="Secciones de la ficha">
         <button type="button" role="tab" id="pestana-general" class="perfil__pestana"
                 data-ux-pestana="general" aria-selected="true"
                 aria-controls="panel-general-ficha panel-general-datos panel-general-apoderados panel-general-contactos">General</button>
+        @if (Model.PuedeVerAutorizaciones)
+        {
         <button type="button" role="tab" id="pestana-autorizaciones" class="perfil__pestana"
                 data-ux-pestana="autorizaciones" aria-selected="false" tabindex="-1"
                 aria-controls="panel-autorizaciones">Autorizaciones</button>
+        }
+        @if (Model.PuedeVerRetiro)
+        {
         <button type="button" role="tab" id="pestana-retiro" class="perfil__pestana"
                 data-ux-pestana="retiro" aria-selected="false" tabindex="-1"
                 aria-controls="panel-retiro">Retiro</button>
+        }
+        @if (Model.PuedeVerDocumentos)
+        {
         <button type="button" role="tab" id="pestana-documentos" class="perfil__pestana"
                 data-ux-pestana="documentos" aria-selected="false" tabindex="-1"
                 aria-controls="panel-documentos">Documentos</button>
+        }
+        @if (Model.PuedeVerSalud || Model.PuedeVerMedicacion)
+        {
         <button type="button" role="tab" id="pestana-salud" class="perfil__pestana"
                 data-ux-pestana="salud" aria-selected="false" tabindex="-1"
-                aria-controls="panel-salud">Salud</button>
+                aria-controls="panel-salud panel-medicacion">Salud</button>
+        }
+        @if (Model.PuedeVerPie)
+        {
         <button type="button" role="tab" id="pestana-pie" class="perfil__pestana"
                 data-ux-pestana="pie" aria-selected="false" tabindex="-1"
                 aria-controls="panel-pie">PIE</button>
+        }
     </div>
 
 </nav>
@@ -163,7 +181,10 @@
                             </td>
                             <td>@(version.MotivoCorreccion ?? "—")</td>
                             <td>
-                                <a asp-controller="Ficha" asp-action="Version" asp-route-id="@version.Id">Descargar</a>
+                                @if (User.PuedeDescargarMatricula())
+                                {
+                                    <a asp-controller="Ficha" asp-action="Version" asp-route-id="@version.Id">Descargar</a>
+                                }
                             </td>
                         </tr>
                     }
@@ -174,15 +195,13 @@
 
 </section>
 
+@if (Model.PuedeVerAutorizaciones)
+{
 <section class="admin__tarjeta" data-ux-grupo="autorizaciones" role="tabpanel" id="panel-autorizaciones"
          aria-labelledby="pestana-autorizaciones" tabindex="0">
     <h2 class="admin__titulo-seccion">Autorizaciones del apoderado</h2>
 
-    @if (!Model.PuedeVerAutorizaciones)
-    {
-        <p class="admin__ayuda">Su rol no incluye la consulta de autorizaciones del apoderado.</p>
-    }
-    else if (Model.Autorizaciones.Count == 0)
+    @if (Model.Autorizaciones.Count == 0)
     {
         <p class="admin__ayuda">Sin autorizaciones registradas.</p>
     }
@@ -251,7 +270,10 @@
     }
 
 </section>
+}
 
+@if (Model.PuedeVerDocumentos)
+{
 <section class="admin__tarjeta" data-ux-grupo="documentos" role="tabpanel" id="panel-documentos"
          aria-labelledby="pestana-documentos" tabindex="0">
     <h2 class="admin__titulo-seccion">Documentos del expediente</h2>
@@ -392,12 +414,6 @@
         </div>
     }
 
-    @if (!Model.PuedeVerDocumentos)
-    {
-        <p class="admin__ayuda">Su rol no incluye la consulta de los documentos del expediente.</p>
-    }
-    else
-    {
         <p class="admin__ayuda">PDF, JPG o PNG, hasta 15 MB.</p>
 
         @if (Model.Documentos.Count == 0)
@@ -511,8 +527,8 @@
             </form>
             </div>
         }
-    }
 </section>
+}
 
 <div class="perfil__grid" data-ux-grupo="general" role="tabpanel" id="panel-general-datos"
      aria-labelledby="pestana-general" tabindex="0">
@@ -721,15 +737,13 @@
     </section>
 </div>
 
+@if (Model.PuedeVerFamilia)
+{
 <section class="admin__tarjeta" data-ux-grupo="general" role="tabpanel" id="panel-general-apoderados"
          aria-labelledby="pestana-general" tabindex="0">
     <h2 class="admin__titulo-seccion">Apoderados</h2>
 
-    @if (!Model.PuedeVerFamilia)
-    {
-        <p class="admin__ayuda">Su rol no incluye la consulta de los datos familiares.</p>
-    }
-    else if (Model.Apoderados.Count == 0)
+    @if (Model.Apoderados.Count == 0)
     {
         <p class="admin__ayuda">Sin apoderados registrados.</p>
     }
@@ -797,17 +811,16 @@
         </div>
     }
 </section>
+}
 
 <div class="perfil__grid" data-ux-grupo="general" role="tabpanel" id="panel-general-contactos"
      aria-labelledby="pestana-general" tabindex="0">
+    @if (Model.PuedeVerFamilia)
+    {
     <section class="admin__tarjeta">
         <h2 class="admin__titulo-seccion">Contactos de emergencia</h2>
 
-        @if (!Model.PuedeVerFamilia)
-        {
-            <p class="admin__ayuda">Su rol no incluye la consulta de los datos familiares.</p>
-        }
-        else if (Model.Contactos.Count == 0)
+        @if (Model.Contactos.Count == 0)
         {
             <p class="admin__ayuda">Sin contactos registrados.</p>
         }
@@ -837,15 +850,14 @@
             </div>
         }
     </section>
+    }
 
+    @if (Model.PuedeVerRetiro)
+    {
     <section class="admin__tarjeta">
         <h2 class="admin__titulo-seccion">Personas autorizadas a retirar</h2>
 
-        @if (!Model.PuedeVerRetiro)
-        {
-            <p class="admin__ayuda">Su rol no incluye la consulta de las personas autorizadas a retirar.</p>
-        }
-        else if (Model.Retiros.Count == 0)
+        @if (Model.Retiros.Count == 0)
         {
             <p class="admin__ayuda">Sin personas autorizadas registradas.</p>
         }
@@ -876,6 +888,8 @@
         }
 
     </section>
+
+    }
 
     <section class="admin__tarjeta">
         <h2 class="admin__titulo-seccion">Observaciones de situación familiar</h2>
@@ -940,16 +954,12 @@
     </section>
 </div>
 
+@if (Model.PuedeVerRetiro)
+{
 <section class="admin__tarjeta" data-ux-grupo="retiro" role="tabpanel" id="panel-retiro"
          aria-labelledby="pestana-retiro" tabindex="0">
     <h2 class="admin__titulo-seccion">Retiro</h2>
 
-    @if (!Model.PuedeVerRetiro)
-    {
-        <p class="admin__ayuda">Su rol no incluye la consulta de las notas de retiro.</p>
-    }
-    else
-    {
         @if (notaVigente is not null)
         {
             <div class="perfil__aviso">
@@ -1076,17 +1086,14 @@
                 </table>
             </div>
         }
-    }
 </section>
+}
 
+@if (Model.PuedeVerSalud)
+{
 <section class="admin__tarjeta" data-ux-grupo="salud" role="tabpanel" id="panel-salud"
          aria-labelledby="pestana-salud" tabindex="0">
     <h2 class="admin__titulo-seccion">Salud y restricciones</h2>
-
-    @if (!Model.PuedeVerSalud)
-    {
-        <p class="admin__ayuda">Su rol no incluye la consulta de datos de salud.</p>
-    }
 
     @if (Model.PuedeVerSalud)
     {
@@ -1143,15 +1150,14 @@
         </div>
     }
 </section>
+}
 
+@if (Model.PuedeVerMedicacion)
+{
 <section class="admin__tarjeta" data-ux-grupo="salud" role="tabpanel" id="panel-medicacion" aria-labelledby="pestana-salud" tabindex="0">
     <h2 class="admin__titulo-seccion">Medicación (TENS)</h2>
     <p class="admin__ayuda">Base legal: Código Sanitario (DFL 725) arts. 112-113 — indicación y supervigilancia médica; Decreto 90 (profesiones auxiliares). Solo un TENS activo registra dosis, y solo con orden médica vigente validada y autorización otorgada.</p>
-    @if (!Model.PuedeVerMedicacion)
-    {
-        <p class="admin__ayuda">Su rol no incluye la consulta de órdenes médicas ni dosis.</p>
-    }
-    else if (Model.Prescripciones.Count == 0)
+    @if (Model.Prescripciones.Count == 0)
     {
         <p class="admin__ayuda">Sin prescripciones registradas. Registrar dosis exige protocolo TENS aprobado por el colegio.</p>
     }
@@ -1205,7 +1211,10 @@
         }
     }
 </section>
+}
 
+@if (Model.PuedeVerPie)
+{
 <section class="admin__tarjeta" data-ux-grupo="pie" role="tabpanel" id="panel-pie"
          aria-labelledby="pestana-pie" tabindex="0">
     <h2 class="admin__titulo-seccion">PIE y apoyos</h2>
@@ -1232,9 +1241,6 @@
             <strong>@(Model.PieApoyos ?? "—")</strong>
         </div>
     }
-    else
-    {
-        <p class="admin__ayuda">Su rol no incluye la consulta de los apoyos del PIE.</p>
-    }
 </section>
+}
 </div>

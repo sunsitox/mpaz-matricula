@@ -593,6 +593,7 @@ public class FichaController : Controller
     /// </summary>
     [HttpGet]
     [Authorize(Policy = "Permiso:GENERAL:LEER")]
+    [Authorize(Policy = AccesoSecciones.DescargaMatricula)]
     public async Task<IActionResult> Version(int id, bool descargar = true)
     {
         var ficha = await _db.FichaVersiones
@@ -1069,6 +1070,7 @@ public class FichaController : Controller
     /// </summary>
     [HttpGet]
     [Authorize(Policy = "Permiso:GENERAL:LEER")]
+    [Authorize(Policy = AccesoSecciones.DescargaMatricula)]
     public async Task<IActionResult> Comprobante(bool descargar = false)
     {
         var datos = LeerBorrador();
@@ -1132,6 +1134,7 @@ public class FichaController : Controller
     /// </summary>
     [HttpGet]
     [Authorize(Policy = "Permiso:GENERAL:LEER")]
+    [Authorize(Policy = AccesoSecciones.DescargaMatricula)]
     public async Task<IActionResult> FormularioAlumno(int id, bool descargar = true, int? anioPedido = null)
     {
         var estudiante = await _db.Estudiantes

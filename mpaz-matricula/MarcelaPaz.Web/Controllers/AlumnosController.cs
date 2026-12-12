@@ -306,11 +306,14 @@ public class AlumnosController : Controller
         // Observaciones de situación familiar (pasos/21): área propia. UTP y
         // Convivencia escriben; Dirección solo lee. Sin el permiso ni se
         // consultan.
-        var puedeVerObservaciones = Puede("SITUACION_FAMILIAR");
+        // Solo UTP, Convivencia, PIE e Inspectoría ven las observaciones de
+        // situación familiar; los demás roles ni siquiera las consultan.
+        var puedeVerObservaciones = User.PuedeVerObservacionesFamiliares();
         var puedeObservacionFamiliar = User.HasClaim("permiso", "SITUACION_FAMILIAR:CREAR")
             || User.HasClaim("permiso", "SITUACION_FAMILIAR:EDITAR");
-        var puedeSalud = Puede("SALUD");
-        var puedePie = Puede("PIE");
+        var esInspectoria = User.IsInRole("INSPECTORIA");
+        var puedeSalud = !esInspectoria && Puede("SALUD");
+        var puedePie = !esInspectoria && Puede("PIE");
         var puedeAutorizaciones = Puede("AUTORIZACIONES");
         var puedeDocumentos = Puede("DOCUMENTOS");
         var puedeSubirDocumentos = User.HasClaim("permiso", "DOCUMENTOS:CREAR");
@@ -824,7 +827,8 @@ public class AlumnosController : Controller
             PuedeCorregirFicha = puedeEditarMatricula && ficha is not null,
             // El certificado lo genera Secretaría (DOCUMENTOS:CREAR o EDITAR);
             // Dirección solo lo firma. Ver CertificadosController.
-            PuedeEmitirCertificado = (User.HasClaim("permiso", "DOCUMENTOS:CREAR")
+            PuedeEmitirCertificado = User.PuedeVerCertificados()
+                && (User.HasClaim("permiso", "DOCUMENTOS:CREAR")
                     || User.HasClaim("permiso", "DOCUMENTOS:EDITAR"))
                 && vigente is not null
                 && vigente.Estado != "ANULADA"

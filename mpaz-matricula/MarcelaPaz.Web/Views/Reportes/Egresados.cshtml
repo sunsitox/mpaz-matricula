@@ -49,7 +49,10 @@
                    asp-route-anio="@anioCsv">Descargar CSV</a>
             }
         }
-        <a class="admin__boton" asp-controller="Reportes" asp-action="Matriculas">Ver reporte de matrículas</a>
+        @if (MarcelaPaz.Web.Seguridad.AccesoSecciones.PuedeVerReporteMatriculas(User))
+        {
+            <a class="admin__boton" asp-controller="Reportes" asp-action="Matriculas">Ver reporte de matrículas</a>
+        }
     </form>
 
     @if (Model.Resumen.Count == 0)

@@ -110,6 +110,8 @@
                 }
             </dl>
 
+            @if (MarcelaPaz.Web.Seguridad.AccesoSecciones.PuedeDescargarMatricula(User))
+            {
             <aside class="wizard__pdf">
                 <h2 class="wizard__subtitulo">Ficha para firma</h2>
                 <div class="wizard__pdf-caja">
@@ -123,6 +125,7 @@
                             loading="eager"></iframe>
                 </div>
             </aside>
+            }
         </div>
     }
 
@@ -150,7 +153,7 @@
 
     <div class="wizard__botones wizard__botones--final">
         <a class="acceso__boton-secundario" asp-controller="Ficha" asp-action="Paso" asp-route-id="7">Volver</a>
-        @if (datos.Count > 0)
+        @if (datos.Count > 0 && MarcelaPaz.Web.Seguridad.AccesoSecciones.PuedeDescargarMatricula(User))
         {
             <a class="acceso__boton-secundario" asp-controller="Ficha" asp-action="Comprobante" asp-route-descargar="true">Descargar PDF</a>
             <a class="acceso__boton-secundario" asp-controller="Ficha" asp-action="Comprobante" target="_blank" rel="noopener">Abrir en otra pestaña</a>

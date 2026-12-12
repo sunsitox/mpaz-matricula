@@ -611,6 +611,7 @@ public class MatriculaDbContext : IdentityDbContext<IdentityUser>
             e.Property(x => x.Motivo).HasColumnName("motivo").IsRequired();
             e.Property(x => x.Tratamiento).HasColumnName("tratamiento").IsRequired();
             e.Property(x => x.TensId).HasColumnName("tens_id");
+            e.Property(x => x.CorrigeId).HasColumnName("corrige_id");
             e.Ignore(x => x.TensNombre);
         });
 

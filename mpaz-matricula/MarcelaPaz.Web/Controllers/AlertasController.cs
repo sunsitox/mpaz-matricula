@@ -104,13 +104,13 @@ public class AlertasController : Controller
         var puedeAutorizaciones = User.HasClaim("permiso", "AUTORIZACIONES:LEER");
         var puedeMedicacion = User.HasClaim("permiso", "MEDICACION:LEER");
 
-        if (!puedeAutorizaciones && !puedeMedicacion)
+        if (!User.PuedeVerAlertas())
         {
             await _auditoria.RegistrarAsync(
                 "DENEGADO",
                 "ALERTAS",
                 "alertas",
-                detalle: "{\"permiso_requerido\":\"AUTORIZACIONES:LEER o MEDICACION:LEER\"}");
+                detalle: "{\"motivo\":\"acceso a Alertas restringido por rol o permiso\"}");
 
             return RedirectToAction("SinPermiso", "Cuenta");
         }

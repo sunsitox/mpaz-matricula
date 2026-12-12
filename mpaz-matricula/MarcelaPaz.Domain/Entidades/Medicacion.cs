@@ -58,6 +58,8 @@ public class AtencionTens
 
     public int TensId { get; set; }
 
+    public int? CorrigeId { get; set; }
+
     public string? TensNombre { get; set; }
 }
 

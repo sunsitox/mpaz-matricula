@@ -27,8 +27,11 @@
             <a class="admin__boton admin__boton--primario" asp-controller="Reportes" asp-action="FaltantesCsv"
                asp-route-anio="@Model.Anio">Descargar CSV</a>
         }
-        <a class="admin__boton" asp-controller="Reportes" asp-action="Matriculas"
-           asp-route-anio="@Model.Anio">Ver estado de matrículas</a>
+        @if (MarcelaPaz.Web.Seguridad.AccesoSecciones.PuedeVerReporteMatriculas(User))
+        {
+            <a class="admin__boton" asp-controller="Reportes" asp-action="Matriculas"
+               asp-route-anio="@Model.Anio">Ver estado de matrículas</a>
+        }
     </form>
 
     <p class="alumnos__conteo">

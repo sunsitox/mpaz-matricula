@@ -5,6 +5,7 @@
     var principal = Model.ContactosEmergencia.FirstOrDefault();
     var otros = Model.ContactosEmergencia.Skip(1).ToList();
     var atencionesHoy = Model.Historial.Count(h => h.EsHoy);
+    var puedeEditarHistorial = Model.Historial.Any(h => h.AtencionEditableId.HasValue);
     var sinSenales = Model.Alergias.Count == 0 && Model.Situaciones.Count == 0
         && string.IsNullOrWhiteSpace(Model.NecesidadesAtencion)
         && Model.PrescripcionesVigentes.Count == 0;
@@ -78,26 +79,11 @@
         </div>
         <div class="atencion__modal-cuerpo">
             <form method="post" asp-action="RegistrarAtencion" asp-route-id="@Model.EstudianteId" data-ux-envio="Registrando atención…">
-                <div class="atencion__campos">
-                    <div class="acceso__campo">
-                        <label class="acceso__etiqueta" for="atendidoEn">Fecha y hora</label>
-                        <input class="acceso__input" id="atendidoEn" name="atendidoEn" type="datetime-local" data-ux-ahora />
-                    </div>
-                    <div class="acceso__campo">
-                        <label class="acceso__etiqueta" for="motivo">Motivo (por qué llegó)</label>
-                        <input class="acceso__input" id="motivo" name="motivo" type="text" maxlength="2000" required />
-                    </div>
-                </div>
                 <div class="acceso__campo">
-                    <label class="acceso__etiqueta" for="tratamiento">Tratamiento aplicado</label>
-                    <div class="atencion__barra" role="toolbar" aria-label="Resaltado del texto">
-                        <button type="button" class="atencion__formato" data-ux-formato="**" data-ux-formato-destino="tratamiento" title="Negrita"><strong>N</strong></button>
-                        <button type="button" class="atencion__formato" data-ux-formato="*" data-ux-formato-destino="tratamiento" title="Cursiva"><em>K</em></button>
-                        <span class="atencion__barra-ayuda">Lo resaltado se ve destacado en el historial</span>
-                    </div>
-                    <textarea class="acceso__input atencion__textarea" id="tratamiento" name="tratamiento" rows="8" maxlength="2000" required
-                        placeholder="Describa el tratamiento aplicado, la evolución observada y lo que deba saber quien lea el libro…"></textarea>
+                    <label class="acceso__etiqueta" for="atendidoEn">Fecha y hora</label>
+                    <input class="acceso__input" id="atendidoEn" name="atendidoEn" type="datetime-local" data-ux-ahora />
                 </div>
+                @await Html.PartialAsync("_CamposAtencion", string.Empty)
                 <div class="atencion__enviar">
                     <button type="button" class="admin__boton" data-ux-cerrar>Cancelar</button>
                     <button type="submit" class="admin__boton admin__boton--primario">Registrar atención</button>
@@ -189,6 +175,9 @@
                                         data-tipo="@tipo"
                                         data-por="@(string.IsNullOrWhiteSpace(h.RegistradoPor) ? "—" : h.RegistradoPor)"
                                         data-motivo="@h.Motivo"
+                                        data-atencion-id="@h.AtencionEditableId"
+                                        data-tratamiento="@(h.AtencionEditableId.HasValue ? h.Detalle : null)"
+                                        data-corregida="@(h.Corregida ? "true" : null)"
                                         data-etiqueta-motivo="@etiquetaMotivo"
                                         data-etiqueta-detalle="@etiquetaDetalle"
                                         aria-label="Ver el detalle del registro de @tipo del @h.CuandoTexto">Ver</button>
@@ -285,18 +274,43 @@
 {
     <dialog id="modal-historial" class="atencion__modal" aria-labelledby="modal-historial-titulo" data-ux-modal>
         <div class="atencion__modal-cabecera">
-            <strong id="modal-historial-titulo">Detalle del registro</strong>
+            <strong id="modal-historial-titulo" data-h-titulo>Detalle del registro</strong>
             <button type="button" class="atencion__cerrar" data-ux-cerrar aria-label="Cerrar">×</button>
         </div>
         <div class="atencion__modal-cuerpo">
-            <dl class="atencion__detalle">
-                <div><dt>Fecha</dt><dd data-h-fecha></dd></div>
-                <div><dt>Tipo</dt><dd data-h-tipo></dd></div>
-                <div><dt>Registrado por</dt><dd data-h-por></dd></div>
-                <div><dt data-h-motivo-et>Motivo</dt><dd data-h-motivo></dd></div>
+            <dl class="atencion__metadatos">
+                <div><dt class="acceso__etiqueta">Fecha y hora</dt><dd data-h-fecha></dd></div>
+                <div><dt class="acceso__etiqueta">Registrado por</dt><dd data-h-por></dd></div>
             </dl>
-            <p class="atencion__detalle-etiqueta" data-h-detalle-et>Detalle</p>
-            <div class="atencion__detalle-texto" data-h-detalle></div>
+            <div data-h-lectura>
+                <div class="acceso__campo">
+                    <span class="acceso__etiqueta" data-h-motivo-et>Motivo</span>
+                    <div class="acceso__input atencion__campo-lectura" data-h-motivo></div>
+                </div>
+                <div class="acceso__campo">
+                    <span class="acceso__etiqueta" data-h-detalle-et>Detalle</span>
+                    <div class="acceso__input atencion__campo-lectura atencion__detalle-texto" data-h-detalle></div>
+                </div>
+                <div class="atencion__historial-pie">
+                    <span class="admin__ayuda" data-h-corregida hidden>Atención corregida</span>
+                    @if (puedeEditarHistorial)
+                    {
+                        <button type="button" class="admin__boton atencion__editar" data-h-editar hidden>Editar</button>
+                    }
+                </div>
+            </div>
+            @if (puedeEditarHistorial)
+            {
+                <form method="post" asp-action="CorregirAtencion" asp-route-id="@Model.EstudianteId"
+                      data-h-formulario data-ux-envio="Guardando cambios…" hidden>
+                    <input type="hidden" name="atencionId" />
+                    @await Html.PartialAsync("_CamposAtencion", "editar-")
+                    <div class="atencion__enviar">
+                        <button type="button" class="admin__boton" data-h-cancelar>Cancelar</button>
+                        <button type="submit" class="admin__boton admin__boton--primario">Guardar cambios</button>
+                    </div>
+                </form>
+            }
         </div>
     </dialog>
 }
