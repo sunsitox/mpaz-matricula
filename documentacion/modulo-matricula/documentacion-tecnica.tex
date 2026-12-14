@@ -21,6 +21,11 @@
 \usepackage{fancyhdr}
 \usepackage{graphicx}
 \usepackage{float}
+% Comandos de consola largos: listings los parte en vez de cortarlos.
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=false,
+  columns=fullflexible,keepspaces=true,showstringspaces=false,frame=none,
+  xleftmargin=0pt,aboveskip=0.4em,belowskip=0.4em}
 \usepackage{xcolor}
 \usepackage{titlesec}
 \usepackage{hyperref}
@@ -65,6 +70,7 @@
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{2em}
 \tolerance=1000
+\sloppy
 \renewcommand{\arraystretch}{1.25}
 
 % Código en línea: monoespaciado de la misma familia, con color sobrio.
@@ -115,8 +121,8 @@
 {\large Escuela Básica Escritora Marcela Paz\par}
 {\large Año escolar 2027\par}
 \vfill
-{\normalsize\color{mpazGris} Versión 2.0\par}
-{\normalsize\color{mpazGris} Actualizada el 12 de diciembre de 2026\par}
+{\normalsize\color{mpazGris} Versión 2.1\par}
+{\normalsize\color{mpazGris} Actualizada el 14 de diciembre de 2026\par}
 \vspace{1.5cm}
 \end{center}
 \newpage

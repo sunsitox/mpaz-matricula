@@ -40,6 +40,12 @@ confirmación de una segunda persona? Si la respuesta es sí, ¿quién confirma
 (Dirección, otra persona de TI, el sostenedor?) y qué pasa si esa persona no
 está disponible.
 
+**Relacionado, sin decidir.** Cuando Administración TI se agrega a sí misma un
+rol con acceso a salud, medicación o datos judiciales, el portal deja un aviso
+en Actividad dirigido a Dirección. No envía correo ni interrumpe a nadie: si
+el colegio quiere un aviso inmediato, hay que decidir el canal (correo, aviso
+en pantalla de Dirección).
+
 ## 3. Separación de funciones en medicación
 
 **Situación comprobada en el código.**
@@ -57,6 +63,15 @@ está disponible.
 (documento escaneado, folio)? ¿Se exige que la valide otra persona distinta de
 quien administra? Si el colegio quiere esa separación, hay que definir los
 roles y después construir la pantalla.
+
+**Comprobado el 14-12-2026 en el código y la base.** Para que una orden quede
+`VIGENTE`, la fila debe traer `validada_por` y `validada_en`: quien la inserta
+fija esa validación, no hay un segundo paso. Si la carga se hace fuera de la
+aplicación no se ejecuta `SET LOCAL app.funcionario_id`, así que
+`historial_cambios` guarda la fecha y los valores pero no al funcionario. Las
+dos alternativas (script con el funcionario o pantalla con
+`MEDICACION:VALIDAR`) están descritas en la documentación técnica; ninguna se
+construyó porque depende de esta respuesta.
 
 ## 4. Autorización de paracetamol
 
@@ -112,9 +127,11 @@ probar la emisión de certificados.
 
 ## 8. Versión de PostgreSQL
 
-**Situación.** Hay tres versiones: 18 en desarrollo, 16 en el servidor del
-colegio y 16 en pruebas. Los respaldos hechos con 18 incluyen sentencias
-(`pg_attver`) que la versión 16 no reconoce al restaurar.
+**Situación.** Hay tres versiones: 18 en desarrollo y en Neon, 16 en el
+servidor del colegio y 16 en pruebas. Los respaldos hechos con `pg_dump` 18
+incluyen `ALTER COLUMN ... SET (pg_attver=...)`, una opción de estadísticas que
+la 16 no reconoce al restaurar. Se evita con `pg_dump --no-statistics`
+(comprobado el 14-12-2026: el volcado queda sin esas líneas).
 
 **Pregunta.** ¿Se estandariza todo en 16 (lo que ya tiene el servidor) o se
 actualiza el servidor a 18? Actualizar el servidor exige ventana de
@@ -134,8 +151,10 @@ aceptan, por eso no se cambiaron sin decisión.
 
 ## 10. Folios de ficha sin fila
 
-**Situación.** El contador de folios (`folio_secuencia`) entregó 12 números
-que no tienen una ficha asociada: se generaron y la ficha no se guardó.
+**Situación.** En la base de desarrollo, el contador de folios
+(`folio_secuencia`) entregó 12 números que no tienen una ficha asociada: se
+generaron y la ficha no se guardó. En Neon no pasa hoy: hay cero folios y cero
+fichas.
 
 **Pregunta.** ¿Se acepta como normal (el folio se reserva al abrir el paso 8)
 o el colegio exige que no existan números sin documento? Si exige lo segundo,
@@ -162,6 +181,21 @@ contenido ni malicioso.
 **Pregunta.** ¿El colegio exige antivirus en la carga de documentos? Si sí,
 hay que decidir si se instala uno en el servidor o se usa un servicio externo,
 y eso agrega un tercero que recibe archivos con datos de menores.
+
+## 13. Tabla de la carga inicial 2026 (`import_carga_2026`)
+
+**Situación.** La tabla vive \textbf{dentro} del esquema `mpaz_matricula`, no
+fuera: guarda RUT, direcciones y situación médica de la carga 2026, sin
+auditoría y sin disparadores. En Neon está vacía (cero filas). Sigue ahí
+porque sirvió para migrar y nadie decidió su destino.
+
+**Pregunta.** ¿Se borra al terminar la carga, se conserva solo hasta cerrar la
+revisión, o se protege con permisos mientras exista? Si se conserva, ¿por
+cuánto tiempo y con qué respaldo?
+
+**Mientras no se decida**, el portal no la lee ni la escribe. Borrarla antes de
+la revisión impediría repetir la carga; dejarla sin control deja datos
+sensibles en una tabla que no audita.
 
 ---
 

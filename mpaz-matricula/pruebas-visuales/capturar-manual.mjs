@@ -44,7 +44,9 @@ async function anonimizar() {
     // Los nombres del registro institucional vienen en mayúsculas; el patrón
     // acepta ambas formas para no dejar pasar un nombre real a la captura.
     const NOMBRE = /^[A-ZÁÉÍÓÚÑÜ][A-Za-zÁÉÍÓÚÑÜáéíóúñü.]*(\s+[A-ZÁÉÍÓÚÑÜ][A-Za-zÁÉÍÓÚÑÜáéíóúñü.]*){1,4}$/;
-    const neutral = /^(Año|AÑO|Portal|PORTAL|Matrícula|MATRÍCULA|Estudiantes|ESTUDIANTES)/;
+    // «Marcela Paz» es el nombre del colegio y encabeza el acceso: no es una
+    // persona y no se reemplaza.
+    const neutral = /^(Año|AÑO|Portal|PORTAL|Matrícula|MATRÍCULA|Estudiantes|ESTUDIANTES|Marcela)/;
 
     // Se respetan las columnas que no son de personas (curso, comuna, estado,
     // fechas, acciones) para no convertir un curso en «Estudiante de Prueba».
@@ -91,8 +93,12 @@ async function anonimizar() {
             '$1funcionario de prueba$2');
           const padre = hijo.parentElement;
           const limpio = texto.trim();
+          // Los botones no son personas: «Descargar CSV» o «Certificado alumno
+          // regular» se tomaban como nombres y la captura quedaba con
+          // «Estudiante de Prueba» en el botón.
+          const enControl = padre?.closest('button, .admin__boton, .acceso__boton-secundario, [role="button"]');
           const enTabla = padre?.tagName === 'TD' && esColumnaDePersona(padre);
-          const esNombre = padre
+          const esNombre = padre && !enControl
             && (enTabla || /^(H1|H2|H3|STRONG|SPAN|P|DIV|A)$/.test(padre.tagName))
             && limpio.length > 8 && !neutral.test(limpio) && !whitelist.test(limpio)
             && !/[.,:;]$/.test(limpio) && NOMBRE.test(limpio);
@@ -202,12 +208,23 @@ async function main() {
   await paso(SECRETARIA, null, '09-asistente-paso1', {
     antes: async () => {
       const page = pag();
-      const nueva = page.getByRole('link', { name: /nueva matr/i }).first();
+      // En el panel «Matrícula nueva» es un botón dentro de un formulario, no
+      // un enlace. Antes no se encontraba y la figura repetía la búsqueda (08).
+      const nueva = page
+        .locator('button:has-text("Matrícula nueva"), a:has-text("Matrícula nueva"), a:has-text("Nueva matrícula")')
+        .first();
       if (await nueva.count()) {
         await nueva.click();
         await page.waitForLoadState('domcontentloaded');
         await pausa(1500);
+      } else {
+        console.log('  (aviso) no se encontró «Matrícula nueva» para el paso 1');
       }
+
+      // La figura debe mostrar el paso 1 del asistente, no la búsqueda.
+      const paso1 = page.getByText(/Paso 1\b|Datos del estudiante/i).first();
+      await paso1.waitFor({ timeout: 8000 }).catch(() =>
+        console.log('  (aviso) la captura 09 no parece ser el paso 1'));
     },
   });
 

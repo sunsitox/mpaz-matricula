@@ -1,7 +1,12 @@
 \section{Administración TI}\label{sec:admin-ti}
 
 Administración TI maneja las cuentas y consulta la actividad del sistema. No
-tiene acceso al expediente de los estudiantes.
+ve datos de estudiantes con su propio rol. Si necesita revisar un caso
+concreto, se agrega temporalmente otro rol —el de menor acceso que sirva, por
+ejemplo Docente— y lo cierra al terminar. Ese cambio a sí misma queda en
+\textbf{Actividad} con una frase propia; si el rol agregado da acceso a salud,
+medicación o datos judiciales, queda además un aviso dirigido a Dirección, que
+puede verlo en la misma pantalla.
 
 \subsection{Cuentas de funcionarios}\label{sec:funcionarios}
 
@@ -22,22 +27,12 @@ tiene acceso al expediente de los estudiantes.
 Si a un funcionario se le quitan permisos, su sesión se invalida en la
 siguiente petición; si se le agregan, debe volver a entrar.
 
-\subsection{Año escolar}\label{sec:anio-escolar}
+\subsection{Año escolar}
 
-El año de matrícula \textbf{no se calcula con el calendario}: se configura.
-El portal trabaja siempre con el año marcado como activo y su periodo de
-matrícula.
-
-\captura{14-anio-escolar}{0.95}{Configuración del año escolar con matrícula activa y su periodo.}
-
-\begin{enumerate}[leftmargin=*,itemsep=0.2em]
-\item Entre a \textbf{Configuración}. Esta pantalla es de \textbf{Secretaría y
-  Dirección}, no de Administración TI.
-\item Pulse \textbf{+ Agregar año}, arriba de la tabla: se abre una ventana
-  con el año y las fechas de inicio y de término. Complétela y pulse
-  \textbf{Registrar año}; la ventana se cierra y el año aparece en la tabla.
-\item Active el año nuevo cuando el colegio abra el proceso.
-\end{enumerate}
+La pantalla \textbf{Configuración} \textbf{no es de Administración TI}: la
+manejan Secretaría y Dirección. TI no ve ese menú y la dirección directa se
+rechaza. El procedimiento est\'a en la
+secci\'on~\ref{sec:anio-escolar}.
 
 \subsection{Actividad y auditoría}\label{sec:admin-actividad}
 
@@ -46,5 +41,6 @@ TI, Secretaría y Dirección: muestra consultas, descargas, exportaciones e
 intentos denegados, con fecha y funcionario (sección~\ref{sec:actividad}).
 
 También muestra los cambios de cuenta, con una frase que dice qué pasó:
-«Restableció una contraseña», «Cerró un rol de una cuenta» o «Desbloqueó una
-cuenta». Así queda registrado quién dio acceso a quién.
+«Restableció una contraseña», «Cerró un rol de una cuenta», «Se agregó o cerró
+un rol a sí mismo» o «Desbloqueó una cuenta». Así queda registrado quién dio
+acceso a quién.

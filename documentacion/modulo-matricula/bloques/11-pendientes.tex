@@ -11,14 +11,16 @@
   \codigo{limpiar-para-carga-manual.sql} (listo, sin ejecutar).
 \item Revisar con un usuario de cada rol que la ficha oculte salud y judicial
   a Inspectoría y a Equipo PIE, como quedó en los pasos 39 y 40.
-\item Ejecutar el paso \codigo{43} (346 comunas) en la base del colegio. Hoy la
-  tabla \codigo{comuna} tiene 6 filas: si se escribe otra comuna, el alumno
-  queda sin comuna y el portal muestra el aviso.
+\item Ejecutar los pasos \codigo{43} (346 comunas) y \codigo{44} (auditoría de
+  la configuración) en Neon y en la base del colegio. Hoy la tabla
+  \codigo{comuna} tiene 6 filas: si se escribe otra comuna, el alumno queda
+  sin comuna y el portal muestra el aviso. Los dos pasos necesitan respaldo
+  previo y los aplica una persona: el asistente no toca la base de producción.
 \end{itemize}
 
 \subsection{Despliegue en el servidor}
 
-Aplicar los pasos \codigo{32} a \codigo{43}, la migración
+Aplicar los pasos \codigo{32} a \codigo{44}, la migración
 \codigo{AgregarSso}, la guarda de privilegios y el release actual. Respaldos
 programados y copia externa, rotación de credenciales visibles, mover la base
 a \codigo{/srv/mpaz-data} y publicación con dominio propio y Cloudflare
@@ -49,10 +51,22 @@ La lista completa, con la pregunta concreta para el colegio, está en
 
 \subsection{Decisiones técnicas abiertas}
 
-Índices duplicados (4 pares), \codigo{import\_carga\_2026} fuera del esquema
-vivo, 12 folios de ficha sin fila y el RUT libre en
-\codigo{ficha\_salud\_funcionario}. Se dejaron sin tocar porque cada uno
-puede rechazar datos que hoy se aceptan o cambiar la carga.
+Índices duplicados (4 pares), la tabla \codigo{import\_carga\_2026}, 12 folios
+sin ficha y el RUT libre en \codigo{ficha\_salud\_funcionario}. Se dejaron sin
+tocar porque cada uno puede rechazar datos que hoy se aceptan o cambiar la
+carga.
+
+\codigo{import\_carga\_2026} \textbf{sí está dentro del esquema}: vive en
+\codigo{mpaz\_matricula}, guarda RUT, direcciones y situación médica de la
+carga 2026 y no tiene auditoría. En Neon está \textbf{vacía} (cero filas). La
+pregunta es cuándo borrarla o protegerla después de la carga
+(\path{DECISIONES-PENDIENTES.md}, punto 13).
+
+Los 12 folios sin fila salieron de la base de desarrollo: el folio se reserva
+al abrir el paso 8 y, si la ficha no se cierra, el número queda usado. En Neon
+hoy hay cero folios y cero fichas, así que el caso no está en producción. La
+pregunta de si un folio debe reservarse solo al guardar está en
+\path{DECISIONES-PENDIENTES.md}, punto 10.
 
 \subsection{Base principal y respaldo}
 
@@ -61,6 +75,6 @@ respaldo, está en pausa hasta que el colegio decida cuánto trabajo puede
 perder, quién administra copias y restauración, y qué hace Neon en una
 emergencia.
 
-\nota{Documento revisado contra el código el 12-12-2026. Lo descrito es lo que
-la aplicación hace hoy; los ítems pendientes no se documentan como
+\nota{Documento revisado contra el código y la base el 14-12-2026. Lo descrito
+es lo que la aplicación hace hoy; los ítems pendientes no se documentan como
 funcionalidad existente.}

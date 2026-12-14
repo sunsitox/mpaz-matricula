@@ -17,16 +17,16 @@ nombre & character varying(150) & sí & \\
 correo & character varying(255) & sí & \\
 sso\_sujeto & character varying(255) & no & \\
 activo & boolean & sí & por omisión \codigo{true}\\
-created\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
+created\_at & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
-\item \textbf{Único}: \codigo{UNIQUE (correo)}
-\item \textbf{Único}: \codigo{UNIQUE (sso\_sujeto)}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}correo)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}sso\_\allowbreak{}sujeto)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_funcionario\_auditoria: \codigo{CREATE TRIGGER trg\_funcionario\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.funcionario FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
+\item \textbf{Disparador} trg\_funcionario\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}funcionario\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.funcionario FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -39,21 +39,21 @@ created\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
 \midrule
 funcionario\_id & integer & sí & \\
 rol\_id & integer & sí & \\
-desde & date & sí & por omisión \codigo{CURRENT\_DATE}\\
+desde & date & sí & por omisión \codigo{CURRENT\_\allowbreak{}DATE}\\
 hasta & date & no & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((hasta IS NULL) OR (hasta >= desde)))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (funcionario\_id) REFERENCES funcionario(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (rol\_id) REFERENCES rol(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (funcionario\_id, rol\_id)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}hasta IS NULL)\allowbreak{} OR (\allowbreak{}hasta >= desde)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}funcionario\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}rol\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.rol(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}funcionario\_\allowbreak{}id,\allowbreak{} rol\_\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} ix\_funcionario\_rol\_rol\_id: \codigo{CREATE INDEX ix\_funcionario\_rol\_rol\_id ON mpaz\_matricula.funcionario\_rol USING btree (rol\_id)}
+\item \textbf{Índice} ix\_funcionario\_rol\_rol\_id: \codigo{CREATE INDEX ix\_\allowbreak{}funcionario\_\allowbreak{}rol\_\allowbreak{}rol\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.funcionario\_\allowbreak{}rol USING btree (\allowbreak{}rol\_\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_funcionario\_rol\_auditoria: \codigo{CREATE TRIGGER trg\_funcionario\_rol\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.funcionario\_rol FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_funcionario\_rol()}
+\item \textbf{Disparador} trg\_funcionario\_rol\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}funcionario\_\allowbreak{}rol\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.funcionario\_\allowbreak{}rol FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}funcionario\_\allowbreak{}rol(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -70,8 +70,11 @@ nombre & character varying(100) & sí & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
-\item \textbf{Único}: \codigo{UNIQUE (codigo)}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}codigo)\allowbreak{}}
+\end{itemize}
+\begin{itemize}[leftmargin=*,itemsep=0.15em]
+\item \textbf{Disparador} trg\_rol\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}rol\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.rol FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -88,10 +91,13 @@ accion & character varying(15) & sí & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((accion)::text = ANY (ARRAY[('LEER'::character varying)::text, ('CREAR'::character varying)::text, ('EDITAR'::character varying)::text, ('EXPORTAR'::character varying)::text, ('VALIDAR'::character varying)::text, ('ADMINISTRAR'::character varying)::text])))}
-\item \textbf{Regla}: \codigo{CHECK (((area)::text = ANY ((ARRAY['GENERAL'::character varying, 'FAMILIA'::character varying, 'RETIRO'::character varying, 'SALUD'::character varying, 'PIE'::character varying, 'JUDICIAL'::character varying, 'AUTORIZACIONES'::character varying, 'MEDICACION'::character varying, 'DOCUMENTOS'::character varying, 'AUDITORIA'::character varying, 'ADMIN'::character varying, 'SITUACION\_FAMILIAR'::character varying, 'EGRESO'::character varying])::text[])))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (rol\_id) REFERENCES rol(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (rol\_id, area, accion)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}accion)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'LEER'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'CREAR'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'EDITAR'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'EXPORTAR'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'VALIDAR'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'ADMINISTRAR'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}area)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'GENERAL'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'FAMILIA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'RETIRO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'SALUD'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'PIE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'JUDICIAL'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'AUTORIZACIONES'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'MEDICACION'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'DOCUMENTOS'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'AUDITORIA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'ADMIN'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'SITUACION\_\allowbreak{}FAMILIAR'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'EGRESO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}rol\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.rol(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}rol\_\allowbreak{}id,\allowbreak{} area,\allowbreak{} accion)\allowbreak{}}
+\end{itemize}
+\begin{itemize}[leftmargin=*,itemsep=0.15em]
+\item \textbf{Disparador} trg\_rol\_permiso\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}rol\_\allowbreak{}permiso\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.rol\_\allowbreak{}permiso FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -109,20 +115,20 @@ accion & character varying(6) & sí & \\
 datos\_anteriores & jsonb & no & \\
 datos\_nuevos & jsonb & no & \\
 funcionario\_id & integer & no & \\
-cambiado\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
+cambiado\_en & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((accion)::text = ANY (ARRAY[('INSERT'::character varying)::text, ('UPDATE'::character varying)::text, ('DELETE'::character varying)::text])))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (funcionario\_id) REFERENCES funcionario(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}accion)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'INSERT'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'UPDATE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'DELETE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}funcionario\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} idx\_historial\_funcionario: \codigo{CREATE INDEX idx\_historial\_funcionario ON mpaz\_matricula.historial\_cambios USING btree (funcionario\_id, cambiado\_en)}
-\item \textbf{Índice} idx\_historial\_registro: \codigo{CREATE INDEX idx\_historial\_registro ON mpaz\_matricula.historial\_cambios USING btree (tabla, registro\_id, cambiado\_en)}
+\item \textbf{Índice} idx\_historial\_funcionario: \codigo{CREATE INDEX idx\_\allowbreak{}historial\_\allowbreak{}funcionario ON mpaz\_\allowbreak{}matricula.historial\_\allowbreak{}cambios USING btree (\allowbreak{}funcionario\_\allowbreak{}id,\allowbreak{} cambiado\_\allowbreak{}en)\allowbreak{}}
+\item \textbf{Índice} idx\_historial\_registro: \codigo{CREATE INDEX idx\_\allowbreak{}historial\_\allowbreak{}registro ON mpaz\_\allowbreak{}matricula.historial\_\allowbreak{}cambios USING btree (\allowbreak{}tabla,\allowbreak{} registro\_\allowbreak{}id,\allowbreak{} cambiado\_\allowbreak{}en)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_historial\_solo\_insercion: \codigo{CREATE TRIGGER trg\_historial\_solo\_insercion BEFORE DELETE OR UPDATE ON mpaz\_matricula.historial\_cambios FOR EACH ROW EXECUTE FUNCTION fn\_solo\_insercion()}
+\item \textbf{Disparador} trg\_historial\_solo\_insercion: \codigo{CREATE TRIGGER trg\_\allowbreak{}historial\_\allowbreak{}solo\_\allowbreak{}insercion BEFORE DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.historial\_\allowbreak{}cambios FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}solo\_\allowbreak{}insercion(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -142,21 +148,21 @@ recurso\_id & bigint & no & \\
 estudiante\_id & integer & no & \\
 detalle & jsonb & no & \\
 ip & inet & no & \\
-ocurrido\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
+ocurrido\_en & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((accion)::text = ANY ((ARRAY['LEER'::character varying, 'BUSCAR'::character varying, 'DESCARGAR'::character varying, 'EXPORTAR'::character varying, 'REEMPLAZAR'::character varying, 'DENEGADO'::character varying, 'EMITIR'::character varying])::text[])))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (funcionario\_id) REFERENCES funcionario(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}accion)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'LEER'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'BUSCAR'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'DESCARGAR'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'EXPORTAR'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'REEMPLAZAR'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'DENEGADO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'EMITIR'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.estudiante(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}funcionario\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} idx\_acceso\_estudiante: \codigo{CREATE INDEX idx\_acceso\_estudiante ON mpaz\_matricula.registros\_acceso USING btree (estudiante\_id, ocurrido\_en)}
-\item \textbf{Índice} idx\_acceso\_funcionario: \codigo{CREATE INDEX idx\_acceso\_funcionario ON mpaz\_matricula.registros\_acceso USING btree (funcionario\_id, ocurrido\_en)}
+\item \textbf{Índice} idx\_acceso\_estudiante: \codigo{CREATE INDEX idx\_\allowbreak{}acceso\_\allowbreak{}estudiante ON mpaz\_\allowbreak{}matricula.registros\_\allowbreak{}acceso USING btree (\allowbreak{}estudiante\_\allowbreak{}id,\allowbreak{} ocurrido\_\allowbreak{}en)\allowbreak{}}
+\item \textbf{Índice} idx\_acceso\_funcionario: \codigo{CREATE INDEX idx\_\allowbreak{}acceso\_\allowbreak{}funcionario ON mpaz\_\allowbreak{}matricula.registros\_\allowbreak{}acceso USING btree (\allowbreak{}funcionario\_\allowbreak{}id,\allowbreak{} ocurrido\_\allowbreak{}en)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_acceso\_solo\_insercion: \codigo{CREATE TRIGGER trg\_acceso\_solo\_insercion BEFORE DELETE OR UPDATE ON mpaz\_matricula.registros\_acceso FOR EACH ROW EXECUTE FUNCTION fn\_solo\_insercion()}
+\item \textbf{Disparador} trg\_acceso\_solo\_insercion: \codigo{CREATE TRIGGER trg\_\allowbreak{}acceso\_\allowbreak{}solo\_\allowbreak{}insercion BEFORE DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.registros\_\allowbreak{}acceso FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}solo\_\allowbreak{}insercion(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -185,11 +191,11 @@ AccessFailedCount & integer & sí & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\textquotedbl{}Id\textquotedbl{})}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}\textquotedbl{}Id\textquotedbl{})\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} EmailIndex: \codigo{CREATE INDEX \textquotedbl{}EmailIndex\textquotedbl{} ON mpaz\_matricula.\textquotedbl{}AspNetUsers\textquotedbl{} USING btree (\textquotedbl{}NormalizedEmail\textquotedbl{})}
-\item \textbf{Índice} UserNameIndex: \codigo{CREATE UNIQUE INDEX \textquotedbl{}UserNameIndex\textquotedbl{} ON mpaz\_matricula.\textquotedbl{}AspNetUsers\textquotedbl{} USING btree (\textquotedbl{}NormalizedUserName\textquotedbl{})}
+\item \textbf{Índice} EmailIndex: \codigo{CREATE INDEX \textquotedbl{}EmailIndex\textquotedbl{} ON mpaz\_\allowbreak{}matricula.\textquotedbl{}AspNetUsers\textquotedbl{} USING btree (\allowbreak{}\textquotedbl{}NormalizedEmail\textquotedbl{})\allowbreak{}}
+\item \textbf{Índice} UserNameIndex: \codigo{CREATE UNIQUE INDEX \textquotedbl{}UserNameIndex\textquotedbl{} ON mpaz\_\allowbreak{}matricula.\textquotedbl{}AspNetUsers\textquotedbl{} USING btree (\allowbreak{}\textquotedbl{}NormalizedUserName\textquotedbl{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -207,10 +213,10 @@ ConcurrencyStamp & text & no & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\textquotedbl{}Id\textquotedbl{})}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}\textquotedbl{}Id\textquotedbl{})\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} RoleNameIndex: \codigo{CREATE UNIQUE INDEX \textquotedbl{}RoleNameIndex\textquotedbl{} ON mpaz\_matricula.\textquotedbl{}AspNetRoles\textquotedbl{} USING btree (\textquotedbl{}NormalizedName\textquotedbl{})}
+\item \textbf{Índice} RoleNameIndex: \codigo{CREATE UNIQUE INDEX \textquotedbl{}RoleNameIndex\textquotedbl{} ON mpaz\_\allowbreak{}matricula.\textquotedbl{}AspNetRoles\textquotedbl{} USING btree (\allowbreak{}\textquotedbl{}NormalizedName\textquotedbl{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -226,12 +232,12 @@ RoleId & text & sí & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\textquotedbl{}RoleId\textquotedbl{}) REFERENCES \textquotedbl{}AspNetRoles\textquotedbl{}(\textquotedbl{}Id\textquotedbl{}) ON DELETE CASCADE}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\textquotedbl{}UserId\textquotedbl{}) REFERENCES \textquotedbl{}AspNetUsers\textquotedbl{}(\textquotedbl{}Id\textquotedbl{}) ON DELETE CASCADE}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\textquotedbl{}UserId\textquotedbl{}, \textquotedbl{}RoleId\textquotedbl{})}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}\textquotedbl{}RoleId\textquotedbl{})\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.\textquotedbl{}AspNetRoles\textquotedbl{}(\allowbreak{}\textquotedbl{}Id\textquotedbl{})\allowbreak{} ON DELETE CASCADE}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}\textquotedbl{}UserId\textquotedbl{})\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.\textquotedbl{}AspNetUsers\textquotedbl{}(\allowbreak{}\textquotedbl{}Id\textquotedbl{})\allowbreak{} ON DELETE CASCADE}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}\textquotedbl{}UserId\textquotedbl{},\allowbreak{} \textquotedbl{}RoleId\textquotedbl{})\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} IX\_AspNetUserRoles\_RoleId: \codigo{CREATE INDEX \textquotedbl{}IX\_AspNetUserRoles\_RoleId\textquotedbl{} ON mpaz\_matricula.\textquotedbl{}AspNetUserRoles\textquotedbl{} USING btree (\textquotedbl{}RoleId\textquotedbl{})}
+\item \textbf{Índice} IX\_AspNetUserRoles\_RoleId: \codigo{CREATE INDEX \textquotedbl{}IX\_\allowbreak{}AspNetUserRoles\_\allowbreak{}RoleId\textquotedbl{} ON mpaz\_\allowbreak{}matricula.\textquotedbl{}AspNetUserRoles\textquotedbl{} USING btree (\allowbreak{}\textquotedbl{}RoleId\textquotedbl{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -249,11 +255,11 @@ ClaimValue & text & no & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\textquotedbl{}RoleId\textquotedbl{}) REFERENCES \textquotedbl{}AspNetRoles\textquotedbl{}(\textquotedbl{}Id\textquotedbl{}) ON DELETE CASCADE}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\textquotedbl{}Id\textquotedbl{})}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}\textquotedbl{}RoleId\textquotedbl{})\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.\textquotedbl{}AspNetRoles\textquotedbl{}(\allowbreak{}\textquotedbl{}Id\textquotedbl{})\allowbreak{} ON DELETE CASCADE}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}\textquotedbl{}Id\textquotedbl{})\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} IX\_AspNetRoleClaims\_RoleId: \codigo{CREATE INDEX \textquotedbl{}IX\_AspNetRoleClaims\_RoleId\textquotedbl{} ON mpaz\_matricula.\textquotedbl{}AspNetRoleClaims\textquotedbl{} USING btree (\textquotedbl{}RoleId\textquotedbl{})}
+\item \textbf{Índice} IX\_AspNetRoleClaims\_RoleId: \codigo{CREATE INDEX \textquotedbl{}IX\_\allowbreak{}AspNetRoleClaims\_\allowbreak{}RoleId\textquotedbl{} ON mpaz\_\allowbreak{}matricula.\textquotedbl{}AspNetRoleClaims\textquotedbl{} USING btree (\allowbreak{}\textquotedbl{}RoleId\textquotedbl{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -271,11 +277,11 @@ ClaimValue & text & no & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\textquotedbl{}UserId\textquotedbl{}) REFERENCES \textquotedbl{}AspNetUsers\textquotedbl{}(\textquotedbl{}Id\textquotedbl{}) ON DELETE CASCADE}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\textquotedbl{}Id\textquotedbl{})}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}\textquotedbl{}UserId\textquotedbl{})\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.\textquotedbl{}AspNetUsers\textquotedbl{}(\allowbreak{}\textquotedbl{}Id\textquotedbl{})\allowbreak{} ON DELETE CASCADE}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}\textquotedbl{}Id\textquotedbl{})\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} IX\_AspNetUserClaims\_UserId: \codigo{CREATE INDEX \textquotedbl{}IX\_AspNetUserClaims\_UserId\textquotedbl{} ON mpaz\_matricula.\textquotedbl{}AspNetUserClaims\textquotedbl{} USING btree (\textquotedbl{}UserId\textquotedbl{})}
+\item \textbf{Índice} IX\_AspNetUserClaims\_UserId: \codigo{CREATE INDEX \textquotedbl{}IX\_\allowbreak{}AspNetUserClaims\_\allowbreak{}UserId\textquotedbl{} ON mpaz\_\allowbreak{}matricula.\textquotedbl{}AspNetUserClaims\textquotedbl{} USING btree (\allowbreak{}\textquotedbl{}UserId\textquotedbl{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -293,11 +299,11 @@ UserId & text & sí & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\textquotedbl{}UserId\textquotedbl{}) REFERENCES \textquotedbl{}AspNetUsers\textquotedbl{}(\textquotedbl{}Id\textquotedbl{}) ON DELETE CASCADE}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\textquotedbl{}LoginProvider\textquotedbl{}, \textquotedbl{}ProviderKey\textquotedbl{})}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}\textquotedbl{}UserId\textquotedbl{})\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.\textquotedbl{}AspNetUsers\textquotedbl{}(\allowbreak{}\textquotedbl{}Id\textquotedbl{})\allowbreak{} ON DELETE CASCADE}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}\textquotedbl{}LoginProvider\textquotedbl{},\allowbreak{} \textquotedbl{}ProviderKey\textquotedbl{})\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} IX\_AspNetUserLogins\_UserId: \codigo{CREATE INDEX \textquotedbl{}IX\_AspNetUserLogins\_UserId\textquotedbl{} ON mpaz\_matricula.\textquotedbl{}AspNetUserLogins\textquotedbl{} USING btree (\textquotedbl{}UserId\textquotedbl{})}
+\item \textbf{Índice} IX\_AspNetUserLogins\_UserId: \codigo{CREATE INDEX \textquotedbl{}IX\_\allowbreak{}AspNetUserLogins\_\allowbreak{}UserId\textquotedbl{} ON mpaz\_\allowbreak{}matricula.\textquotedbl{}AspNetUserLogins\textquotedbl{} USING btree (\allowbreak{}\textquotedbl{}UserId\textquotedbl{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -315,8 +321,8 @@ Value & text & no & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\textquotedbl{}UserId\textquotedbl{}) REFERENCES \textquotedbl{}AspNetUsers\textquotedbl{}(\textquotedbl{}Id\textquotedbl{}) ON DELETE CASCADE}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\textquotedbl{}UserId\textquotedbl{}, \textquotedbl{}LoginProvider\textquotedbl{}, \textquotedbl{}Name\textquotedbl{})}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}\textquotedbl{}UserId\textquotedbl{})\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.\textquotedbl{}AspNetUsers\textquotedbl{}(\allowbreak{}\textquotedbl{}Id\textquotedbl{})\allowbreak{} ON DELETE CASCADE}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}\textquotedbl{}UserId\textquotedbl{},\allowbreak{} \textquotedbl{}LoginProvider\textquotedbl{},\allowbreak{} \textquotedbl{}Name\textquotedbl{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -332,7 +338,7 @@ ProductVersion & character varying(32) & sí & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\textquotedbl{}MigrationId\textquotedbl{})}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}\textquotedbl{}MigrationId\textquotedbl{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -346,7 +352,7 @@ ProductVersion & character varying(32) & sí & \\
 \textbf{Columna} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Por omisión / comentario}\\
 \midrule
 id & integer & sí & \\
-tipo\_identificador & character varying(10) & sí & por omisión \codigo{'RUN'::character varying}\\
+tipo\_identificador & character varying(10) & sí & por omisión \codigo{'RUN'::\allowbreak{}character varying}\\
 identificador & character varying(20) & sí & \\
 nombres & character varying(100) & sí & \\
 apellido\_paterno & character varying(50) & sí & \\
@@ -356,25 +362,25 @@ nacionalidad & character varying(50) & sí & \\
 domicilio & character varying(200) & sí & \\
 comuna\_id & integer & no & \\
 sale\_solo\_final\_jornada & boolean & no & \\
-created\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
-updated\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
+created\_at & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
+updated\_at & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 version & integer & sí & por omisión \codigo{1}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK ((((tipo\_identificador)::text <> 'RUN'::text) OR rut\_valido((identificador)::text)))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo\_identificador)::text = ANY (ARRAY[('RUN'::character varying)::text, ('IPE'::character varying)::text, ('IPA'::character varying)::text, ('OTRO'::character varying)::text])))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (comuna\_id) REFERENCES comuna(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
-\item \textbf{Único}: \codigo{UNIQUE (tipo\_identificador, identificador)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}(\allowbreak{}tipo\_\allowbreak{}identificador)\allowbreak{}::\allowbreak{}text <> 'RUN'::\allowbreak{}text)\allowbreak{} OR mpaz\_\allowbreak{}matricula.rut\_\allowbreak{}valido(\allowbreak{}(\allowbreak{}identificador)\allowbreak{}::\allowbreak{}text)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}tipo\_\allowbreak{}identificador)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'RUN'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'IPE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'IPA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'OTRO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}comuna\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.comuna(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}tipo\_\allowbreak{}identificador,\allowbreak{} identificador)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} idx\_estudiante\_comuna: \codigo{CREATE INDEX idx\_estudiante\_comuna ON mpaz\_matricula.estudiante USING btree (comuna\_id)}
-\item \textbf{Índice} idx\_estudiante\_nombre\_trgm: \codigo{CREATE INDEX idx\_estudiante\_nombre\_trgm ON mpaz\_matricula.estudiante USING gin (lower((((((nombres)::text || ' '::text) || (apellido\_paterno)::text) || ' '::text) || (COALESCE(apellido\_materno, ''::character varying))::text)) gin\_trgm\_ops)}
+\item \textbf{Índice} idx\_estudiante\_comuna: \codigo{CREATE INDEX idx\_\allowbreak{}estudiante\_\allowbreak{}comuna ON mpaz\_\allowbreak{}matricula.estudiante USING btree (\allowbreak{}comuna\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} idx\_estudiante\_nombre\_trgm: \codigo{CREATE INDEX idx\_\allowbreak{}estudiante\_\allowbreak{}nombre\_\allowbreak{}trgm ON mpaz\_\allowbreak{}matricula.estudiante USING gin (\allowbreak{}lower(\allowbreak{}(\allowbreak{}(\allowbreak{}(\allowbreak{}(\allowbreak{}(\allowbreak{}nombres)\allowbreak{}::\allowbreak{}text || ' '::\allowbreak{}text)\allowbreak{} || (\allowbreak{}apellido\_\allowbreak{}paterno)\allowbreak{}::\allowbreak{}text)\allowbreak{} || ' '::\allowbreak{}text)\allowbreak{} || (\allowbreak{}COALESCE(\allowbreak{}apellido\_\allowbreak{}materno,\allowbreak{} ''::\allowbreak{}character varying)\allowbreak{})\allowbreak{}::\allowbreak{}text)\allowbreak{})\allowbreak{} gin\_\allowbreak{}trgm\_\allowbreak{}ops)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_estudiante\_auditoria: \codigo{CREATE TRIGGER trg\_estudiante\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.estudiante FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
-\item \textbf{Disparador} trg\_estudiante\_version: \codigo{CREATE TRIGGER trg\_estudiante\_version BEFORE UPDATE ON mpaz\_matricula.estudiante FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}
+\item \textbf{Disparador} trg\_estudiante\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}estudiante\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.estudiante FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
+\item \textbf{Disparador} trg\_estudiante\_version: \codigo{CREATE TRIGGER trg\_\allowbreak{}estudiante\_\allowbreak{}version BEFORE UPDATE ON mpaz\_\allowbreak{}matricula.estudiante FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}actualizar\_\allowbreak{}version(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -386,7 +392,7 @@ version & integer & sí & por omisión \codigo{1}\\
 \textbf{Columna} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Por omisión / comentario}\\
 \midrule
 id & integer & sí & \\
-tipo\_identificador & character varying(10) & sí & por omisión \codigo{'RUN'::character varying}\\
+tipo\_identificador & character varying(10) & sí & por omisión \codigo{'RUN'::\allowbreak{}character varying}\\
 identificador & character varying(20) & sí & \\
 nombres & character varying(100) & sí & \\
 apellidos & character varying(100) & sí & \\
@@ -395,24 +401,24 @@ telefono\_alternativo & character varying(20) & no & \\
 correo & character varying(255) & no & \\
 domicilio & character varying(200) & no & \\
 escolaridad & character varying(100) & no & \\
-created\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
-updated\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
+created\_at & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
+updated\_at & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 version & integer & sí & por omisión \codigo{1}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK ((((tipo\_identificador)::text <> 'RUN'::text) OR rut\_valido((identificador)::text)))}
-\item \textbf{Regla}: \codigo{CHECK (((correo IS NULL) OR ((correo)::text \textasciitilde{}* '\textasciicircum{}[\textasciicircum{}@\textbackslash{}s]+@[\textasciicircum{}@\textbackslash{}s]+\textbackslash{}.[\textasciicircum{}@\textbackslash{}s]+\$'::text)))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo\_identificador)::text = ANY (ARRAY[('RUN'::character varying)::text, ('IPE'::character varying)::text, ('IPA'::character varying)::text, ('OTRO'::character varying)::text])))}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
-\item \textbf{Único}: \codigo{UNIQUE (tipo\_identificador, identificador)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}(\allowbreak{}tipo\_\allowbreak{}identificador)\allowbreak{}::\allowbreak{}text <> 'RUN'::\allowbreak{}text)\allowbreak{} OR mpaz\_\allowbreak{}matricula.rut\_\allowbreak{}valido(\allowbreak{}(\allowbreak{}identificador)\allowbreak{}::\allowbreak{}text)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}correo IS NULL)\allowbreak{} OR (\allowbreak{}(\allowbreak{}correo)\allowbreak{}::\allowbreak{}text \textasciitilde{}* '\textasciicircum{}[\textasciicircum{}@\textbackslash{}s]+@[\textasciicircum{}@\textbackslash{}s]+\textbackslash{}.[\textasciicircum{}@\textbackslash{}s]+\$'::\allowbreak{}text)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}tipo\_\allowbreak{}identificador)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'RUN'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'IPE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'IPA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'OTRO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}tipo\_\allowbreak{}identificador,\allowbreak{} identificador)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} idx\_persona\_nombre\_trgm: \codigo{CREATE INDEX idx\_persona\_nombre\_trgm ON mpaz\_matricula.persona USING gin (lower((((nombres)::text || ' '::text) || (apellidos)::text)) gin\_trgm\_ops)}
+\item \textbf{Índice} idx\_persona\_nombre\_trgm: \codigo{CREATE INDEX idx\_\allowbreak{}persona\_\allowbreak{}nombre\_\allowbreak{}trgm ON mpaz\_\allowbreak{}matricula.persona USING gin (\allowbreak{}lower(\allowbreak{}(\allowbreak{}(\allowbreak{}(\allowbreak{}nombres)\allowbreak{}::\allowbreak{}text || ' '::\allowbreak{}text)\allowbreak{} || (\allowbreak{}apellidos)\allowbreak{}::\allowbreak{}text)\allowbreak{})\allowbreak{} gin\_\allowbreak{}trgm\_\allowbreak{}ops)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_persona\_auditoria: \codigo{CREATE TRIGGER trg\_persona\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.persona FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
-\item \textbf{Disparador} trg\_persona\_version: \codigo{CREATE TRIGGER trg\_persona\_version BEFORE UPDATE ON mpaz\_matricula.persona FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}
+\item \textbf{Disparador} trg\_persona\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}persona\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.persona FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
+\item \textbf{Disparador} trg\_persona\_version: \codigo{CREATE TRIGGER trg\_\allowbreak{}persona\_\allowbreak{}version BEFORE UPDATE ON mpaz\_\allowbreak{}matricula.persona FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}actualizar\_\allowbreak{}version(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -430,33 +436,33 @@ parentesco & character varying(10) & sí & \\
 vinculo & character varying(50) & no & \\
 tipo\_apoderado & character varying(15) & no & \\
 tiene\_restriccion & boolean & no & \\
-vigente\_desde & date & sí & por omisión \codigo{CURRENT\_DATE}\\
+vigente\_desde & date & sí & por omisión \codigo{CURRENT\_\allowbreak{}DATE}\\
 vigente\_hasta & date & no & \\
-created\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
-updated\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
+created\_at & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
+updated\_at & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 version & integer & sí & por omisión \codigo{1}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((vigente\_hasta IS NULL) OR (vigente\_hasta >= vigente\_desde)))}
-\item \textbf{Regla}: \codigo{CHECK ((((parentesco)::text <> 'OTRO'::text) OR (vinculo IS NOT NULL)))}
-\item \textbf{Regla}: \codigo{CHECK (((parentesco)::text = ANY (ARRAY[('MADRE'::character varying)::text, ('PADRE'::character varying)::text, ('OTRO'::character varying)::text])))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo\_apoderado)::text = ANY (ARRAY[('PRINCIPAL'::character varying)::text, ('SECUNDARIO'::character varying)::text])))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (persona\_id) REFERENCES persona(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}vigente\_\allowbreak{}hasta IS NULL)\allowbreak{} OR (\allowbreak{}vigente\_\allowbreak{}hasta >= vigente\_\allowbreak{}desde)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}(\allowbreak{}parentesco)\allowbreak{}::\allowbreak{}text <> 'OTRO'::\allowbreak{}text)\allowbreak{} OR (\allowbreak{}vinculo IS NOT NULL)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}parentesco)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'MADRE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'PADRE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'OTRO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}tipo\_\allowbreak{}apoderado)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'PRINCIPAL'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'SECUNDARIO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.estudiante(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}persona\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.persona(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} idx\_ep\_estudiante: \codigo{CREATE INDEX idx\_ep\_estudiante ON mpaz\_matricula.estudiante\_persona USING btree (estudiante\_id)}
-\item \textbf{Índice} idx\_ep\_persona: \codigo{CREATE INDEX idx\_ep\_persona ON mpaz\_matricula.estudiante\_persona USING btree (persona\_id)}
-\item \textbf{Índice} uk\_ep\_madre\_padre\_vigente: \codigo{CREATE UNIQUE INDEX uk\_ep\_madre\_padre\_vigente ON mpaz\_matricula.estudiante\_persona USING btree (estudiante\_id, parentesco) WHERE ((vigente\_hasta IS NULL) AND ((parentesco)::text = ANY (ARRAY[('MADRE'::character varying)::text, ('PADRE'::character varying)::text])))}
-\item \textbf{Índice} uk\_ep\_persona\_vigente: \codigo{CREATE UNIQUE INDEX uk\_ep\_persona\_vigente ON mpaz\_matricula.estudiante\_persona USING btree (estudiante\_id, persona\_id) WHERE (vigente\_hasta IS NULL)}
-\item \textbf{Índice} uk\_ep\_principal\_vigente: \codigo{CREATE UNIQUE INDEX uk\_ep\_principal\_vigente ON mpaz\_matricula.estudiante\_persona USING btree (estudiante\_id) WHERE ((vigente\_hasta IS NULL) AND ((tipo\_apoderado)::text = 'PRINCIPAL'::text))}
-\item \textbf{Índice} uk\_ep\_secundario\_vigente: \codigo{CREATE UNIQUE INDEX uk\_ep\_secundario\_vigente ON mpaz\_matricula.estudiante\_persona USING btree (estudiante\_id) WHERE ((vigente\_hasta IS NULL) AND ((tipo\_apoderado)::text = 'SECUNDARIO'::text))}
+\item \textbf{Índice} idx\_ep\_estudiante: \codigo{CREATE INDEX idx\_\allowbreak{}ep\_\allowbreak{}estudiante ON mpaz\_\allowbreak{}matricula.estudiante\_\allowbreak{}persona USING btree (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} idx\_ep\_persona: \codigo{CREATE INDEX idx\_\allowbreak{}ep\_\allowbreak{}persona ON mpaz\_\allowbreak{}matricula.estudiante\_\allowbreak{}persona USING btree (\allowbreak{}persona\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} uk\_ep\_madre\_padre\_vigente: \codigo{CREATE UNIQUE INDEX uk\_\allowbreak{}ep\_\allowbreak{}madre\_\allowbreak{}padre\_\allowbreak{}vigente ON mpaz\_\allowbreak{}matricula.estudiante\_\allowbreak{}persona USING btree (\allowbreak{}estudiante\_\allowbreak{}id,\allowbreak{} parentesco)\allowbreak{} WHERE (\allowbreak{}(\allowbreak{}vigente\_\allowbreak{}hasta IS NULL)\allowbreak{} AND (\allowbreak{}(\allowbreak{}parentesco)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'MADRE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'PADRE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Índice} uk\_ep\_persona\_vigente: \codigo{CREATE UNIQUE INDEX uk\_\allowbreak{}ep\_\allowbreak{}persona\_\allowbreak{}vigente ON mpaz\_\allowbreak{}matricula.estudiante\_\allowbreak{}persona USING btree (\allowbreak{}estudiante\_\allowbreak{}id,\allowbreak{} persona\_\allowbreak{}id)\allowbreak{} WHERE (\allowbreak{}vigente\_\allowbreak{}hasta IS NULL)\allowbreak{}}
+\item \textbf{Índice} uk\_ep\_principal\_vigente: \codigo{CREATE UNIQUE INDEX uk\_\allowbreak{}ep\_\allowbreak{}principal\_\allowbreak{}vigente ON mpaz\_\allowbreak{}matricula.estudiante\_\allowbreak{}persona USING btree (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} WHERE (\allowbreak{}(\allowbreak{}vigente\_\allowbreak{}hasta IS NULL)\allowbreak{} AND (\allowbreak{}(\allowbreak{}tipo\_\allowbreak{}apoderado)\allowbreak{}::\allowbreak{}text = 'PRINCIPAL'::\allowbreak{}text)\allowbreak{})\allowbreak{}}
+\item \textbf{Índice} uk\_ep\_secundario\_vigente: \codigo{CREATE UNIQUE INDEX uk\_\allowbreak{}ep\_\allowbreak{}secundario\_\allowbreak{}vigente ON mpaz\_\allowbreak{}matricula.estudiante\_\allowbreak{}persona USING btree (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} WHERE (\allowbreak{}(\allowbreak{}vigente\_\allowbreak{}hasta IS NULL)\allowbreak{} AND (\allowbreak{}(\allowbreak{}tipo\_\allowbreak{}apoderado)\allowbreak{}::\allowbreak{}text = 'SECUNDARIO'::\allowbreak{}text)\allowbreak{})\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_estudiante\_persona\_auditoria: \codigo{CREATE TRIGGER trg\_estudiante\_persona\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.estudiante\_persona FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
-\item \textbf{Disparador} trg\_estudiante\_persona\_version: \codigo{CREATE TRIGGER trg\_estudiante\_persona\_version BEFORE UPDATE ON mpaz\_matricula.estudiante\_persona FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}
+\item \textbf{Disparador} trg\_estudiante\_persona\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}estudiante\_\allowbreak{}persona\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.estudiante\_\allowbreak{}persona FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
+\item \textbf{Disparador} trg\_estudiante\_persona\_version: \codigo{CREATE TRIGGER trg\_\allowbreak{}estudiante\_\allowbreak{}persona\_\allowbreak{}version BEFORE UPDATE ON mpaz\_\allowbreak{}matricula.estudiante\_\allowbreak{}persona FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}actualizar\_\allowbreak{}version(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -472,8 +478,8 @@ nombre & character varying(100) & sí & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
-\item \textbf{Único}: \codigo{UNIQUE (nombre)}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}nombre)\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -490,22 +496,22 @@ orden & smallint & sí & por omisión \codigo{1}\\
 nombre & character varying(150) & sí & \\
 telefono & character varying(20) & sí & \\
 vinculo & character varying(50) & sí & \\
-vigente\_desde & date & sí & por omisión \codigo{CURRENT\_DATE}\\
+vigente\_desde & date & sí & por omisión \codigo{CURRENT\_\allowbreak{}DATE}\\
 vigente\_hasta & date & no & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((vigente\_hasta IS NULL) OR (vigente\_hasta >= vigente\_desde)))}
-\item \textbf{Regla}: \codigo{CHECK ((orden >= 1))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}vigente\_\allowbreak{}hasta IS NULL)\allowbreak{} OR (\allowbreak{}vigente\_\allowbreak{}hasta >= vigente\_\allowbreak{}desde)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}orden >= 1)\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.estudiante(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} ix\_contacto\_emergencia\_estudiante\_id: \codigo{CREATE INDEX ix\_contacto\_emergencia\_estudiante\_id ON mpaz\_matricula.contacto\_emergencia USING btree (estudiante\_id)}
-\item \textbf{Índice} uk\_ce\_orden\_vigente: \codigo{CREATE UNIQUE INDEX uk\_ce\_orden\_vigente ON mpaz\_matricula.contacto\_emergencia USING btree (estudiante\_id, orden) WHERE (vigente\_hasta IS NULL)}
+\item \textbf{Índice} ix\_contacto\_emergencia\_estudiante\_id: \codigo{CREATE INDEX ix\_\allowbreak{}contacto\_\allowbreak{}emergencia\_\allowbreak{}estudiante\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.contacto\_\allowbreak{}emergencia USING btree (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} uk\_ce\_orden\_vigente: \codigo{CREATE UNIQUE INDEX uk\_\allowbreak{}ce\_\allowbreak{}orden\_\allowbreak{}vigente ON mpaz\_\allowbreak{}matricula.contacto\_\allowbreak{}emergencia USING btree (\allowbreak{}estudiante\_\allowbreak{}id,\allowbreak{} orden)\allowbreak{} WHERE (\allowbreak{}vigente\_\allowbreak{}hasta IS NULL)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_contacto\_emergencia\_auditoria: \codigo{CREATE TRIGGER trg\_contacto\_emergencia\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.contacto\_emergencia FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
+\item \textbf{Disparador} trg\_contacto\_emergencia\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}contacto\_\allowbreak{}emergencia\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.contacto\_\allowbreak{}emergencia FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -519,26 +525,26 @@ vigente\_hasta & date & no & \\
 id & integer & sí & \\
 estudiante\_id & integer & sí & \\
 nombre & character varying(150) & sí & \\
-tipo\_identificador & character varying(10) & sí & por omisión \codigo{'RUN'::character varying}\\
+tipo\_identificador & character varying(10) & sí & por omisión \codigo{'RUN'::\allowbreak{}character varying}\\
 identificador & character varying(20) & sí & \\
 vinculo & character varying(50) & sí & \\
-vigente\_desde & date & sí & por omisión \codigo{CURRENT\_DATE}\\
+vigente\_desde & date & sí & por omisión \codigo{CURRENT\_\allowbreak{}DATE}\\
 vigente\_hasta & date & no & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK ((((tipo\_identificador)::text <> 'RUN'::text) OR rut\_valido((identificador)::text)))}
-\item \textbf{Regla}: \codigo{CHECK (((vigente\_hasta IS NULL) OR (vigente\_hasta >= vigente\_desde)))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo\_identificador)::text = ANY (ARRAY[('RUN'::character varying)::text, ('IPE'::character varying)::text, ('IPA'::character varying)::text, ('OTRO'::character varying)::text])))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}(\allowbreak{}tipo\_\allowbreak{}identificador)\allowbreak{}::\allowbreak{}text <> 'RUN'::\allowbreak{}text)\allowbreak{} OR mpaz\_\allowbreak{}matricula.rut\_\allowbreak{}valido(\allowbreak{}(\allowbreak{}identificador)\allowbreak{}::\allowbreak{}text)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}vigente\_\allowbreak{}hasta IS NULL)\allowbreak{} OR (\allowbreak{}vigente\_\allowbreak{}hasta >= vigente\_\allowbreak{}desde)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}tipo\_\allowbreak{}identificador)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'RUN'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'IPE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'IPA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'OTRO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.estudiante(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} ix\_retiro\_autorizado\_estudiante\_id: \codigo{CREATE INDEX ix\_retiro\_autorizado\_estudiante\_id ON mpaz\_matricula.retiro\_autorizado USING btree (estudiante\_id)}
-\item \textbf{Índice} uk\_ra\_vigente: \codigo{CREATE UNIQUE INDEX uk\_ra\_vigente ON mpaz\_matricula.retiro\_autorizado USING btree (estudiante\_id, tipo\_identificador, identificador) WHERE (vigente\_hasta IS NULL)}
+\item \textbf{Índice} ix\_retiro\_autorizado\_estudiante\_id: \codigo{CREATE INDEX ix\_\allowbreak{}retiro\_\allowbreak{}autorizado\_\allowbreak{}estudiante\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.retiro\_\allowbreak{}autorizado USING btree (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} uk\_ra\_vigente: \codigo{CREATE UNIQUE INDEX uk\_\allowbreak{}ra\_\allowbreak{}vigente ON mpaz\_\allowbreak{}matricula.retiro\_\allowbreak{}autorizado USING btree (\allowbreak{}estudiante\_\allowbreak{}id,\allowbreak{} tipo\_\allowbreak{}identificador,\allowbreak{} identificador)\allowbreak{} WHERE (\allowbreak{}vigente\_\allowbreak{}hasta IS NULL)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_retiro\_autorizado\_auditoria: \codigo{CREATE TRIGGER trg\_retiro\_autorizado\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.retiro\_autorizado FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
+\item \textbf{Disparador} trg\_retiro\_autorizado\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}retiro\_\allowbreak{}autorizado\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.retiro\_\allowbreak{}autorizado FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -554,26 +560,26 @@ estudiante\_persona\_id & integer & sí & \\
 tipo & character varying(10) & sí & \\
 descripcion & text & sí & \\
 documento\_id & integer & no & \\
-vigente\_desde & date & sí & por omisión \codigo{CURRENT\_DATE}\\
+vigente\_desde & date & sí & por omisión \codigo{CURRENT\_\allowbreak{}DATE}\\
 vigente\_hasta & date & no & \\
 registrada\_por & integer & no & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((vigente\_hasta IS NULL) OR (vigente\_hasta >= vigente\_desde)))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo)::text = ANY (ARRAY[('JUDICIAL'::character varying)::text, ('FAMILIAR'::character varying)::text])))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (documento\_id) REFERENCES documento(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_persona\_id) REFERENCES estudiante\_persona(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (registrada\_por) REFERENCES funcionario(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}vigente\_\allowbreak{}hasta IS NULL)\allowbreak{} OR (\allowbreak{}vigente\_\allowbreak{}hasta >= vigente\_\allowbreak{}desde)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}tipo)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'JUDICIAL'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'FAMILIAR'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}documento\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.documento(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}estudiante\_\allowbreak{}persona\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.estudiante\_\allowbreak{}persona(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}registrada\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} idx\_rf\_ep: \codigo{CREATE INDEX idx\_rf\_ep ON mpaz\_matricula.restriccion\_familiar USING btree (estudiante\_persona\_id)}
-\item \textbf{Índice} ix\_restriccion\_familiar\_documento\_id: \codigo{CREATE INDEX ix\_restriccion\_familiar\_documento\_id ON mpaz\_matricula.restriccion\_familiar USING btree (documento\_id)}
-\item \textbf{Índice} ix\_restriccion\_familiar\_registrada\_por: \codigo{CREATE INDEX ix\_restriccion\_familiar\_registrada\_por ON mpaz\_matricula.restriccion\_familiar USING btree (registrada\_por)}
+\item \textbf{Índice} idx\_rf\_ep: \codigo{CREATE INDEX idx\_\allowbreak{}rf\_\allowbreak{}ep ON mpaz\_\allowbreak{}matricula.restriccion\_\allowbreak{}familiar USING btree (\allowbreak{}estudiante\_\allowbreak{}persona\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ix\_restriccion\_familiar\_documento\_id: \codigo{CREATE INDEX ix\_\allowbreak{}restriccion\_\allowbreak{}familiar\_\allowbreak{}documento\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.restriccion\_\allowbreak{}familiar USING btree (\allowbreak{}documento\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ix\_restriccion\_familiar\_registrada\_por: \codigo{CREATE INDEX ix\_\allowbreak{}restriccion\_\allowbreak{}familiar\_\allowbreak{}registrada\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.restriccion\_\allowbreak{}familiar USING btree (\allowbreak{}registrada\_\allowbreak{}por)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_restriccion\_familiar\_auditoria: \codigo{CREATE TRIGGER trg\_restriccion\_familiar\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.restriccion\_familiar FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
+\item \textbf{Disparador} trg\_restriccion\_familiar\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}restriccion\_\allowbreak{}familiar\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.restriccion\_\allowbreak{}familiar FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -592,16 +598,19 @@ anio & smallint & sí & \\
 activo\_matricula & boolean & sí & por omisión \codigo{false} · Año con el que se generan matrículas, fichas y folios nuevos. Se cambia desde Configuración.\\
 apertura & date & no & Inicio del periodo de matrícula (opcional; permite automatizar la apertura por fecha).\\
 cierre & date & no & Fin del periodo de matrícula (opcional).\\
-actualizado\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
+actualizado\_en & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((anio >= 2000) AND (anio <= 2100)))}
-\item \textbf{Regla}: \codigo{CHECK (((cierre IS NULL) OR (apertura IS NULL) OR (cierre >= apertura)))}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (anio)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}anio >= 2000)\allowbreak{} AND (\allowbreak{}anio <= 2100)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}cierre IS NULL)\allowbreak{} OR (\allowbreak{}apertura IS NULL)\allowbreak{} OR (\allowbreak{}cierre >= apertura)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}anio)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} uk\_anio\_matricula\_activo: \codigo{CREATE UNIQUE INDEX uk\_anio\_matricula\_activo ON mpaz\_matricula.anio\_escolar USING btree (activo\_matricula) WHERE activo\_matricula}
+\item \textbf{Índice} uk\_anio\_matricula\_activo: \codigo{CREATE UNIQUE INDEX uk\_\allowbreak{}anio\_\allowbreak{}matricula\_\allowbreak{}activo ON mpaz\_\allowbreak{}matricula.anio\_\allowbreak{}escolar USING btree (\allowbreak{}activo\_\allowbreak{}matricula)\allowbreak{} WHERE activo\_\allowbreak{}matricula}
+\end{itemize}
+\begin{itemize}[leftmargin=*,itemsep=0.15em]
+\item \textbf{Disparador} trg\_anio\_escolar\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}anio\_\allowbreak{}escolar\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.anio\_\allowbreak{}escolar FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -618,8 +627,8 @@ activo & boolean & sí & por omisión \codigo{true}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
-\item \textbf{Único}: \codigo{UNIQUE (nombre)}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}nombre)\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -635,43 +644,43 @@ estudiante\_id & integer & sí & \\
 anio & smallint & sí & \\
 curso\_id & integer & no & \\
 tipo & character varying(12) & sí & \\
-estado & character varying(15) & sí & por omisión \codigo{'BORRADOR'::character varying}\\
+estado & character varying(15) & sí & por omisión \codigo{'BORRADOR'::\allowbreak{}character varying}\\
 confirmada\_en & timestamp with time zone & no & \\
 confirmada\_por & integer & no & \\
 observaciones & text & no & \\
 creada\_por & integer & no & \\
-created\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
-updated\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
+created\_at & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
+updated\_at & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 version & integer & sí & por omisión \codigo{1}\\
 validada\_en & timestamp with time zone & no & \\
 validada\_por & integer & no & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK ((((estado)::text <> 'CONFIRMADA'::text) OR ((confirmada\_en IS NOT NULL) AND (confirmada\_por IS NOT NULL))))}
-\item \textbf{Regla}: \codigo{CHECK (((anio >= 2024) AND (anio <= 2100)))}
-\item \textbf{Regla}: \codigo{CHECK (((estado)::text = ANY (ARRAY[('BORRADOR'::character varying)::text, ('FICHA\_GENERADA'::character varying)::text, ('FIRMADA'::character varying)::text, ('CONFIRMADA'::character varying)::text, ('ANULADA'::character varying)::text])))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo)::text = ANY (ARRAY[('NUEVA'::character varying)::text, ('RENOVACION'::character varying)::text])))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (confirmada\_por) REFERENCES funcionario(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (creada\_por) REFERENCES funcionario(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (curso\_id) REFERENCES curso(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (validada\_por) REFERENCES funcionario(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}(\allowbreak{}estado)\allowbreak{}::\allowbreak{}text <> 'CONFIRMADA'::\allowbreak{}text)\allowbreak{} OR (\allowbreak{}(\allowbreak{}confirmada\_\allowbreak{}en IS NOT NULL)\allowbreak{} AND (\allowbreak{}confirmada\_\allowbreak{}por IS NOT NULL)\allowbreak{})\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}anio >= 2024)\allowbreak{} AND (\allowbreak{}anio <= 2100)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}estado)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'BORRADOR'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'FICHA\_\allowbreak{}GENERADA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'FIRMADA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'CONFIRMADA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'ANULADA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}tipo)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'NUEVA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'RENOVACION'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}confirmada\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}creada\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}curso\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.curso(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.estudiante(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}validada\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} idx\_matricula\_curso\_anio: \codigo{CREATE INDEX idx\_matricula\_curso\_anio ON mpaz\_matricula.matricula\_anual USING btree (anio, curso\_id, estado)}
-\item \textbf{Índice} ix\_matricula\_anual\_confirmada\_por: \codigo{CREATE INDEX ix\_matricula\_anual\_confirmada\_por ON mpaz\_matricula.matricula\_anual USING btree (confirmada\_por)}
-\item \textbf{Índice} ix\_matricula\_anual\_creada\_por: \codigo{CREATE INDEX ix\_matricula\_anual\_creada\_por ON mpaz\_matricula.matricula\_anual USING btree (creada\_por)}
-\item \textbf{Índice} ix\_matricula\_anual\_curso\_id: \codigo{CREATE INDEX ix\_matricula\_anual\_curso\_id ON mpaz\_matricula.matricula\_anual USING btree (curso\_id)}
-\item \textbf{Índice} ix\_matricula\_anual\_estudiante\_id: \codigo{CREATE INDEX ix\_matricula\_anual\_estudiante\_id ON mpaz\_matricula.matricula\_anual USING btree (estudiante\_id)}
-\item \textbf{Índice} ix\_matricula\_anual\_validada\_por: \codigo{CREATE INDEX ix\_matricula\_anual\_validada\_por ON mpaz\_matricula.matricula\_anual USING btree (validada\_por)}
-\item \textbf{Índice} uk\_matricula\_estudiante\_anio: \codigo{CREATE UNIQUE INDEX uk\_matricula\_estudiante\_anio ON mpaz\_matricula.matricula\_anual USING btree (estudiante\_id, anio) WHERE ((estado)::text <> 'ANULADA'::text)}
+\item \textbf{Índice} idx\_matricula\_curso\_anio: \codigo{CREATE INDEX idx\_\allowbreak{}matricula\_\allowbreak{}curso\_\allowbreak{}anio ON mpaz\_\allowbreak{}matricula.matricula\_\allowbreak{}anual USING btree (\allowbreak{}anio,\allowbreak{} curso\_\allowbreak{}id,\allowbreak{} estado)\allowbreak{}}
+\item \textbf{Índice} ix\_matricula\_anual\_confirmada\_por: \codigo{CREATE INDEX ix\_\allowbreak{}matricula\_\allowbreak{}anual\_\allowbreak{}confirmada\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.matricula\_\allowbreak{}anual USING btree (\allowbreak{}confirmada\_\allowbreak{}por)\allowbreak{}}
+\item \textbf{Índice} ix\_matricula\_anual\_creada\_por: \codigo{CREATE INDEX ix\_\allowbreak{}matricula\_\allowbreak{}anual\_\allowbreak{}creada\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.matricula\_\allowbreak{}anual USING btree (\allowbreak{}creada\_\allowbreak{}por)\allowbreak{}}
+\item \textbf{Índice} ix\_matricula\_anual\_curso\_id: \codigo{CREATE INDEX ix\_\allowbreak{}matricula\_\allowbreak{}anual\_\allowbreak{}curso\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.matricula\_\allowbreak{}anual USING btree (\allowbreak{}curso\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ix\_matricula\_anual\_estudiante\_id: \codigo{CREATE INDEX ix\_\allowbreak{}matricula\_\allowbreak{}anual\_\allowbreak{}estudiante\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.matricula\_\allowbreak{}anual USING btree (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ix\_matricula\_anual\_validada\_por: \codigo{CREATE INDEX ix\_\allowbreak{}matricula\_\allowbreak{}anual\_\allowbreak{}validada\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.matricula\_\allowbreak{}anual USING btree (\allowbreak{}validada\_\allowbreak{}por)\allowbreak{}}
+\item \textbf{Índice} uk\_matricula\_estudiante\_anio: \codigo{CREATE UNIQUE INDEX uk\_\allowbreak{}matricula\_\allowbreak{}estudiante\_\allowbreak{}anio ON mpaz\_\allowbreak{}matricula.matricula\_\allowbreak{}anual USING btree (\allowbreak{}estudiante\_\allowbreak{}id,\allowbreak{} anio)\allowbreak{} WHERE (\allowbreak{}(\allowbreak{}estado)\allowbreak{}::\allowbreak{}text <> 'ANULADA'::\allowbreak{}text)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_matricula\_anual\_auditoria: \codigo{CREATE TRIGGER trg\_matricula\_anual\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.matricula\_anual FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
-\item \textbf{Disparador} trg\_matricula\_anual\_version: \codigo{CREATE TRIGGER trg\_matricula\_anual\_version BEFORE UPDATE ON mpaz\_matricula.matricula\_anual FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}
-\item \textbf{Disparador} trg\_sync\_matricula\_estudiante: \codigo{CREATE TRIGGER trg\_sync\_matricula\_estudiante AFTER INSERT OR UPDATE OF curso\_id, estudiante\_id ON mpaz\_matricula.matricula\_anual FOR EACH ROW EXECUTE FUNCTION mpaz\_web.fn\_sync\_matricula\_estudiante()}
+\item \textbf{Disparador} trg\_matricula\_anual\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}matricula\_\allowbreak{}anual\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.matricula\_\allowbreak{}anual FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
+\item \textbf{Disparador} trg\_matricula\_anual\_version: \codigo{CREATE TRIGGER trg\_\allowbreak{}matricula\_\allowbreak{}anual\_\allowbreak{}version BEFORE UPDATE ON mpaz\_\allowbreak{}matricula.matricula\_\allowbreak{}anual FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}actualizar\_\allowbreak{}version(\allowbreak{})\allowbreak{}}
+\item \textbf{Disparador} trg\_sync\_matricula\_estudiante: \codigo{CREATE TRIGGER trg\_\allowbreak{}sync\_\allowbreak{}matricula\_\allowbreak{}estudiante AFTER INSERT OR UPDATE OF curso\_\allowbreak{}id,\allowbreak{} estudiante\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.matricula\_\allowbreak{}anual FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}web.fn\_\allowbreak{}sync\_\allowbreak{}matricula\_\allowbreak{}estudiante(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -686,11 +695,11 @@ id & integer & sí & \\
 matricula\_id & integer & sí & \\
 numero\_version & smallint & sí & por omisión \codigo{1}\\
 folio & character varying(20) & sí & \\
-estado & character varying(12) & sí & por omisión \codigo{'VIGENTE'::character varying}\\
+estado & character varying(12) & sí & por omisión \codigo{'VIGENTE'::\allowbreak{}character varying}\\
 datos\_snapshot & jsonb & sí & \\
 motivo\_correccion & text & no & \\
 generada\_por & integer & sí & \\
-generada\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
+generada\_en & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 pdf\_documento\_id & integer & no & \\
 firmante\_persona\_id & integer & no & \\
 fecha\_firma & date & no & \\
@@ -698,44 +707,44 @@ escaneo\_documento\_id & integer & no & \\
 escaneo\_subido\_por & integer & no & \\
 escaneo\_subido\_en & timestamp with time zone & no & \\
 ubicacion\_original\_fisico & character varying(200) & no & \\
-estado\_validacion & character varying(10) & sí & por omisión \codigo{'PENDIENTE'::character varying}\\
+estado\_validacion & character varying(10) & sí & por omisión \codigo{'PENDIENTE'::\allowbreak{}character varying}\\
 validado\_por & integer & no & \\
 validado\_en & timestamp with time zone & no & \\
 observacion\_validacion & text & no & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((numero\_version = 1) OR (motivo\_correccion IS NOT NULL)))}
-\item \textbf{Regla}: \codigo{CHECK ((((estado\_validacion)::text <> 'VALIDADA'::text) OR ((escaneo\_documento\_id IS NOT NULL) AND (fecha\_firma IS NOT NULL) AND (validado\_por IS NOT NULL) AND (validado\_en IS NOT NULL))))}
-\item \textbf{Regla}: \codigo{CHECK (((estado)::text = ANY (ARRAY[('VIGENTE'::character varying)::text, ('REEMPLAZADA'::character varying)::text])))}
-\item \textbf{Regla}: \codigo{CHECK (((estado\_validacion)::text = ANY (ARRAY[('PENDIENTE'::character varying)::text, ('VALIDADA'::character varying)::text, ('OBSERVADA'::character varying)::text])))}
-\item \textbf{Regla}: \codigo{CHECK ((numero\_version >= 1))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (escaneo\_documento\_id) REFERENCES documento(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (escaneo\_subido\_por) REFERENCES funcionario(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (firmante\_persona\_id) REFERENCES persona(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (generada\_por) REFERENCES funcionario(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (matricula\_id) REFERENCES matricula\_anual(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (pdf\_documento\_id) REFERENCES documento(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (validado\_por) REFERENCES funcionario(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
-\item \textbf{Único}: \codigo{UNIQUE (folio)}
-\item \textbf{Único}: \codigo{UNIQUE (matricula\_id, numero\_version)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}numero\_\allowbreak{}version = 1)\allowbreak{} OR (\allowbreak{}motivo\_\allowbreak{}correccion IS NOT NULL)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}(\allowbreak{}estado\_\allowbreak{}validacion)\allowbreak{}::\allowbreak{}text <> 'VALIDADA'::\allowbreak{}text)\allowbreak{} OR (\allowbreak{}(\allowbreak{}escaneo\_\allowbreak{}documento\_\allowbreak{}id IS NOT NULL)\allowbreak{} AND (\allowbreak{}fecha\_\allowbreak{}firma IS NOT NULL)\allowbreak{} AND (\allowbreak{}validado\_\allowbreak{}por IS NOT NULL)\allowbreak{} AND (\allowbreak{}validado\_\allowbreak{}en IS NOT NULL)\allowbreak{})\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}estado)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'VIGENTE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'REEMPLAZADA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}estado\_\allowbreak{}validacion)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'PENDIENTE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'VALIDADA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'OBSERVADA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}numero\_\allowbreak{}version >= 1)\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}escaneo\_\allowbreak{}documento\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.documento(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}escaneo\_\allowbreak{}subido\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}firmante\_\allowbreak{}persona\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.persona(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}generada\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}matricula\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.matricula\_\allowbreak{}anual(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}pdf\_\allowbreak{}documento\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.documento(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}validado\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}folio)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}matricula\_\allowbreak{}id,\allowbreak{} numero\_\allowbreak{}version)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} idx\_ficha\_folio: \codigo{CREATE INDEX idx\_ficha\_folio ON mpaz\_matricula.ficha\_version USING btree (folio)}
-\item \textbf{Índice} ix\_ficha\_version\_escaneo\_documento\_id: \codigo{CREATE INDEX ix\_ficha\_version\_escaneo\_documento\_id ON mpaz\_matricula.ficha\_version USING btree (escaneo\_documento\_id)}
-\item \textbf{Índice} ix\_ficha\_version\_escaneo\_subido\_por: \codigo{CREATE INDEX ix\_ficha\_version\_escaneo\_subido\_por ON mpaz\_matricula.ficha\_version USING btree (escaneo\_subido\_por)}
-\item \textbf{Índice} ix\_ficha\_version\_firmante\_persona\_id: \codigo{CREATE INDEX ix\_ficha\_version\_firmante\_persona\_id ON mpaz\_matricula.ficha\_version USING btree (firmante\_persona\_id)}
-\item \textbf{Índice} ix\_ficha\_version\_generada\_por: \codigo{CREATE INDEX ix\_ficha\_version\_generada\_por ON mpaz\_matricula.ficha\_version USING btree (generada\_por)}
-\item \textbf{Índice} ix\_ficha\_version\_pdf\_documento\_id: \codigo{CREATE INDEX ix\_ficha\_version\_pdf\_documento\_id ON mpaz\_matricula.ficha\_version USING btree (pdf\_documento\_id)}
-\item \textbf{Índice} ix\_ficha\_version\_validado\_por: \codigo{CREATE INDEX ix\_ficha\_version\_validado\_por ON mpaz\_matricula.ficha\_version USING btree (validado\_por)}
-\item \textbf{Índice} uk\_ficha\_vigente: \codigo{CREATE UNIQUE INDEX uk\_ficha\_vigente ON mpaz\_matricula.ficha\_version USING btree (matricula\_id) WHERE ((estado)::text = 'VIGENTE'::text)}
+\item \textbf{Índice} idx\_ficha\_folio: \codigo{CREATE INDEX idx\_\allowbreak{}ficha\_\allowbreak{}folio ON mpaz\_\allowbreak{}matricula.ficha\_\allowbreak{}version USING btree (\allowbreak{}folio)\allowbreak{}}
+\item \textbf{Índice} ix\_ficha\_version\_escaneo\_documento\_id: \codigo{CREATE INDEX ix\_\allowbreak{}ficha\_\allowbreak{}version\_\allowbreak{}escaneo\_\allowbreak{}documento\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.ficha\_\allowbreak{}version USING btree (\allowbreak{}escaneo\_\allowbreak{}documento\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ix\_ficha\_version\_escaneo\_subido\_por: \codigo{CREATE INDEX ix\_\allowbreak{}ficha\_\allowbreak{}version\_\allowbreak{}escaneo\_\allowbreak{}subido\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.ficha\_\allowbreak{}version USING btree (\allowbreak{}escaneo\_\allowbreak{}subido\_\allowbreak{}por)\allowbreak{}}
+\item \textbf{Índice} ix\_ficha\_version\_firmante\_persona\_id: \codigo{CREATE INDEX ix\_\allowbreak{}ficha\_\allowbreak{}version\_\allowbreak{}firmante\_\allowbreak{}persona\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.ficha\_\allowbreak{}version USING btree (\allowbreak{}firmante\_\allowbreak{}persona\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ix\_ficha\_version\_generada\_por: \codigo{CREATE INDEX ix\_\allowbreak{}ficha\_\allowbreak{}version\_\allowbreak{}generada\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.ficha\_\allowbreak{}version USING btree (\allowbreak{}generada\_\allowbreak{}por)\allowbreak{}}
+\item \textbf{Índice} ix\_ficha\_version\_pdf\_documento\_id: \codigo{CREATE INDEX ix\_\allowbreak{}ficha\_\allowbreak{}version\_\allowbreak{}pdf\_\allowbreak{}documento\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.ficha\_\allowbreak{}version USING btree (\allowbreak{}pdf\_\allowbreak{}documento\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ix\_ficha\_version\_validado\_por: \codigo{CREATE INDEX ix\_\allowbreak{}ficha\_\allowbreak{}version\_\allowbreak{}validado\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.ficha\_\allowbreak{}version USING btree (\allowbreak{}validado\_\allowbreak{}por)\allowbreak{}}
+\item \textbf{Índice} uk\_ficha\_vigente: \codigo{CREATE UNIQUE INDEX uk\_\allowbreak{}ficha\_\allowbreak{}vigente ON mpaz\_\allowbreak{}matricula.ficha\_\allowbreak{}version USING btree (\allowbreak{}matricula\_\allowbreak{}id)\allowbreak{} WHERE (\allowbreak{}(\allowbreak{}estado)\allowbreak{}::\allowbreak{}text = 'VIGENTE'::\allowbreak{}text)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_ficha\_folio: \codigo{CREATE TRIGGER trg\_ficha\_folio BEFORE INSERT ON mpaz\_matricula.ficha\_version FOR EACH ROW EXECUTE FUNCTION fn\_ficha\_asignar\_folio()}
-\item \textbf{Disparador} trg\_ficha\_no\_delete: \codigo{CREATE TRIGGER trg\_ficha\_no\_delete BEFORE DELETE ON mpaz\_matricula.ficha\_version FOR EACH ROW EXECUTE FUNCTION fn\_bloquear\_delete()}
-\item \textbf{Disparador} trg\_ficha\_proteger: \codigo{CREATE TRIGGER trg\_ficha\_proteger BEFORE UPDATE ON mpaz\_matricula.ficha\_version FOR EACH ROW EXECUTE FUNCTION fn\_ficha\_proteger()}
-\item \textbf{Disparador} trg\_ficha\_version\_auditoria: \codigo{CREATE TRIGGER trg\_ficha\_version\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.ficha\_version FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
+\item \textbf{Disparador} trg\_ficha\_folio: \codigo{CREATE TRIGGER trg\_\allowbreak{}ficha\_\allowbreak{}folio BEFORE INSERT ON mpaz\_\allowbreak{}matricula.ficha\_\allowbreak{}version FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}ficha\_\allowbreak{}asignar\_\allowbreak{}folio(\allowbreak{})\allowbreak{}}
+\item \textbf{Disparador} trg\_ficha\_no\_delete: \codigo{CREATE TRIGGER trg\_\allowbreak{}ficha\_\allowbreak{}no\_\allowbreak{}delete BEFORE DELETE ON mpaz\_\allowbreak{}matricula.ficha\_\allowbreak{}version FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}bloquear\_\allowbreak{}delete(\allowbreak{})\allowbreak{}}
+\item \textbf{Disparador} trg\_ficha\_proteger: \codigo{CREATE TRIGGER trg\_\allowbreak{}ficha\_\allowbreak{}proteger BEFORE UPDATE ON mpaz\_\allowbreak{}matricula.ficha\_\allowbreak{}version FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}ficha\_\allowbreak{}proteger(\allowbreak{})\allowbreak{}}
+\item \textbf{Disparador} trg\_ficha\_version\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}ficha\_\allowbreak{}version\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.ficha\_\allowbreak{}version FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -751,7 +760,7 @@ ultimo & integer & sí & por omisión \codigo{0}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (anio)}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}anio)\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -768,43 +777,43 @@ id & integer & sí & \\
 estudiante\_id & integer & sí & \\
 matricula\_id & integer & no & \\
 tipo & character varying(30) & sí & \\
-sensibilidad & character varying(10) & sí & por omisión \codigo{'GENERAL'::character varying}\\
+sensibilidad & character varying(10) & sí & por omisión \codigo{'GENERAL'::\allowbreak{}character varying}\\
 nombre\_original & character varying(255) & sí & \\
 mime\_type & character varying(100) & sí & \\
 tamano\_bytes & integer & sí & \\
 ruta\_almacenamiento & text & sí & \\
 hash\_sha256 & character(64) & sí & \\
-estado\_analisis & character varying(10) & sí & por omisión \codigo{'PENDIENTE'::character varying}\\
+estado\_analisis & character varying(10) & sí & por omisión \codigo{'PENDIENTE'::\allowbreak{}character varying}\\
 activo & boolean & sí & por omisión \codigo{true}\\
 reemplaza\_id & integer & no & \\
 subido\_por & integer & sí & \\
-subido\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
+subido\_en & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK ( CASE tipo     WHEN 'ORDEN\_MEDICA'::text THEN ((sensibilidad)::text = 'SALUD'::text)     WHEN 'RESPALDO\_SALUD'::text THEN ((sensibilidad)::text = 'SALUD'::text)     WHEN 'CERTIFICADO\_PIE'::text THEN ((sensibilidad)::text = 'PIE'::text)     WHEN 'DOCUMENTO\_JUDICIAL'::text THEN ((sensibilidad)::text = 'JUDICIAL'::text)     ELSE true END)}
-\item \textbf{Regla}: \codigo{CHECK (((tamano\_bytes >= 1) AND (tamano\_bytes <= 15728640)))}
-\item \textbf{Regla}: \codigo{CHECK (((estado\_analisis)::text = ANY (ARRAY[('PENDIENTE'::character varying)::text, ('LIMPIO'::character varying)::text, ('RECHAZADO'::character varying)::text])))}
-\item \textbf{Regla}: \codigo{CHECK ((hash\_sha256 \textasciitilde{} '\textasciicircum{}[0-9a-f]\{64\}\$'::text))}
-\item \textbf{Regla}: \codigo{CHECK (((mime\_type)::text = ANY (ARRAY[('application/pdf'::character varying)::text, ('image/jpeg'::character varying)::text, ('image/png'::character varying)::text])))}
-\item \textbf{Regla}: \codigo{CHECK (((sensibilidad)::text = ANY (ARRAY[('GENERAL'::character varying)::text, ('SALUD'::character varying)::text, ('PIE'::character varying)::text, ('JUDICIAL'::character varying)::text])))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo)::text = ANY (ARRAY[('FICHA\_PDF'::character varying)::text, ('FICHA\_FIRMADA'::character varying)::text, ('ANEXO\_FIRMADO'::character varying)::text, ('CEDULA\_IDENTIDAD'::character varying)::text, ('CERTIFICADO\_NACIMIENTO'::character varying)::text, ('PODER\_TERCERO'::character varying)::text, ('ORDEN\_MEDICA'::character varying)::text, ('RESPALDO\_SALUD'::character varying)::text, ('CERTIFICADO\_PIE'::character varying)::text, ('DOCUMENTO\_JUDICIAL'::character varying)::text, ('OTRO'::character varying)::text])))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (matricula\_id) REFERENCES matricula\_anual(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (reemplaza\_id) REFERENCES documento(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (subido\_por) REFERENCES funcionario(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
-\item \textbf{Único}: \codigo{UNIQUE (ruta\_almacenamiento)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{} CASE tipo     WHEN 'ORDEN\_\allowbreak{}MEDICA'::\allowbreak{}text THEN (\allowbreak{}(\allowbreak{}sensibilidad)\allowbreak{}::\allowbreak{}text = 'SALUD'::\allowbreak{}text)\allowbreak{}     WHEN 'RESPALDO\_\allowbreak{}SALUD'::\allowbreak{}text THEN (\allowbreak{}(\allowbreak{}sensibilidad)\allowbreak{}::\allowbreak{}text = 'SALUD'::\allowbreak{}text)\allowbreak{}     WHEN 'CERTIFICADO\_\allowbreak{}PIE'::\allowbreak{}text THEN (\allowbreak{}(\allowbreak{}sensibilidad)\allowbreak{}::\allowbreak{}text = 'PIE'::\allowbreak{}text)\allowbreak{}     WHEN 'DOCUMENTO\_\allowbreak{}JUDICIAL'::\allowbreak{}text THEN (\allowbreak{}(\allowbreak{}sensibilidad)\allowbreak{}::\allowbreak{}text = 'JUDICIAL'::\allowbreak{}text)\allowbreak{}     ELSE true END)\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}tamano\_\allowbreak{}bytes >= 1)\allowbreak{} AND (\allowbreak{}tamano\_\allowbreak{}bytes <= 15728640)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}estado\_\allowbreak{}analisis)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'PENDIENTE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'LIMPIO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'RECHAZADO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}hash\_\allowbreak{}sha256 \textasciitilde{} '\textasciicircum{}[0-9a-f]\{64\}\$'::\allowbreak{}text)\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}mime\_\allowbreak{}type)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'application/pdf'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'image/jpeg'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'image/png'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}sensibilidad)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'GENERAL'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'SALUD'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'PIE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'JUDICIAL'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}tipo)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'FICHA\_\allowbreak{}PDF'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'FICHA\_\allowbreak{}FIRMADA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'ANEXO\_\allowbreak{}FIRMADO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'CEDULA\_\allowbreak{}IDENTIDAD'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'CERTIFICADO\_\allowbreak{}NACIMIENTO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'PODER\_\allowbreak{}TERCERO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'ORDEN\_\allowbreak{}MEDICA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'RESPALDO\_\allowbreak{}SALUD'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'CERTIFICADO\_\allowbreak{}PIE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'DOCUMENTO\_\allowbreak{}JUDICIAL'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'OTRO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.estudiante(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}matricula\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.matricula\_\allowbreak{}anual(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}reemplaza\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.documento(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}subido\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}ruta\_\allowbreak{}almacenamiento)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} idx\_documento\_estudiante: \codigo{CREATE INDEX idx\_documento\_estudiante ON mpaz\_matricula.documento USING btree (estudiante\_id, tipo)}
-\item \textbf{Índice} idx\_documento\_matricula: \codigo{CREATE INDEX idx\_documento\_matricula ON mpaz\_matricula.documento USING btree (matricula\_id)}
-\item \textbf{Índice} ix\_documento\_reemplaza\_id: \codigo{CREATE INDEX ix\_documento\_reemplaza\_id ON mpaz\_matricula.documento USING btree (reemplaza\_id)}
-\item \textbf{Índice} ix\_documento\_subido\_por: \codigo{CREATE INDEX ix\_documento\_subido\_por ON mpaz\_matricula.documento USING btree (subido\_por)}
+\item \textbf{Índice} idx\_documento\_estudiante: \codigo{CREATE INDEX idx\_\allowbreak{}documento\_\allowbreak{}estudiante ON mpaz\_\allowbreak{}matricula.documento USING btree (\allowbreak{}estudiante\_\allowbreak{}id,\allowbreak{} tipo)\allowbreak{}}
+\item \textbf{Índice} idx\_documento\_matricula: \codigo{CREATE INDEX idx\_\allowbreak{}documento\_\allowbreak{}matricula ON mpaz\_\allowbreak{}matricula.documento USING btree (\allowbreak{}matricula\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ix\_documento\_reemplaza\_id: \codigo{CREATE INDEX ix\_\allowbreak{}documento\_\allowbreak{}reemplaza\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.documento USING btree (\allowbreak{}reemplaza\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ix\_documento\_subido\_por: \codigo{CREATE INDEX ix\_\allowbreak{}documento\_\allowbreak{}subido\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.documento USING btree (\allowbreak{}subido\_\allowbreak{}por)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_documento\_auditoria: \codigo{CREATE TRIGGER trg\_documento\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.documento FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
-\item \textbf{Disparador} trg\_documento\_no\_delete: \codigo{CREATE TRIGGER trg\_documento\_no\_delete BEFORE DELETE ON mpaz\_matricula.documento FOR EACH ROW EXECUTE FUNCTION fn\_bloquear\_delete()}
+\item \textbf{Disparador} trg\_documento\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}documento\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.documento FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
+\item \textbf{Disparador} trg\_documento\_no\_delete: \codigo{CREATE TRIGGER trg\_\allowbreak{}documento\_\allowbreak{}no\_\allowbreak{}delete BEFORE DELETE ON mpaz\_\allowbreak{}matricula.documento FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}bloquear\_\allowbreak{}delete(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -818,32 +827,32 @@ subido\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
 id & integer & sí & \\
 matricula\_id & integer & sí & \\
 tipo\_documento & character varying(30) & sí & \\
-estado & character varying(10) & sí & por omisión \codigo{'PENDIENTE'::character varying}\\
+estado & character varying(10) & sí & por omisión \codigo{'PENDIENTE'::\allowbreak{}character varying}\\
 documento\_id & integer & no & \\
 observacion & text & no & \\
 registrado\_por & integer & no & \\
-registrado\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
-updated\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
+registrado\_en & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
+updated\_at & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 version & integer & sí & por omisión \codigo{1}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK ((((estado)::text <> 'RECIBIDO'::text) OR (documento\_id IS NOT NULL)))}
-\item \textbf{Regla}: \codigo{CHECK (((estado)::text = ANY (ARRAY[('RECIBIDO'::character varying)::text, ('NO\_APLICA'::character varying)::text, ('PENDIENTE'::character varying)::text])))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo\_documento)::text = ANY (ARRAY[('CEDULA\_IDENTIDAD'::character varying)::text, ('CERTIFICADO\_NACIMIENTO'::character varying)::text, ('PODER\_TERCERO'::character varying)::text, ('ORDEN\_MEDICA'::character varying)::text, ('RESPALDO\_SALUD'::character varying)::text, ('CERTIFICADO\_PIE'::character varying)::text, ('DOCUMENTO\_JUDICIAL'::character varying)::text, ('OTRO'::character varying)::text])))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (documento\_id) REFERENCES documento(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (matricula\_id) REFERENCES matricula\_anual(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (registrado\_por) REFERENCES funcionario(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
-\item \textbf{Único}: \codigo{UNIQUE (matricula\_id, tipo\_documento)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}(\allowbreak{}estado)\allowbreak{}::\allowbreak{}text <> 'RECIBIDO'::\allowbreak{}text)\allowbreak{} OR (\allowbreak{}documento\_\allowbreak{}id IS NOT NULL)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}estado)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'RECIBIDO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'NO\_\allowbreak{}APLICA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'PENDIENTE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}tipo\_\allowbreak{}documento)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'CEDULA\_\allowbreak{}IDENTIDAD'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'CERTIFICADO\_\allowbreak{}NACIMIENTO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'PODER\_\allowbreak{}TERCERO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'ORDEN\_\allowbreak{}MEDICA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'RESPALDO\_\allowbreak{}SALUD'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'CERTIFICADO\_\allowbreak{}PIE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'DOCUMENTO\_\allowbreak{}JUDICIAL'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'OTRO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}documento\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.documento(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}matricula\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.matricula\_\allowbreak{}anual(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}registrado\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}matricula\_\allowbreak{}id,\allowbreak{} tipo\_\allowbreak{}documento)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} ix\_requisito\_documental\_documento\_id: \codigo{CREATE INDEX ix\_requisito\_documental\_documento\_id ON mpaz\_matricula.requisito\_documental USING btree (documento\_id)}
-\item \textbf{Índice} ix\_requisito\_documental\_registrado\_por: \codigo{CREATE INDEX ix\_requisito\_documental\_registrado\_por ON mpaz\_matricula.requisito\_documental USING btree (registrado\_por)}
+\item \textbf{Índice} ix\_requisito\_documental\_documento\_id: \codigo{CREATE INDEX ix\_\allowbreak{}requisito\_\allowbreak{}documental\_\allowbreak{}documento\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.requisito\_\allowbreak{}documental USING btree (\allowbreak{}documento\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ix\_requisito\_documental\_registrado\_por: \codigo{CREATE INDEX ix\_\allowbreak{}requisito\_\allowbreak{}documental\_\allowbreak{}registrado\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.requisito\_\allowbreak{}documental USING btree (\allowbreak{}registrado\_\allowbreak{}por)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_requisito\_documental\_auditoria: \codigo{CREATE TRIGGER trg\_requisito\_documental\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.requisito\_documental FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
-\item \textbf{Disparador} trg\_requisito\_documental\_version: \codigo{CREATE TRIGGER trg\_requisito\_documental\_version BEFORE UPDATE ON mpaz\_matricula.requisito\_documental FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}
+\item \textbf{Disparador} trg\_requisito\_documental\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}requisito\_\allowbreak{}documental\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.requisito\_\allowbreak{}documental FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
+\item \textbf{Disparador} trg\_requisito\_documental\_version: \codigo{CREATE TRIGGER trg\_\allowbreak{}requisito\_\allowbreak{}documental\_\allowbreak{}version BEFORE UPDATE ON mpaz\_\allowbreak{}matricula.requisito\_\allowbreak{}documental FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}actualizar\_\allowbreak{}version(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -864,15 +873,15 @@ vigente\_hasta & date & no & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((vigente\_hasta IS NULL) OR (vigente\_hasta >= vigente\_desde)))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo)::text = ANY ((ARRAY['IMAGEN'::character varying, 'CONVIVENCIA'::character varying, 'MEDICACION'::character varying, 'PIE'::character varying])::text[])))}
-\item \textbf{Regla}: \codigo{CHECK ((version >= 1))}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
-\item \textbf{Único}: \codigo{UNIQUE (tipo, version)}
-\item \textbf{Único}: \codigo{UNIQUE (id, tipo)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}vigente\_\allowbreak{}hasta IS NULL)\allowbreak{} OR (\allowbreak{}vigente\_\allowbreak{}hasta >= vigente\_\allowbreak{}desde)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}tipo)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'IMAGEN'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'CONVIVENCIA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'MEDICACION'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'PIE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}version >= 1)\allowbreak{})\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}tipo,\allowbreak{} version)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}id,\allowbreak{} tipo)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_plantilla\_autorizacion\_auditoria: \codigo{CREATE TRIGGER trg\_plantilla\_autorizacion\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.plantilla\_autorizacion FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
+\item \textbf{Disparador} trg\_plantilla\_autorizacion\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}plantilla\_\allowbreak{}autorizacion\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.plantilla\_\allowbreak{}autorizacion FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -887,7 +896,7 @@ id & integer & sí & \\
 estudiante\_id & integer & sí & \\
 tipo & character varying(15) & sí & \\
 plantilla\_id & integer & sí & \\
-estado & character varying(12) & sí & por omisión \codigo{'PENDIENTE'::character varying}\\
+estado & character varying(12) & sí & por omisión \codigo{'PENDIENTE'::\allowbreak{}character varying}\\
 proposito & text & no & \\
 firmante\_persona\_id & integer & no & \\
 fecha\_firma & date & no & \\
@@ -898,40 +907,40 @@ vigente\_hasta & date & no & \\
 revocada\_en & timestamp with time zone & no & \\
 revocada\_registrada\_por & integer & no & \\
 motivo\_revocacion & text & no & \\
-created\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
-updated\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
+created\_at & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
+updated\_at & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 version & integer & sí & por omisión \codigo{1}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((estado)::text = ANY (ARRAY[('PENDIENTE'::character varying)::text, ('OTORGADA'::character varying)::text, ('RECHAZADA'::character varying)::text, ('REVOCADA'::character varying)::text, ('VENCIDA'::character varying)::text, ('REEMPLAZADA'::character varying)::text])))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo)::text = ANY ((ARRAY['IMAGEN'::character varying, 'CONVIVENCIA'::character varying, 'MEDICACION'::character varying, 'PIE'::character varying])::text[])))}
-\item \textbf{Regla}: \codigo{CHECK ((((estado)::text <> 'OTORGADA'::text) OR ((firmante\_persona\_id IS NOT NULL) AND (fecha\_firma IS NOT NULL))))}
-\item \textbf{Regla}: \codigo{CHECK ((((estado)::text <> 'REVOCADA'::text) OR (revocada\_en IS NOT NULL)))}
-\item \textbf{Regla}: \codigo{CHECK (((vigente\_hasta IS NULL) OR (vigente\_desde IS NULL) OR (vigente\_hasta >= vigente\_desde)))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (documento\_id) REFERENCES documento(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (ficha\_version\_id) REFERENCES ficha\_version(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (firmante\_persona\_id) REFERENCES persona(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (revocada\_registrada\_por) REFERENCES funcionario(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (plantilla\_id, tipo) REFERENCES plantilla\_autorizacion(id, tipo)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
-\item \textbf{Único}: \codigo{UNIQUE (id, estudiante\_id, tipo)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}estado)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'PENDIENTE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'OTORGADA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'RECHAZADA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'REVOCADA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'VENCIDA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'REEMPLAZADA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}tipo)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'IMAGEN'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'CONVIVENCIA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'MEDICACION'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'PIE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}(\allowbreak{}estado)\allowbreak{}::\allowbreak{}text <> 'OTORGADA'::\allowbreak{}text)\allowbreak{} OR (\allowbreak{}(\allowbreak{}firmante\_\allowbreak{}persona\_\allowbreak{}id IS NOT NULL)\allowbreak{} AND (\allowbreak{}fecha\_\allowbreak{}firma IS NOT NULL)\allowbreak{})\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}(\allowbreak{}estado)\allowbreak{}::\allowbreak{}text <> 'REVOCADA'::\allowbreak{}text)\allowbreak{} OR (\allowbreak{}revocada\_\allowbreak{}en IS NOT NULL)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}vigente\_\allowbreak{}hasta IS NULL)\allowbreak{} OR (\allowbreak{}vigente\_\allowbreak{}desde IS NULL)\allowbreak{} OR (\allowbreak{}vigente\_\allowbreak{}hasta >= vigente\_\allowbreak{}desde)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}documento\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.documento(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.estudiante(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}ficha\_\allowbreak{}version\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.ficha\_\allowbreak{}version(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}firmante\_\allowbreak{}persona\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.persona(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}revocada\_\allowbreak{}registrada\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}plantilla\_\allowbreak{}id,\allowbreak{} tipo)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.plantilla\_\allowbreak{}autorizacion(\allowbreak{}id,\allowbreak{} tipo)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}id,\allowbreak{} estudiante\_\allowbreak{}id,\allowbreak{} tipo)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} idx\_autorizacion\_estudiante: \codigo{CREATE INDEX idx\_autorizacion\_estudiante ON mpaz\_matricula.autorizacion USING btree (estudiante\_id, tipo, estado)}
-\item \textbf{Índice} ix\_autorizacion\_documento\_id: \codigo{CREATE INDEX ix\_autorizacion\_documento\_id ON mpaz\_matricula.autorizacion USING btree (documento\_id)}
-\item \textbf{Índice} ix\_autorizacion\_ficha\_version\_id: \codigo{CREATE INDEX ix\_autorizacion\_ficha\_version\_id ON mpaz\_matricula.autorizacion USING btree (ficha\_version\_id)}
-\item \textbf{Índice} ix\_autorizacion\_firmante\_persona\_id: \codigo{CREATE INDEX ix\_autorizacion\_firmante\_persona\_id ON mpaz\_matricula.autorizacion USING btree (firmante\_persona\_id)}
-\item \textbf{Índice} ix\_autorizacion\_plantilla\_id\_tipo: \codigo{CREATE INDEX ix\_autorizacion\_plantilla\_id\_tipo ON mpaz\_matricula.autorizacion USING btree (plantilla\_id, tipo)}
-\item \textbf{Índice} ix\_autorizacion\_revocada\_registrada\_por: \codigo{CREATE INDEX ix\_autorizacion\_revocada\_registrada\_por ON mpaz\_matricula.autorizacion USING btree (revocada\_registrada\_por)}
-\item \textbf{Índice} uk\_autorizacion\_otorgada: \codigo{CREATE UNIQUE INDEX uk\_autorizacion\_otorgada ON mpaz\_matricula.autorizacion USING btree (estudiante\_id, tipo) WHERE (((estado)::text = 'OTORGADA'::text) AND ((tipo)::text = ANY (ARRAY[('IMAGEN'::character varying)::text, ('CONVIVENCIA'::character varying)::text])))}
-\item \textbf{Índice} uk\_autorizacion\_pie\_otorgada: \codigo{CREATE UNIQUE INDEX uk\_autorizacion\_pie\_otorgada ON mpaz\_matricula.autorizacion USING btree (estudiante\_id, tipo) WHERE (((estado)::text = 'OTORGADA'::text) AND ((tipo)::text = 'PIE'::text))}
+\item \textbf{Índice} idx\_autorizacion\_estudiante: \codigo{CREATE INDEX idx\_\allowbreak{}autorizacion\_\allowbreak{}estudiante ON mpaz\_\allowbreak{}matricula.autorizacion USING btree (\allowbreak{}estudiante\_\allowbreak{}id,\allowbreak{} tipo,\allowbreak{} estado)\allowbreak{}}
+\item \textbf{Índice} ix\_autorizacion\_documento\_id: \codigo{CREATE INDEX ix\_\allowbreak{}autorizacion\_\allowbreak{}documento\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.autorizacion USING btree (\allowbreak{}documento\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ix\_autorizacion\_ficha\_version\_id: \codigo{CREATE INDEX ix\_\allowbreak{}autorizacion\_\allowbreak{}ficha\_\allowbreak{}version\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.autorizacion USING btree (\allowbreak{}ficha\_\allowbreak{}version\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ix\_autorizacion\_firmante\_persona\_id: \codigo{CREATE INDEX ix\_\allowbreak{}autorizacion\_\allowbreak{}firmante\_\allowbreak{}persona\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.autorizacion USING btree (\allowbreak{}firmante\_\allowbreak{}persona\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ix\_autorizacion\_plantilla\_id\_tipo: \codigo{CREATE INDEX ix\_\allowbreak{}autorizacion\_\allowbreak{}plantilla\_\allowbreak{}id\_\allowbreak{}tipo ON mpaz\_\allowbreak{}matricula.autorizacion USING btree (\allowbreak{}plantilla\_\allowbreak{}id,\allowbreak{} tipo)\allowbreak{}}
+\item \textbf{Índice} ix\_autorizacion\_revocada\_registrada\_por: \codigo{CREATE INDEX ix\_\allowbreak{}autorizacion\_\allowbreak{}revocada\_\allowbreak{}registrada\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.autorizacion USING btree (\allowbreak{}revocada\_\allowbreak{}registrada\_\allowbreak{}por)\allowbreak{}}
+\item \textbf{Índice} uk\_autorizacion\_otorgada: \codigo{CREATE UNIQUE INDEX uk\_\allowbreak{}autorizacion\_\allowbreak{}otorgada ON mpaz\_\allowbreak{}matricula.autorizacion USING btree (\allowbreak{}estudiante\_\allowbreak{}id,\allowbreak{} tipo)\allowbreak{} WHERE (\allowbreak{}(\allowbreak{}(\allowbreak{}estado)\allowbreak{}::\allowbreak{}text = 'OTORGADA'::\allowbreak{}text)\allowbreak{} AND (\allowbreak{}(\allowbreak{}tipo)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'IMAGEN'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'CONVIVENCIA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Índice} uk\_autorizacion\_pie\_otorgada: \codigo{CREATE UNIQUE INDEX uk\_\allowbreak{}autorizacion\_\allowbreak{}pie\_\allowbreak{}otorgada ON mpaz\_\allowbreak{}matricula.autorizacion USING btree (\allowbreak{}estudiante\_\allowbreak{}id,\allowbreak{} tipo)\allowbreak{} WHERE (\allowbreak{}(\allowbreak{}(\allowbreak{}estado)\allowbreak{}::\allowbreak{}text = 'OTORGADA'::\allowbreak{}text)\allowbreak{} AND (\allowbreak{}(\allowbreak{}tipo)\allowbreak{}::\allowbreak{}text = 'PIE'::\allowbreak{}text)\allowbreak{})\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_autorizacion\_auditoria: \codigo{CREATE TRIGGER trg\_autorizacion\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.autorizacion FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
-\item \textbf{Disparador} trg\_autorizacion\_no\_delete: \codigo{CREATE TRIGGER trg\_autorizacion\_no\_delete BEFORE DELETE ON mpaz\_matricula.autorizacion FOR EACH ROW EXECUTE FUNCTION fn\_bloquear\_delete()}
-\item \textbf{Disparador} trg\_autorizacion\_version: \codigo{CREATE TRIGGER trg\_autorizacion\_version BEFORE UPDATE ON mpaz\_matricula.autorizacion FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}
+\item \textbf{Disparador} trg\_autorizacion\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}autorizacion\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.autorizacion FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
+\item \textbf{Disparador} trg\_autorizacion\_no\_delete: \codigo{CREATE TRIGGER trg\_\allowbreak{}autorizacion\_\allowbreak{}no\_\allowbreak{}delete BEFORE DELETE ON mpaz\_\allowbreak{}matricula.autorizacion FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}bloquear\_\allowbreak{}delete(\allowbreak{})\allowbreak{}}
+\item \textbf{Disparador} trg\_autorizacion\_version: \codigo{CREATE TRIGGER trg\_\allowbreak{}autorizacion\_\allowbreak{}version BEFORE UPDATE ON mpaz\_\allowbreak{}matricula.autorizacion FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}actualizar\_\allowbreak{}version(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -949,12 +958,12 @@ otorgado & boolean & sí & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (autorizacion\_id) REFERENCES autorizacion(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
-\item \textbf{Único}: \codigo{UNIQUE (autorizacion\_id, alcance)}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}autorizacion\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.autorizacion(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}autorizacion\_\allowbreak{}id,\allowbreak{} alcance)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_autorizacion\_alcance\_auditoria: \codigo{CREATE TRIGGER trg\_autorizacion\_alcance\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.autorizacion\_alcance FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
+\item \textbf{Disparador} trg\_autorizacion\_alcance\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}autorizacion\_\allowbreak{}alcance\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.autorizacion\_\allowbreak{}alcance FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -972,7 +981,7 @@ matricula\_id & integer & sí & \\
 estudiante\_id & integer & sí & \\
 anio & smallint & sí & \\
 emitido\_por & integer & no & \\
-emitido\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
+emitido\_en & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 proposito & text & no & \\
 anulado\_en & timestamp with time zone & no & \\
 anulado\_por & integer & no & \\
@@ -981,21 +990,21 @@ firmante\_cargo & character varying(120) & no & Cargo impreso en el certificado:
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (anulado\_por) REFERENCES funcionario(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (emitido\_por) REFERENCES funcionario(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (matricula\_id) REFERENCES matricula\_anual(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
-\item \textbf{Único}: \codigo{UNIQUE (folio)}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}anulado\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}emitido\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.estudiante(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}matricula\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.matricula\_\allowbreak{}anual(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}folio)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} ix\_certificado\_emitido\_anulado\_por: \codigo{CREATE INDEX ix\_certificado\_emitido\_anulado\_por ON mpaz\_matricula.certificado\_emitido USING btree (anulado\_por)}
-\item \textbf{Índice} ix\_certificado\_emitido\_emitido\_por: \codigo{CREATE INDEX ix\_certificado\_emitido\_emitido\_por ON mpaz\_matricula.certificado\_emitido USING btree (emitido\_por)}
-\item \textbf{Índice} ix\_certificado\_emitido\_estudiante: \codigo{CREATE INDEX ix\_certificado\_emitido\_estudiante ON mpaz\_matricula.certificado\_emitido USING btree (estudiante\_id, anio)}
-\item \textbf{Índice} ix\_certificado\_emitido\_matricula\_id: \codigo{CREATE INDEX ix\_certificado\_emitido\_matricula\_id ON mpaz\_matricula.certificado\_emitido USING btree (matricula\_id)}
+\item \textbf{Índice} ix\_certificado\_emitido\_anulado\_por: \codigo{CREATE INDEX ix\_\allowbreak{}certificado\_\allowbreak{}emitido\_\allowbreak{}anulado\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.certificado\_\allowbreak{}emitido USING btree (\allowbreak{}anulado\_\allowbreak{}por)\allowbreak{}}
+\item \textbf{Índice} ix\_certificado\_emitido\_emitido\_por: \codigo{CREATE INDEX ix\_\allowbreak{}certificado\_\allowbreak{}emitido\_\allowbreak{}emitido\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.certificado\_\allowbreak{}emitido USING btree (\allowbreak{}emitido\_\allowbreak{}por)\allowbreak{}}
+\item \textbf{Índice} ix\_certificado\_emitido\_estudiante: \codigo{CREATE INDEX ix\_\allowbreak{}certificado\_\allowbreak{}emitido\_\allowbreak{}estudiante ON mpaz\_\allowbreak{}matricula.certificado\_\allowbreak{}emitido USING btree (\allowbreak{}estudiante\_\allowbreak{}id,\allowbreak{} anio)\allowbreak{}}
+\item \textbf{Índice} ix\_certificado\_emitido\_matricula\_id: \codigo{CREATE INDEX ix\_\allowbreak{}certificado\_\allowbreak{}emitido\_\allowbreak{}matricula\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.certificado\_\allowbreak{}emitido USING btree (\allowbreak{}matricula\_\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_certificado\_emitido\_auditoria: \codigo{CREATE TRIGGER trg\_certificado\_emitido\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.certificado\_emitido FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
+\item \textbf{Disparador} trg\_certificado\_emitido\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}certificado\_\allowbreak{}emitido\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.certificado\_\allowbreak{}emitido FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -1009,7 +1018,7 @@ firmante\_cargo & character varying(120) & no & Cargo impreso en el certificado:
 id & integer & sí & \\
 estudiante\_id & integer & sí & \\
 anio & smallint & sí & \\
-registrado\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
+registrado\_en & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 registrado\_por & integer & sí & \\
 observacion & text & no & \\
 anulado\_en & timestamp with time zone & no & \\
@@ -1021,23 +1030,23 @@ motivo\_correccion & text & no & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((anulado\_en IS NULL) OR ((anulado\_por IS NOT NULL) AND (char\_length(btrim(COALESCE(motivo\_anulacion, ''::text))) > 0))))}
-\item \textbf{Regla}: \codigo{CHECK (((anio >= 2000) AND (anio <= 2200)))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (anulado\_por) REFERENCES funcionario(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (corregido\_por) REFERENCES funcionario(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (registrado\_por) REFERENCES funcionario(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}anulado\_\allowbreak{}en IS NULL)\allowbreak{} OR (\allowbreak{}(\allowbreak{}anulado\_\allowbreak{}por IS NOT NULL)\allowbreak{} AND (\allowbreak{}char\_\allowbreak{}length(\allowbreak{}btrim(\allowbreak{}COALESCE(\allowbreak{}motivo\_\allowbreak{}anulacion,\allowbreak{} ''::\allowbreak{}text)\allowbreak{})\allowbreak{})\allowbreak{} > 0)\allowbreak{})\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}anio >= 2000)\allowbreak{} AND (\allowbreak{}anio <= 2200)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}anulado\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}corregido\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.estudiante(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}registrado\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} ix\_egreso\_estudiante\_anulado\_por: \codigo{CREATE INDEX ix\_egreso\_estudiante\_anulado\_por ON mpaz\_matricula.egreso\_estudiante USING btree (anulado\_por)}
-\item \textbf{Índice} ix\_egreso\_estudiante\_corregido\_por: \codigo{CREATE INDEX ix\_egreso\_estudiante\_corregido\_por ON mpaz\_matricula.egreso\_estudiante USING btree (corregido\_por)}
-\item \textbf{Índice} ix\_egreso\_estudiante\_estudiante\_id: \codigo{CREATE INDEX ix\_egreso\_estudiante\_estudiante\_id ON mpaz\_matricula.egreso\_estudiante USING btree (estudiante\_id)}
-\item \textbf{Índice} ix\_egreso\_estudiante\_registrado\_por: \codigo{CREATE INDEX ix\_egreso\_estudiante\_registrado\_por ON mpaz\_matricula.egreso\_estudiante USING btree (registrado\_por)}
-\item \textbf{Índice} ux\_egreso\_estudiante\_vigente: \codigo{CREATE UNIQUE INDEX ux\_egreso\_estudiante\_vigente ON mpaz\_matricula.egreso\_estudiante USING btree (estudiante\_id) WHERE (anulado\_en IS NULL)}
+\item \textbf{Índice} ix\_egreso\_estudiante\_anulado\_por: \codigo{CREATE INDEX ix\_\allowbreak{}egreso\_\allowbreak{}estudiante\_\allowbreak{}anulado\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.egreso\_\allowbreak{}estudiante USING btree (\allowbreak{}anulado\_\allowbreak{}por)\allowbreak{}}
+\item \textbf{Índice} ix\_egreso\_estudiante\_corregido\_por: \codigo{CREATE INDEX ix\_\allowbreak{}egreso\_\allowbreak{}estudiante\_\allowbreak{}corregido\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.egreso\_\allowbreak{}estudiante USING btree (\allowbreak{}corregido\_\allowbreak{}por)\allowbreak{}}
+\item \textbf{Índice} ix\_egreso\_estudiante\_estudiante\_id: \codigo{CREATE INDEX ix\_\allowbreak{}egreso\_\allowbreak{}estudiante\_\allowbreak{}estudiante\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.egreso\_\allowbreak{}estudiante USING btree (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ix\_egreso\_estudiante\_registrado\_por: \codigo{CREATE INDEX ix\_\allowbreak{}egreso\_\allowbreak{}estudiante\_\allowbreak{}registrado\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.egreso\_\allowbreak{}estudiante USING btree (\allowbreak{}registrado\_\allowbreak{}por)\allowbreak{}}
+\item \textbf{Índice} ux\_egreso\_estudiante\_vigente: \codigo{CREATE UNIQUE INDEX ux\_\allowbreak{}egreso\_\allowbreak{}estudiante\_\allowbreak{}vigente ON mpaz\_\allowbreak{}matricula.egreso\_\allowbreak{}estudiante USING btree (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} WHERE (\allowbreak{}anulado\_\allowbreak{}en IS NULL)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_egreso\_estudiante\_auditoria: \codigo{CREATE TRIGGER trg\_egreso\_estudiante\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.egreso\_estudiante FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
+\item \textbf{Disparador} trg\_egreso\_estudiante\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}egreso\_\allowbreak{}estudiante\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.egreso\_\allowbreak{}estudiante FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -1054,7 +1063,7 @@ egreso\_id & integer & sí & \\
 estudiante\_id & integer & sí & \\
 anio & smallint & sí & \\
 emitido\_por & integer & no & \\
-emitido\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
+emitido\_en & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 firmante\_nombre & character varying(150) & no & \\
 firmante\_cargo & character varying(120) & no & \\
 provisional & boolean & sí & por omisión \codigo{true}\\
@@ -1063,21 +1072,21 @@ anulado\_por & integer & no & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (anulado\_por) REFERENCES funcionario(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (egreso\_id) REFERENCES egreso\_estudiante(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (emitido\_por) REFERENCES funcionario(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
-\item \textbf{Único}: \codigo{UNIQUE (folio)}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}anulado\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}egreso\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.egreso\_\allowbreak{}estudiante(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}emitido\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.estudiante(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}folio)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} ix\_constancia\_egreso\_anulado\_por: \codigo{CREATE INDEX ix\_constancia\_egreso\_anulado\_por ON mpaz\_matricula.constancia\_egreso USING btree (anulado\_por)}
-\item \textbf{Índice} ix\_constancia\_egreso\_egreso\_id: \codigo{CREATE INDEX ix\_constancia\_egreso\_egreso\_id ON mpaz\_matricula.constancia\_egreso USING btree (egreso\_id)}
-\item \textbf{Índice} ix\_constancia\_egreso\_emitido\_por: \codigo{CREATE INDEX ix\_constancia\_egreso\_emitido\_por ON mpaz\_matricula.constancia\_egreso USING btree (emitido\_por)}
-\item \textbf{Índice} ix\_constancia\_egreso\_estudiante: \codigo{CREATE INDEX ix\_constancia\_egreso\_estudiante ON mpaz\_matricula.constancia\_egreso USING btree (estudiante\_id, anio)}
+\item \textbf{Índice} ix\_constancia\_egreso\_anulado\_por: \codigo{CREATE INDEX ix\_\allowbreak{}constancia\_\allowbreak{}egreso\_\allowbreak{}anulado\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.constancia\_\allowbreak{}egreso USING btree (\allowbreak{}anulado\_\allowbreak{}por)\allowbreak{}}
+\item \textbf{Índice} ix\_constancia\_egreso\_egreso\_id: \codigo{CREATE INDEX ix\_\allowbreak{}constancia\_\allowbreak{}egreso\_\allowbreak{}egreso\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.constancia\_\allowbreak{}egreso USING btree (\allowbreak{}egreso\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ix\_constancia\_egreso\_emitido\_por: \codigo{CREATE INDEX ix\_\allowbreak{}constancia\_\allowbreak{}egreso\_\allowbreak{}emitido\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.constancia\_\allowbreak{}egreso USING btree (\allowbreak{}emitido\_\allowbreak{}por)\allowbreak{}}
+\item \textbf{Índice} ix\_constancia\_egreso\_estudiante: \codigo{CREATE INDEX ix\_\allowbreak{}constancia\_\allowbreak{}egreso\_\allowbreak{}estudiante ON mpaz\_\allowbreak{}matricula.constancia\_\allowbreak{}egreso USING btree (\allowbreak{}estudiante\_\allowbreak{}id,\allowbreak{} anio)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_constancia\_egreso\_auditoria: \codigo{CREATE TRIGGER trg\_constancia\_egreso\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.constancia\_egreso FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
+\item \textbf{Disparador} trg\_constancia\_egreso\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}constancia\_\allowbreak{}egreso\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.constancia\_\allowbreak{}egreso FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -1095,21 +1104,21 @@ detalle & text & sí & \\
 vigente\_desde & date & no & \\
 vigente\_hasta & date & no & \\
 registrado\_por & integer & no & \\
-registrado\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
+registrado\_en & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK ((tipo = ANY (ARRAY['ORDEN\_ALEJAMIENTO'::text, 'AUTORIZADO'::text, 'NO\_AUTORIZADO'::text])))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (registrado\_por) REFERENCES funcionario(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}tipo = ANY (\allowbreak{}ARRAY['ORDEN\_\allowbreak{}ALEJAMIENTO'::\allowbreak{}text,\allowbreak{} 'AUTORIZADO'::\allowbreak{}text,\allowbreak{} 'NO\_\allowbreak{}AUTORIZADO'::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.estudiante(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}registrado\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} ix\_nota\_retiro\_estudiante: \codigo{CREATE INDEX ix\_nota\_retiro\_estudiante ON mpaz\_matricula.nota\_retiro USING btree (estudiante\_id, registrado\_en DESC)}
-\item \textbf{Índice} ix\_nota\_retiro\_registrado\_por: \codigo{CREATE INDEX ix\_nota\_retiro\_registrado\_por ON mpaz\_matricula.nota\_retiro USING btree (registrado\_por)}
+\item \textbf{Índice} ix\_nota\_retiro\_estudiante: \codigo{CREATE INDEX ix\_\allowbreak{}nota\_\allowbreak{}retiro\_\allowbreak{}estudiante ON mpaz\_\allowbreak{}matricula.nota\_\allowbreak{}retiro USING btree (\allowbreak{}estudiante\_\allowbreak{}id,\allowbreak{} registrado\_\allowbreak{}en DESC)\allowbreak{}}
+\item \textbf{Índice} ix\_nota\_retiro\_registrado\_por: \codigo{CREATE INDEX ix\_\allowbreak{}nota\_\allowbreak{}retiro\_\allowbreak{}registrado\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.nota\_\allowbreak{}retiro USING btree (\allowbreak{}registrado\_\allowbreak{}por)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_nota\_retiro\_auditoria: \codigo{CREATE TRIGGER trg\_nota\_retiro\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.nota\_retiro FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
+\item \textbf{Disparador} trg\_nota\_retiro\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}nota\_\allowbreak{}retiro\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.nota\_\allowbreak{}retiro FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -1126,20 +1135,20 @@ detalle & text & sí & \\
 vigente\_desde & date & no & \\
 vigente\_hasta & date & no & \\
 registrado\_por & integer & no & \\
-registrado\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
+registrado\_en & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (registrado\_por) REFERENCES funcionario(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.estudiante(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}registrado\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} ix\_observacion\_familiar\_estudiante: \codigo{CREATE INDEX ix\_observacion\_familiar\_estudiante ON mpaz\_matricula.observacion\_situacion\_familiar USING btree (estudiante\_id, registrado\_en DESC)}
-\item \textbf{Índice} ix\_observacion\_situacion\_familiar\_registrado\_por: \codigo{CREATE INDEX ix\_observacion\_situacion\_familiar\_registrado\_por ON mpaz\_matricula.observacion\_situacion\_familiar USING btree (registrado\_por)}
+\item \textbf{Índice} ix\_observacion\_familiar\_estudiante: \codigo{CREATE INDEX ix\_\allowbreak{}observacion\_\allowbreak{}familiar\_\allowbreak{}estudiante ON mpaz\_\allowbreak{}matricula.observacion\_\allowbreak{}situacion\_\allowbreak{}familiar USING btree (\allowbreak{}estudiante\_\allowbreak{}id,\allowbreak{} registrado\_\allowbreak{}en DESC)\allowbreak{}}
+\item \textbf{Índice} ix\_observacion\_situacion\_familiar\_registrado\_por: \codigo{CREATE INDEX ix\_\allowbreak{}observacion\_\allowbreak{}situacion\_\allowbreak{}familiar\_\allowbreak{}registrado\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.observacion\_\allowbreak{}situacion\_\allowbreak{}familiar USING btree (\allowbreak{}registrado\_\allowbreak{}por)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_observacion\_situacion\_familiar\_auditoria: \codigo{CREATE TRIGGER trg\_observacion\_situacion\_familiar\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.observacion\_situacion\_familiar FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
+\item \textbf{Disparador} trg\_observacion\_situacion\_familiar\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}observacion\_\allowbreak{}situacion\_\allowbreak{}familiar\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.observacion\_\allowbreak{}situacion\_\allowbreak{}familiar FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -1153,7 +1162,7 @@ Resumen periódico de v\_alertas\_vencimiento escrito por el proceso programado 
 \textbf{Columna} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Por omisión / comentario}\\
 \midrule
 id & bigint & sí & \\
-revisada\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
+revisada\_en & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 anio & smallint & sí & Año escolar activo al momento de la revisión.\\
 vencidas\_autorizaciones & integer & sí & por omisión \codigo{0}\\
 vencidas\_prescripciones & integer & sí & por omisión \codigo{0}\\
@@ -1163,15 +1172,15 @@ resumen & text & sí & Texto listo para mostrar junto a la última revisión aut
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((anio >= 2000) AND (anio <= 2100)))}
-\item \textbf{Regla}: \codigo{CHECK ((por\_vencer\_autorizaciones >= 0))}
-\item \textbf{Regla}: \codigo{CHECK ((por\_vencer\_prescripciones >= 0))}
-\item \textbf{Regla}: \codigo{CHECK ((vencidas\_autorizaciones >= 0))}
-\item \textbf{Regla}: \codigo{CHECK ((vencidas\_prescripciones >= 0))}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}anio >= 2000)\allowbreak{} AND (\allowbreak{}anio <= 2100)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}por\_\allowbreak{}vencer\_\allowbreak{}autorizaciones >= 0)\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}por\_\allowbreak{}vencer\_\allowbreak{}prescripciones >= 0)\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}vencidas\_\allowbreak{}autorizaciones >= 0)\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}vencidas\_\allowbreak{}prescripciones >= 0)\allowbreak{})\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} idx\_alerta\_revision\_en: \codigo{CREATE INDEX idx\_alerta\_revision\_en ON mpaz\_matricula.alerta\_revision USING btree (revisada\_en DESC)}
+\item \textbf{Índice} idx\_alerta\_revision\_en: \codigo{CREATE INDEX idx\_\allowbreak{}alerta\_\allowbreak{}revision\_\allowbreak{}en ON mpaz\_\allowbreak{}matricula.alerta\_\allowbreak{}revision USING btree (\allowbreak{}revisada\_\allowbreak{}en DESC)\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -1190,20 +1199,20 @@ tiene\_situacion\_medica & boolean & no & \\
 necesidades\_atencion & text & no & \\
 contacto\_sanitario\_nombre & character varying(150) & no & \\
 contacto\_sanitario\_telefono & character varying(20) & no & \\
-created\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
-updated\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
+created\_at & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
+updated\_at & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 version & integer & sí & por omisión \codigo{1}\\
-sale\_al\_bano & boolean & no & ¿Requiere salir al baño durante la jornada? (ficha, MAT-05)\\
+sale\_al\_bano & boolean & no & ¿Requiere salir al baño durante la jornada? (ficha, MAT-03)\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
-\item \textbf{Único}: \codigo{UNIQUE (estudiante\_id)}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.estudiante(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_antecedente\_salud\_auditoria: \codigo{CREATE TRIGGER trg\_antecedente\_salud\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.antecedente\_salud FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
-\item \textbf{Disparador} trg\_antecedente\_salud\_version: \codigo{CREATE TRIGGER trg\_antecedente\_salud\_version BEFORE UPDATE ON mpaz\_matricula.antecedente\_salud FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}
+\item \textbf{Disparador} trg\_antecedente\_salud\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}antecedente\_\allowbreak{}salud\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.antecedente\_\allowbreak{}salud FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
+\item \textbf{Disparador} trg\_antecedente\_salud\_version: \codigo{CREATE TRIGGER trg\_\allowbreak{}antecedente\_\allowbreak{}salud\_\allowbreak{}version BEFORE UPDATE ON mpaz\_\allowbreak{}matricula.antecedente\_\allowbreak{}salud FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}actualizar\_\allowbreak{}version(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -1216,27 +1225,27 @@ sale\_al\_bano & boolean & no & ¿Requiere salir al baño durante la jornada? (f
 \midrule
 id & integer & sí & \\
 estudiante\_id & integer & sí & \\
-tipo & character varying(10) & sí & por omisión \codigo{'CONDICION'::character varying}\\
+tipo & character varying(10) & sí & por omisión \codigo{'CONDICION'::\allowbreak{}character varying}\\
 descripcion & character varying(255) & sí & \\
 en\_tratamiento & boolean & sí & por omisión \codigo{false}\\
 respaldo\_documento\_id & integer & no & \\
-vigente\_desde & date & sí & por omisión \codigo{CURRENT\_DATE}\\
+vigente\_desde & date & sí & por omisión \codigo{CURRENT\_\allowbreak{}DATE}\\
 vigente\_hasta & date & no & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((vigente\_hasta IS NULL) OR (vigente\_hasta >= vigente\_desde)))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo)::text = ANY (ARRAY[('ALERGIA'::character varying)::text, ('CONDICION'::character varying)::text, ('OTRO'::character varying)::text])))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (respaldo\_documento\_id) REFERENCES documento(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}vigente\_\allowbreak{}hasta IS NULL)\allowbreak{} OR (\allowbreak{}vigente\_\allowbreak{}hasta >= vigente\_\allowbreak{}desde)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}tipo)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'ALERGIA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'CONDICION'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'OTRO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.estudiante(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}respaldo\_\allowbreak{}documento\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.documento(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} idx\_situacion\_medica\_estudiante: \codigo{CREATE INDEX idx\_situacion\_medica\_estudiante ON mpaz\_matricula.situacion\_medica USING btree (estudiante\_id)}
-\item \textbf{Índice} ix\_situacion\_medica\_respaldo\_documento\_id: \codigo{CREATE INDEX ix\_situacion\_medica\_respaldo\_documento\_id ON mpaz\_matricula.situacion\_medica USING btree (respaldo\_documento\_id)}
+\item \textbf{Índice} idx\_situacion\_medica\_estudiante: \codigo{CREATE INDEX idx\_\allowbreak{}situacion\_\allowbreak{}medica\_\allowbreak{}estudiante ON mpaz\_\allowbreak{}matricula.situacion\_\allowbreak{}medica USING btree (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ix\_situacion\_medica\_respaldo\_documento\_id: \codigo{CREATE INDEX ix\_\allowbreak{}situacion\_\allowbreak{}medica\_\allowbreak{}respaldo\_\allowbreak{}documento\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.situacion\_\allowbreak{}medica USING btree (\allowbreak{}respaldo\_\allowbreak{}documento\_\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_situacion\_medica\_auditoria: \codigo{CREATE TRIGGER trg\_situacion\_medica\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.situacion\_medica FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
+\item \textbf{Disparador} trg\_situacion\_medica\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}situacion\_\allowbreak{}medica\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.situacion\_\allowbreak{}medica FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -1249,28 +1258,28 @@ vigente\_hasta & date & no & \\
 \midrule
 id & integer & sí & \\
 estudiante\_id & integer & sí & \\
-participa\_pie & character varying(10) & sí & por omisión \codigo{'PENDIENTE'::character varying}\\
+participa\_pie & character varying(10) & sí & por omisión \codigo{'PENDIENTE'::\allowbreak{}character varying}\\
 apoyos\_informados & text & no & \\
 tiene\_diagnostico & boolean & no & \\
 documento\_id & integer & no & \\
-created\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
-updated\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
+created\_at & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
+updated\_at & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 version & integer & sí & por omisión \codigo{1}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((participa\_pie)::text = ANY (ARRAY[('SI'::character varying)::text, ('NO'::character varying)::text, ('PENDIENTE'::character varying)::text])))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (documento\_id) REFERENCES documento(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
-\item \textbf{Único}: \codigo{UNIQUE (estudiante\_id)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}participa\_\allowbreak{}pie)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'SI'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'NO'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'PENDIENTE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}documento\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.documento(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.estudiante(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} ix\_antecedente\_apoyo\_documento\_id: \codigo{CREATE INDEX ix\_antecedente\_apoyo\_documento\_id ON mpaz\_matricula.antecedente\_apoyo USING btree (documento\_id)}
+\item \textbf{Índice} ix\_antecedente\_apoyo\_documento\_id: \codigo{CREATE INDEX ix\_\allowbreak{}antecedente\_\allowbreak{}apoyo\_\allowbreak{}documento\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.antecedente\_\allowbreak{}apoyo USING btree (\allowbreak{}documento\_\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_antecedente\_apoyo\_auditoria: \codigo{CREATE TRIGGER trg\_antecedente\_apoyo\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.antecedente\_apoyo FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
-\item \textbf{Disparador} trg\_antecedente\_apoyo\_version: \codigo{CREATE TRIGGER trg\_antecedente\_apoyo\_version BEFORE UPDATE ON mpaz\_matricula.antecedente\_apoyo FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}
+\item \textbf{Disparador} trg\_antecedente\_apoyo\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}antecedente\_\allowbreak{}apoyo\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.antecedente\_\allowbreak{}apoyo FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
+\item \textbf{Disparador} trg\_antecedente\_apoyo\_version: \codigo{CREATE TRIGGER trg\_\allowbreak{}antecedente\_\allowbreak{}apoyo\_\allowbreak{}version BEFORE UPDATE ON mpaz\_\allowbreak{}matricula.antecedente\_\allowbreak{}apoyo FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}actualizar\_\allowbreak{}version(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -1291,20 +1300,20 @@ vigente\_hasta & date & no & \\
 archivo\_ruta & text & no & \\
 archivo\_nombre & text & no & \\
 registrado\_por & integer & no & \\
-registrado\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
+registrado\_en & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (funcionario\_id) REFERENCES funcionario(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (registrado\_por) REFERENCES funcionario(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}funcionario\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}registrado\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} ix\_ficha\_medica\_funcionario: \codigo{CREATE INDEX ix\_ficha\_medica\_funcionario ON mpaz\_matricula.ficha\_medica\_funcionario USING btree (funcionario\_id, registrado\_en DESC)}
-\item \textbf{Índice} ix\_ficha\_medica\_funcionario\_registrado\_por: \codigo{CREATE INDEX ix\_ficha\_medica\_funcionario\_registrado\_por ON mpaz\_matricula.ficha\_medica\_funcionario USING btree (registrado\_por)}
+\item \textbf{Índice} ix\_ficha\_medica\_funcionario: \codigo{CREATE INDEX ix\_\allowbreak{}ficha\_\allowbreak{}medica\_\allowbreak{}funcionario ON mpaz\_\allowbreak{}matricula.ficha\_\allowbreak{}medica\_\allowbreak{}funcionario USING btree (\allowbreak{}funcionario\_\allowbreak{}id,\allowbreak{} registrado\_\allowbreak{}en DESC)\allowbreak{}}
+\item \textbf{Índice} ix\_ficha\_medica\_funcionario\_registrado\_por: \codigo{CREATE INDEX ix\_\allowbreak{}ficha\_\allowbreak{}medica\_\allowbreak{}funcionario\_\allowbreak{}registrado\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.ficha\_\allowbreak{}medica\_\allowbreak{}funcionario USING btree (\allowbreak{}registrado\_\allowbreak{}por)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_ficha\_medica\_funcionario\_auditoria: \codigo{CREATE TRIGGER trg\_ficha\_medica\_funcionario\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.ficha\_medica\_funcionario FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
+\item \textbf{Disparador} trg\_ficha\_medica\_funcionario\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}ficha\_\allowbreak{}medica\_\allowbreak{}funcionario\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.ficha\_\allowbreak{}medica\_\allowbreak{}funcionario FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -1340,24 +1349,24 @@ medicamentos\_frecuentes & text & no & \\
 acepta\_transfusion & text & no & \\
 motivo\_transfusion & text & no & \\
 registrado\_por & integer & no & \\
-registrado\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
+registrado\_en & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((rut IS NOT NULL) OR (pasaporte IS NOT NULL)))}
-\item \textbf{Regla}: \codigo{CHECK (((acepta\_transfusion IS NULL) OR (acepta\_transfusion = ANY (ARRAY['Si'::text, 'No'::text]))))}
-\item \textbf{Regla}: \codigo{CHECK (((sistema\_salud IS NULL) OR (sistema\_salud = ANY (ARRAY['Fonasa'::text, 'Isapre'::text, 'Otro'::text]))))}
-\item \textbf{Regla}: \codigo{CHECK (((acepta\_transfusion IS DISTINCT FROM 'No'::text) OR (motivo\_transfusion IS NOT NULL)))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (funcionario\_id) REFERENCES funcionario(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (registrado\_por) REFERENCES funcionario(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}rut IS NOT NULL)\allowbreak{} OR (\allowbreak{}pasaporte IS NOT NULL)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}acepta\_\allowbreak{}transfusion IS NULL)\allowbreak{} OR (\allowbreak{}acepta\_\allowbreak{}transfusion = ANY (\allowbreak{}ARRAY['Si'::\allowbreak{}text,\allowbreak{} 'No'::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}sistema\_\allowbreak{}salud IS NULL)\allowbreak{} OR (\allowbreak{}sistema\_\allowbreak{}salud = ANY (\allowbreak{}ARRAY['Fonasa'::\allowbreak{}text,\allowbreak{} 'Isapre'::\allowbreak{}text,\allowbreak{} 'Otro'::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}acepta\_\allowbreak{}transfusion IS DISTINCT FROM 'No'::\allowbreak{}text)\allowbreak{} OR (\allowbreak{}motivo\_\allowbreak{}transfusion IS NOT NULL)\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}funcionario\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}registrado\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} ix\_ficha\_salud\_funcionario: \codigo{CREATE INDEX ix\_ficha\_salud\_funcionario ON mpaz\_matricula.ficha\_salud\_funcionario USING btree (funcionario\_id, registrado\_en DESC)}
-\item \textbf{Índice} ix\_ficha\_salud\_funcionario\_registrado\_por: \codigo{CREATE INDEX ix\_ficha\_salud\_funcionario\_registrado\_por ON mpaz\_matricula.ficha\_salud\_funcionario USING btree (registrado\_por)}
+\item \textbf{Índice} ix\_ficha\_salud\_funcionario: \codigo{CREATE INDEX ix\_\allowbreak{}ficha\_\allowbreak{}salud\_\allowbreak{}funcionario ON mpaz\_\allowbreak{}matricula.ficha\_\allowbreak{}salud\_\allowbreak{}funcionario USING btree (\allowbreak{}funcionario\_\allowbreak{}id,\allowbreak{} registrado\_\allowbreak{}en DESC)\allowbreak{}}
+\item \textbf{Índice} ix\_ficha\_salud\_funcionario\_registrado\_por: \codigo{CREATE INDEX ix\_\allowbreak{}ficha\_\allowbreak{}salud\_\allowbreak{}funcionario\_\allowbreak{}registrado\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.ficha\_\allowbreak{}salud\_\allowbreak{}funcionario USING btree (\allowbreak{}registrado\_\allowbreak{}por)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_ficha\_salud\_funcionario\_auditoria: \codigo{CREATE TRIGGER trg\_ficha\_salud\_funcionario\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.ficha\_salud\_funcionario FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
+\item \textbf{Disparador} trg\_ficha\_salud\_funcionario\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}ficha\_\allowbreak{}salud\_\allowbreak{}funcionario\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.ficha\_\allowbreak{}salud\_\allowbreak{}funcionario FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -1371,7 +1380,7 @@ registrado\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
 id & integer & sí & \\
 estudiante\_id & integer & sí & \\
 autorizacion\_id & integer & sí & \\
-tipo\_autorizacion & character varying(15) & sí & por omisión \codigo{'MEDICACION'::character varying}\\
+tipo\_autorizacion & character varying(15) & sí & por omisión \codigo{'MEDICACION'::\allowbreak{}character varying}\\
 medicamento & character varying(150) & sí & \\
 dosis\_cantidad & numeric(8,2) & sí & \\
 dosis\_unidad & character varying(20) & sí & \\
@@ -1383,40 +1392,40 @@ medico\_nombre & character varying(150) & no & \\
 orden\_documento\_id & integer & sí & \\
 vigente\_desde & date & sí & \\
 vigente\_hasta & date & sí & \\
-estado & character varying(20) & sí & por omisión \codigo{'PENDIENTE\_VALIDACION'::character varying}\\
+estado & character varying(20) & sí & por omisión \codigo{'PENDIENTE\_\allowbreak{}VALIDACION'::\allowbreak{}character varying}\\
 validada\_por & integer & no & \\
 validada\_en & timestamp with time zone & no & \\
 tens\_responsable\_id & integer & no & \\
-created\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
-updated\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
+created\_at & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
+updated\_at & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 version & integer & sí & por omisión \codigo{1}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK ((((estado)::text <> 'VIGENTE'::text) OR ((validada\_por IS NOT NULL) AND (validada\_en IS NOT NULL))))}
-\item \textbf{Regla}: \codigo{CHECK ((vigente\_hasta >= vigente\_desde))}
-\item \textbf{Regla}: \codigo{CHECK ((dosis\_cantidad > (0)::numeric))}
-\item \textbf{Regla}: \codigo{CHECK (((estado)::text = ANY (ARRAY[('PENDIENTE\_VALIDACION'::character varying)::text, ('VIGENTE'::character varying)::text, ('SUSPENDIDA'::character varying)::text, ('VENCIDA'::character varying)::text])))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo\_autorizacion)::text = 'MEDICACION'::text))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (autorizacion\_id, estudiante\_id, tipo\_autorizacion) REFERENCES autorizacion(id, estudiante\_id, tipo)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (orden\_documento\_id) REFERENCES documento(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (tens\_responsable\_id) REFERENCES funcionario(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (validada\_por) REFERENCES funcionario(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
-\item \textbf{Único}: \codigo{UNIQUE (autorizacion\_id)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}(\allowbreak{}estado)\allowbreak{}::\allowbreak{}text <> 'VIGENTE'::\allowbreak{}text)\allowbreak{} OR (\allowbreak{}(\allowbreak{}validada\_\allowbreak{}por IS NOT NULL)\allowbreak{} AND (\allowbreak{}validada\_\allowbreak{}en IS NOT NULL)\allowbreak{})\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}vigente\_\allowbreak{}hasta >= vigente\_\allowbreak{}desde)\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}dosis\_\allowbreak{}cantidad > (\allowbreak{}0)\allowbreak{}::\allowbreak{}numeric)\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}estado)\allowbreak{}::\allowbreak{}text = ANY (\allowbreak{}ARRAY[(\allowbreak{}'PENDIENTE\_\allowbreak{}VALIDACION'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'VIGENTE'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'SUSPENDIDA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text,\allowbreak{} (\allowbreak{}'VENCIDA'::\allowbreak{}character varying)\allowbreak{}::\allowbreak{}text])\allowbreak{})\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}(\allowbreak{}tipo\_\allowbreak{}autorizacion)\allowbreak{}::\allowbreak{}text = 'MEDICACION'::\allowbreak{}text)\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}autorizacion\_\allowbreak{}id,\allowbreak{} estudiante\_\allowbreak{}id,\allowbreak{} tipo\_\allowbreak{}autorizacion)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.autorizacion(\allowbreak{}id,\allowbreak{} estudiante\_\allowbreak{}id,\allowbreak{} tipo)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.estudiante(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}orden\_\allowbreak{}documento\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.documento(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}tens\_\allowbreak{}responsable\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}validada\_\allowbreak{}por)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
+\item \textbf{Único}: \codigo{UNIQUE (\allowbreak{}autorizacion\_\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} idx\_prescripcion\_estudiante: \codigo{CREATE INDEX idx\_prescripcion\_estudiante ON mpaz\_matricula.prescripcion USING btree (estudiante\_id, estado)}
-\item \textbf{Índice} idx\_prescripcion\_vencimiento: \codigo{CREATE INDEX idx\_prescripcion\_vencimiento ON mpaz\_matricula.prescripcion USING btree (vigente\_hasta) WHERE ((estado)::text = 'VIGENTE'::text)}
-\item \textbf{Índice} ix\_prescripcion\_orden\_documento\_id: \codigo{CREATE INDEX ix\_prescripcion\_orden\_documento\_id ON mpaz\_matricula.prescripcion USING btree (orden\_documento\_id)}
-\item \textbf{Índice} ix\_prescripcion\_tens\_responsable\_id: \codigo{CREATE INDEX ix\_prescripcion\_tens\_responsable\_id ON mpaz\_matricula.prescripcion USING btree (tens\_responsable\_id)}
-\item \textbf{Índice} ix\_prescripcion\_validada\_por: \codigo{CREATE INDEX ix\_prescripcion\_validada\_por ON mpaz\_matricula.prescripcion USING btree (validada\_por)}
+\item \textbf{Índice} idx\_prescripcion\_estudiante: \codigo{CREATE INDEX idx\_\allowbreak{}prescripcion\_\allowbreak{}estudiante ON mpaz\_\allowbreak{}matricula.prescripcion USING btree (\allowbreak{}estudiante\_\allowbreak{}id,\allowbreak{} estado)\allowbreak{}}
+\item \textbf{Índice} idx\_prescripcion\_vencimiento: \codigo{CREATE INDEX idx\_\allowbreak{}prescripcion\_\allowbreak{}vencimiento ON mpaz\_\allowbreak{}matricula.prescripcion USING btree (\allowbreak{}vigente\_\allowbreak{}hasta)\allowbreak{} WHERE (\allowbreak{}(\allowbreak{}estado)\allowbreak{}::\allowbreak{}text = 'VIGENTE'::\allowbreak{}text)\allowbreak{}}
+\item \textbf{Índice} ix\_prescripcion\_orden\_documento\_id: \codigo{CREATE INDEX ix\_\allowbreak{}prescripcion\_\allowbreak{}orden\_\allowbreak{}documento\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.prescripcion USING btree (\allowbreak{}orden\_\allowbreak{}documento\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ix\_prescripcion\_tens\_responsable\_id: \codigo{CREATE INDEX ix\_\allowbreak{}prescripcion\_\allowbreak{}tens\_\allowbreak{}responsable\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.prescripcion USING btree (\allowbreak{}tens\_\allowbreak{}responsable\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ix\_prescripcion\_validada\_por: \codigo{CREATE INDEX ix\_\allowbreak{}prescripcion\_\allowbreak{}validada\_\allowbreak{}por ON mpaz\_\allowbreak{}matricula.prescripcion USING btree (\allowbreak{}validada\_\allowbreak{}por)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_prescripcion\_auditoria: \codigo{CREATE TRIGGER trg\_prescripcion\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.prescripcion FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
-\item \textbf{Disparador} trg\_prescripcion\_no\_delete: \codigo{CREATE TRIGGER trg\_prescripcion\_no\_delete BEFORE DELETE ON mpaz\_matricula.prescripcion FOR EACH ROW EXECUTE FUNCTION fn\_bloquear\_delete()}
-\item \textbf{Disparador} trg\_prescripcion\_version: \codigo{CREATE TRIGGER trg\_prescripcion\_version BEFORE UPDATE ON mpaz\_matricula.prescripcion FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}
+\item \textbf{Disparador} trg\_prescripcion\_auditoria: \codigo{CREATE TRIGGER trg\_\allowbreak{}prescripcion\_\allowbreak{}auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.prescripcion FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}auditar\_\allowbreak{}cambio(\allowbreak{})\allowbreak{}}
+\item \textbf{Disparador} trg\_prescripcion\_no\_delete: \codigo{CREATE TRIGGER trg\_\allowbreak{}prescripcion\_\allowbreak{}no\_\allowbreak{}delete BEFORE DELETE ON mpaz\_\allowbreak{}matricula.prescripcion FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}bloquear\_\allowbreak{}delete(\allowbreak{})\allowbreak{}}
+\item \textbf{Disparador} trg\_prescripcion\_version: \codigo{CREATE TRIGGER trg\_\allowbreak{}prescripcion\_\allowbreak{}version BEFORE UPDATE ON mpaz\_\allowbreak{}matricula.prescripcion FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}actualizar\_\allowbreak{}version(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -1436,24 +1445,24 @@ tens\_id & integer & sí & \\
 incidencias & text & no & \\
 observaciones & text & no & \\
 corrige\_a\_id & integer & no & \\
-registrado\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
+registrado\_en & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK ((dosis\_cantidad > (0)::numeric))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (corrige\_a\_id) REFERENCES administracion\_medicamento(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (prescripcion\_id) REFERENCES prescripcion(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (tens\_id) REFERENCES funcionario(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}dosis\_\allowbreak{}cantidad > (\allowbreak{}0)\allowbreak{}::\allowbreak{}numeric)\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}corrige\_\allowbreak{}a\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.administracion\_\allowbreak{}medicamento(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}prescripcion\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.prescripcion(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}tens\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} idx\_adm\_prescripcion: \codigo{CREATE INDEX idx\_adm\_prescripcion ON mpaz\_matricula.administracion\_medicamento USING btree (prescripcion\_id, administrado\_en)}
-\item \textbf{Índice} ix\_administracion\_medicamento\_corrige\_a\_id: \codigo{CREATE INDEX ix\_administracion\_medicamento\_corrige\_a\_id ON mpaz\_matricula.administracion\_medicamento USING btree (corrige\_a\_id)}
-\item \textbf{Índice} ix\_administracion\_medicamento\_tens\_id: \codigo{CREATE INDEX ix\_administracion\_medicamento\_tens\_id ON mpaz\_matricula.administracion\_medicamento USING btree (tens\_id)}
+\item \textbf{Índice} idx\_adm\_prescripcion: \codigo{CREATE INDEX idx\_\allowbreak{}adm\_\allowbreak{}prescripcion ON mpaz\_\allowbreak{}matricula.administracion\_\allowbreak{}medicamento USING btree (\allowbreak{}prescripcion\_\allowbreak{}id,\allowbreak{} administrado\_\allowbreak{}en)\allowbreak{}}
+\item \textbf{Índice} ix\_administracion\_medicamento\_corrige\_a\_id: \codigo{CREATE INDEX ix\_\allowbreak{}administracion\_\allowbreak{}medicamento\_\allowbreak{}corrige\_\allowbreak{}a\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.administracion\_\allowbreak{}medicamento USING btree (\allowbreak{}corrige\_\allowbreak{}a\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ix\_administracion\_medicamento\_tens\_id: \codigo{CREATE INDEX ix\_\allowbreak{}administracion\_\allowbreak{}medicamento\_\allowbreak{}tens\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.administracion\_\allowbreak{}medicamento USING btree (\allowbreak{}tens\_\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_adm\_solo\_insercion: \codigo{CREATE TRIGGER trg\_adm\_solo\_insercion BEFORE DELETE OR UPDATE ON mpaz\_matricula.administracion\_medicamento FOR EACH ROW EXECUTE FUNCTION fn\_solo\_insercion()}
-\item \textbf{Disparador} trg\_adm\_validar: \codigo{CREATE TRIGGER trg\_adm\_validar BEFORE INSERT ON mpaz\_matricula.administracion\_medicamento FOR EACH ROW EXECUTE FUNCTION fn\_validar\_administracion()}
+\item \textbf{Disparador} trg\_adm\_solo\_insercion: \codigo{CREATE TRIGGER trg\_\allowbreak{}adm\_\allowbreak{}solo\_\allowbreak{}insercion BEFORE DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.administracion\_\allowbreak{}medicamento FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}solo\_\allowbreak{}insercion(\allowbreak{})\allowbreak{}}
+\item \textbf{Disparador} trg\_adm\_validar: \codigo{CREATE TRIGGER trg\_\allowbreak{}adm\_\allowbreak{}validar BEFORE INSERT ON mpaz\_\allowbreak{}matricula.administracion\_\allowbreak{}medicamento FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}validar\_\allowbreak{}administracion(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -1470,27 +1479,27 @@ atendido\_en & timestamp with time zone & sí & \\
 motivo & text & sí & \\
 tratamiento & text & sí & \\
 tens\_id & integer & sí & \\
-registrado\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
+registrado\_en & timestamp with time zone & sí & por omisión \codigo{now(\allowbreak{})\allowbreak{}}\\
 corrige\_id & integer & no & Versión anterior de una atención corregida; NULL para el registro original.\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK ((char\_length(btrim(motivo)) > 0))}
-\item \textbf{Regla}: \codigo{CHECK ((char\_length(btrim(tratamiento)) > 0))}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (corrige\_id) REFERENCES atencion\_tens(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
-\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (tens\_id) REFERENCES funcionario(id)}
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}char\_\allowbreak{}length(\allowbreak{}btrim(\allowbreak{}motivo)\allowbreak{})\allowbreak{} > 0)\allowbreak{})\allowbreak{}}
+\item \textbf{Regla}: \codigo{CHECK (\allowbreak{}(\allowbreak{}char\_\allowbreak{}length(\allowbreak{}btrim(\allowbreak{}tratamiento)\allowbreak{})\allowbreak{} > 0)\allowbreak{})\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}corrige\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.atencion\_\allowbreak{}tens(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}estudiante\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.estudiante(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (\allowbreak{}tens\_\allowbreak{}id)\allowbreak{} REFERENCES mpaz\_\allowbreak{}matricula.funcionario(\allowbreak{}id)\allowbreak{}}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Índice} ix\_atencion\_tens\_estudiante: \codigo{CREATE INDEX ix\_atencion\_tens\_estudiante ON mpaz\_matricula.atencion\_tens USING btree (estudiante\_id, atendido\_en DESC)}
-\item \textbf{Índice} ix\_atencion\_tens\_tens\_id: \codigo{CREATE INDEX ix\_atencion\_tens\_tens\_id ON mpaz\_matricula.atencion\_tens USING btree (tens\_id)}
-\item \textbf{Índice} ux\_atencion\_tens\_corrige: \codigo{CREATE UNIQUE INDEX ux\_atencion\_tens\_corrige ON mpaz\_matricula.atencion\_tens USING btree (corrige\_id) WHERE (corrige\_id IS NOT NULL)}
+\item \textbf{Índice} ix\_atencion\_tens\_estudiante: \codigo{CREATE INDEX ix\_\allowbreak{}atencion\_\allowbreak{}tens\_\allowbreak{}estudiante ON mpaz\_\allowbreak{}matricula.atencion\_\allowbreak{}tens USING btree (\allowbreak{}estudiante\_\allowbreak{}id,\allowbreak{} atendido\_\allowbreak{}en DESC)\allowbreak{}}
+\item \textbf{Índice} ix\_atencion\_tens\_tens\_id: \codigo{CREATE INDEX ix\_\allowbreak{}atencion\_\allowbreak{}tens\_\allowbreak{}tens\_\allowbreak{}id ON mpaz\_\allowbreak{}matricula.atencion\_\allowbreak{}tens USING btree (\allowbreak{}tens\_\allowbreak{}id)\allowbreak{}}
+\item \textbf{Índice} ux\_atencion\_tens\_corrige: \codigo{CREATE UNIQUE INDEX ux\_\allowbreak{}atencion\_\allowbreak{}tens\_\allowbreak{}corrige ON mpaz\_\allowbreak{}matricula.atencion\_\allowbreak{}tens USING btree (\allowbreak{}corrige\_\allowbreak{}id)\allowbreak{} WHERE (\allowbreak{}corrige\_\allowbreak{}id IS NOT NULL)\allowbreak{}}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Disparador} trg\_atencion\_tens\_solo\_insercion: \codigo{CREATE TRIGGER trg\_atencion\_tens\_solo\_insercion BEFORE DELETE OR UPDATE ON mpaz\_matricula.atencion\_tens FOR EACH ROW EXECUTE FUNCTION fn\_solo\_insercion()}
-\item \textbf{Disparador} trg\_atencion\_tens\_validar: \codigo{CREATE TRIGGER trg\_atencion\_tens\_validar BEFORE INSERT ON mpaz\_matricula.atencion\_tens FOR EACH ROW EXECUTE FUNCTION fn\_validar\_atencion\_tens()}
-\item \textbf{Disparador} trg\_atencion\_tens\_validar\_correccion: \codigo{CREATE TRIGGER trg\_atencion\_tens\_validar\_correccion BEFORE INSERT ON mpaz\_matricula.atencion\_tens FOR EACH ROW WHEN ((new.corrige\_id IS NOT NULL)) EXECUTE FUNCTION fn\_validar\_correccion\_atencion\_tens()}
+\item \textbf{Disparador} trg\_atencion\_tens\_solo\_insercion: \codigo{CREATE TRIGGER trg\_\allowbreak{}atencion\_\allowbreak{}tens\_\allowbreak{}solo\_\allowbreak{}insercion BEFORE DELETE OR UPDATE ON mpaz\_\allowbreak{}matricula.atencion\_\allowbreak{}tens FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}solo\_\allowbreak{}insercion(\allowbreak{})\allowbreak{}}
+\item \textbf{Disparador} trg\_atencion\_tens\_validar: \codigo{CREATE TRIGGER trg\_\allowbreak{}atencion\_\allowbreak{}tens\_\allowbreak{}validar BEFORE INSERT ON mpaz\_\allowbreak{}matricula.atencion\_\allowbreak{}tens FOR EACH ROW EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}validar\_\allowbreak{}atencion\_\allowbreak{}tens(\allowbreak{})\allowbreak{}}
+\item \textbf{Disparador} trg\_atencion\_tens\_validar\_correccion: \codigo{CREATE TRIGGER trg\_\allowbreak{}atencion\_\allowbreak{}tens\_\allowbreak{}validar\_\allowbreak{}correccion BEFORE INSERT ON mpaz\_\allowbreak{}matricula.atencion\_\allowbreak{}tens FOR EACH ROW WHEN (\allowbreak{}(\allowbreak{}new.corrige\_\allowbreak{}id IS NOT NULL)\allowbreak{})\allowbreak{} EXECUTE FUNCTION mpaz\_\allowbreak{}matricula.fn\_\allowbreak{}validar\_\allowbreak{}correccion\_\allowbreak{}atencion\_\allowbreak{}tens(\allowbreak{})\allowbreak{}}
 \end{itemize}
 \endgroup
 
@@ -1563,13 +1572,13 @@ SMED3\_TRAT & character varying(300) & no & \\
 USO\_BANO & character varying(300) & no & \\
 USO\_PCTAMOL & character varying(300) & no & \\
 ORDEN\_CURSO & integer & no & \\
-tipo\_identificador\_est & character varying(10) & sí & por omisión \codigo{'RUN'::character varying}\\
+tipo\_identificador\_est & character varying(10) & sí & por omisión \codigo{'RUN'::\allowbreak{}character varying}\\
 estado\_fila & character varying(12) & sí & \\
-motivos & text & sí & por omisión \codigo{''::text}\\
+motivos & text & sí & por omisión \codigo{''::\allowbreak{}text}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (\allowbreak{}id)\allowbreak{}}
 \end{itemize}
 \endgroup
 

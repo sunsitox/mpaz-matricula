@@ -32,13 +32,13 @@ General          & L C E X & L V X & L E   & L     & L X   & L     & L  & L & --
 Familia          & L C E   & L     & L E   & L     & L     & L     & L  & --- & ---\\
 Retiro           & L       & L     & L     & ---   & L C E & L C E & --- & --- & ---\\
 Salud            & L C E   & L C E & ---   & L     & L C E & ---   & L V & --- & ---\\
-PIE              & ---     & L     & ---*  & L     & ---   & ---   & --- & --- & ---\\
+PIE              & ---     & L     & ---*  & L     & L     & ---   & --- & --- & ---\\
 Judicial         & L C E   & L     & ---   & ---   & L     & ---   & --- & --- & ---\\
 Autorizaciones   & L C E   & L V   & L     & ---   & L     & L     & --- & --- & ---\\
 Medicación       & ---     & L     & ---   & ---   & L     & ---   & L C V A & --- & ---\\
 Documentos       & L C E X & L V X & L     & L     & L X   & L     & L  & --- & ---\\
 Situación familiar & ---   & L     & L*    & L*    & L C E & L C E & --- & --- & ---\\
-Auditoría        & L       & L     & ---*  & ---   & ---*  & ---*  & --- & --- & L\\
+Auditoría        & L       & L     & L*    & ---   & L*    & L*    & --- & --- & L\\
 Administración   & ---     & ---   & ---   & ---   & ---   & ---   & --- & --- & L A\\
 Egreso de 8º     & L C E X & L C E X & L C E X & --- & --- & --- & --- & --- & ---\\
 \bottomrule
@@ -63,6 +63,7 @@ Alertas de vencimiento & SEC, DIR\\
 Enfermería (panel TENS) & TENS, UTP (exige \codigo{MEDICACION:LEER}; Dirección queda fuera)\\
 Actividad y auditoría & SEC, DIR, TI\\
 Fichas médicas del personal & DIR, UTP (por nombre de rol)\\
+Configuración · año escolar & SEC, DIR (por nombre de rol; Administración TI no la ve)\\
 Descarga de la ficha de matrícula & SEC, DIR, INS, UTP, CONV\\
 \bottomrule
 \end{longtable}
@@ -74,9 +75,13 @@ Descarga de la ficha de matrícula & SEC, DIR, INS, UTP, CONV\\
 \item \textbf{PIE e Inspectoría:} el portal oculta a Inspectoría el apartado de
   PIE y el de salud, aunque la tabla de permisos conserve la fila
   \codigo{PIE:LEER}.
-\item \textbf{UTP y PIE:} en la base, UTP \textbf{no} tiene la fila
-  \codigo{PIE:LEER}. Si el colegio confirma que UTP debe leer el programa de
-  integración, hay que cargarla; mientras tanto, el manual no debe prometerlo.
+\item \textbf{UTP y PIE:} UTP \textbf{sí} tiene \codigo{PIE:LEER} en la
+  base; la ocultación por rol solo afecta a Inspectoría.
+\item \textbf{Descarga de la ficha:} el PDF se arma solo con las secciones que
+  la sesión puede leer. Descargar es más que mirar solo en el control de
+  acceso, no en el contenido: un rol sin \codigo{SALUD:LEER} recibe el PDF sin
+  los bloques de salud, PIE ni retiro que no le corresponden. TENS no puede
+  descargarla: no está en la lista de roles de esta fila.
 \item \textbf{Situación familiar:} la ven UTP, Convivencia, PIE, Inspectoría y
   Dirección. PIE e Inspectoría la ven por regla de rol, sin fila propia en
   \codigo{rol\_permiso}. Solo UTP y Convivencia la registran.

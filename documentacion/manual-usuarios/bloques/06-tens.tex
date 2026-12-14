@@ -54,6 +54,11 @@ Como el TENS tambi\'en tiene lectura general, puede buscar en
 la pesta\~na \textbf{Salud} de la ficha: situaci\'on m\'edica declarada, alergias,
 salida al ba\~no y contacto de emergencia. Es solo lectura.
 
+El bot\'on \textbf{Descargar formulario} no aparece en la sesi\'on de TENS: la
+descarga del PDF de la ficha est\'a reservada a Secretar\'ia, Direcci\'on,
+Inspector\'ia, UTP y Convivencia, y adem\'as el PDF sale sin las secciones que
+la sesi\'on no puede leer.
+
 \captura{16-tens-estudiantes}{0.95}{Listado de estudiantes visto desde el rol TENS.}
 
 \captura{17-tens-salud}{0.95}{Pesta\~na Salud de la ficha: lo declarado por el apoderado en la matr\'icula.}
@@ -100,7 +105,13 @@ El TENS solo ve en pantalla si hay una orden vigente para ese estudiante.
 Si la receta cambia, pida la actualización antes de registrar la próxima
 dosis: el portal no deja registrar con una orden vencida.
 
-\nota{La habilitaci\'on de medicaci\'on es hoy una orden expresa de Direcci\'on.
+\textbf{A quién pedir la carga.} El TENS no puede cargar la orden: no hay
+pantalla para eso. Pídasela a \textbf{Dirección}, que la encarga a quien
+administra el sistema y responde por el respaldo en papel. La orden queda
+vigente cuando se registra con su validación y la fecha; el portal solo
+comprueba que exista.
+
+\pendiente{La habilitaci\'on de medicaci\'on es hoy una orden expresa de Direcci\'on.
 El protocolo escrito del TENS no est\'a formalizado: por eso el manual no lo
 describe como procedimiento cerrado, aunque la medicaci\'on ya est\'e
 habilitada.}

@@ -15,9 +15,7 @@ aparece en una sección, esa pantalla no forma parte de su trabajo: el menú
 muestra solo lo autorizado y el servidor rechaza el resto.
 
 Las pantallas corresponden al portal en funcionamiento; los nombres, RUN y
-correos de las capturas son de ejemplo y se reemplazan al generarlas. Las
-capturas se regeneran con
-\codigo{mpaz-matricula/pruebas-visuales/capturar-manual.mjs}.
+correos de las capturas son de ejemplo y se reemplazan al generarlas.
 
 Las cajas \textbf{«Nota:»} aclaran algo que conviene saber. Las cajas
 \textbf{«Pendiente colegio:»} marcan decisiones que el colegio aún no aprueba
@@ -31,16 +29,17 @@ por escrito: describen el comportamiento actual, no el definitivo.
 \midrule
 SECRETARIA & Crea y formaliza matrículas, sube documentos, registra autorizaciones, emite certificados y exporta. Lee las notas de retiro, no las escribe.\\
 DIRECCION & Lee todas las áreas, valida matrículas, firma los certificados, configura el año escolar, maneja el egreso y exporta.\\
-INSPECTORIA & Lee los datos del estudiante, la familia, las autorizaciones, los documentos y las notas de retiro, y edita los datos personales. No ve salud, medicación ni lo judicial.\\
+INSPECTORIA & Lee los datos del estudiante, la familia, las autorizaciones, los documentos y las notas de retiro, y edita los datos personales. No ve salud, PIE, medicación ni lo judicial.\\
 UTP & Lee y edita salud, exporta, registra notas de retiro y observaciones de situación familiar, y mantiene la ficha de salud del personal.\\
 CONVIVENCIA & Lee familia, retiro, autorizaciones, documentos y situación familiar; registra notas de retiro y observaciones (sin salud ni PIE).\\
 EQUIPO\_PIE & Lee los antecedentes del programa de integración, general, familia, documentos y salud.\\
 TENS & Atiende desde su panel (libro de atenciones y dosis) con la salud vigente de matrícula.\\
 DOCENTE & Ve solo la identificación y el curso del estudiante.\\
-ADMIN\_TI & Crea cuentas, define roles y consulta la actividad del sistema. No ve alumnos.\\
+ADMIN\_TI & Crea cuentas, define roles y consulta la actividad del sistema. No ve datos de estudiantes con su propio rol: si necesita revisar un caso, se agrega temporalmente otro rol (el de menor acceso que sirva, por ejemplo Docente) y lo cierra al terminar. Cada cambio queda en Actividad.\\
 \bottomrule
 \end{longtable}
 
+\clearpage
 \section{Acceso al portal}\label{sec:acceso}
 
 \subsection{Ingresar}\label{sec:ingresar}
@@ -61,7 +60,8 @@ número.
 
 \begin{itemize}[leftmargin=*,itemsep=0.2em]
 \item Tras \textbf{cinco intentos fallidos} la cuenta se bloquea 15 minutos;
-  el aviso en pantalla lo indica.
+  el aviso en pantalla lo indica. Mientras está bloqueada, los intentos nuevos
+  no cuentan ni alargan el plazo: espere o pida que la desbloqueen.
 \item Si olvidó la contraseña, pídale a Administración TI que la restablezca:
   el portal no envía claves por correo.
 \item Si aparece «No tiene permiso para esta sección», su rol no incluye esa

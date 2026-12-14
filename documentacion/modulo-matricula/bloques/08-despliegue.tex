@@ -23,7 +23,7 @@ inmutable en \codigo{/opt/\allowbreak mpaz-matriculas/\allowbreak releases/<fech
 \codigo{127.0.0.1:5100} (servicio de vista temporal) y no toca nginx,
 \codigo{mpaz-rfid} ni \codigo{cloudflared}. La base de datos vive en
 \codigo{/var/lib/postgresql/16/main} (pendiente moverla a
-\codigo{/srv/mpaz-data}), con los pasos 32 a 43 sin aplicar.
+\codigo{/srv/mpaz-data}), con los pasos 32 a 44 sin aplicar.
 
 Publicación con \codigo{scripts/publicar-paquete.sh}: genera un \codigo{.tar.gz}
 framework-dependent para \codigo{linux-x64} con SHA-256, sin
@@ -34,9 +34,10 @@ framework-dependent para \codigo{linux-x64} con SHA-256, sin
 El portal está publicado en \codigo{https://matricula.empaz.cl}, con túnel de
 Cloudflare hacia \codigo{127.0.0.1:5100} del servidor. La aplicación escribe
 en Neon (base \codigo{mpaz}) y los permisos del esquema están aplicados ahí:
-pasos 32 a 42; el paso 43 (comunas) está pendiente de ejecutar. En el
-servidor del colegio esos pasos siguen pendientes,
-porque aplican a la base local del colegio y el corte de base está en pausa.
+pasos 32 a 42. Faltan dos: el paso 43 (346 comunas; hoy la tabla tiene 6
+filas) y el paso 44 (auditoría de la configuración). En el servidor del
+colegio esos pasos siguen pendientes, porque aplican a la base local del
+colegio y el corte de base está en pausa.
 
 \subsection{Docker (entrega final)}
 
@@ -63,11 +64,17 @@ Procedimiento, en el servidor, con ventana de mantenimiento:
 \item Guarde el paquete actual para poder volver:
   \codigo{sudo dpkg -i /var/cache/apt/archives/aspnetcore-runtime-10.0.14*.deb}
   (o descárguelo antes de actualizar).
-\item Instale la versión nueva desde el repositorio de Microsoft:
+\item Instale la versión nueva desde \textbf{el mismo origen que ya usa el
+  servidor}, los repositorios de Ubuntu:\:
   \codigo{sudo apt update \&\& sudo apt install --only-upgrade aspnetcore-runtime-10.0}.
-  No instale el SDK en el servidor: no se compila ahí.
+  No agregue el repositorio de Microsoft ni instale el SDK: el paquete de
+  Ubuntu está en \codigo{noble-security} como
+  \codigo{10.0.16-0ubuntu1~24.04.1} (comprobado el 14-12-2026). Si el
+  servidor tuviera configurado el repositorio de Microsoft, quítelo antes
+  para no mezclar dos orígenes.
 \item Compruebe: \codigo{dotnet --list-runtimes} debe mostrar
-  \codigo{Microsoft.AspNetCore.App 10.0.16}.
+  \codigo{Microsoft.AspNetCore.App 10.0.16} y \codigo{apt policy
+  aspnetcore-runtime-10.0} debe apuntar a \codigo{noble-security}.
 \item Reinicie el servicio: \codigo{sudo systemctl restart mpaz-matriculas} y
   revise \codigo{journalctl -u mpaz-matriculas -n 50}.
 \item Abra el portal y pruebe el acceso con una cuenta de prueba y la ficha
@@ -106,7 +113,26 @@ Procedimiento para rotar, cuando el colegio fije la fecha:
 La clave inicial compartida no se puede rotar sin repartir una nueva a los
 funcionarios: el portal obliga a cambiarla en el primer ingreso, así que la
 rotación consiste en cambiar el valor de \codigo{Seguridad\_\_ContrasenaInicial}
-antes de crear cuentas nuevas.
+antes de crear cuentas nuevas. Como la clave vieja quedó en el historial de
+git, hay que cerrar también esa ventana:
+
+\begin{enumerate}[leftmargin=*,itemsep=0.2em]
+\item Liste las cuentas que todavía tienen la marca de cambio obligatorio:
+  \codigo{select u.\"Email\", c.\"ClaimValue\" from \"AspNetUsers\" u join
+  \"AspNetUserClaims\" c on c.\"UserId\" = u.\"Id\" where
+  c.\"ClaimType\" = 'debe\_cambiar\_contrasena';}
+\item Restablezca la contraseña de cada una desde \textbf{Administración →
+  Funcionarios}. El portal entrega una clave temporal de un solo uso y obliga
+  a cambiarla en el siguiente ingreso.
+\item Compruebe que no quedan cuentas de ejemplo:
+  \codigo{select nombre, correo from funcionario where correo ilike
+  '%prueba%' or nombre ilike '%prueba%' or nombre ilike '%ejemplo%';} debe
+  devolver cero filas. En Neon devuelve cero: la única cuenta es la de la
+  persona que administra el portal.
+\item Revise el historial con \codigo{git log -{}-all -S"<clave vieja>"} y,
+  si el repositorio se comparte fuera del equipo, reescriba ese historial o
+  considere la clave comprometida y cambie además las contraseñas de base.
+\end{enumerate}
 
 \subsection{Versiones de PostgreSQL}
 
@@ -115,25 +141,50 @@ Hoy conviven tres versiones: 18 en desarrollo, 16 en el servidor del colegio y
 (la que ya tiene el servidor), porque actualizar el servidor es una ventana de
 mantenimiento con riesgo y la 18 no aporta nada que el portal use.
 
-El problema de restauración tiene una causa concreta: un respaldo hecho con
-\codigo{pg\_dump} de la versión 18 incluye sentencias que la 16 no conoce
-(las de \codigo{pg\_attver}, la versión del formato de atributos), y la
-restauración se detiene. La regla para evitarlo: \textbf{el respaldo se genera
-con la misma versión que la base de destino}, o se restaura con la versión
-mayor y después se vuelve a respaldar. Si el destino es 16, el
-\codigo{pg\_dump} debe ser el de 16.
+El problema de restauración tiene una causa comprobada. El \codigo{pg\_dump}
+de la 18 escribe, junto a cada columna, una opción de estadísticas:
+\codigo{ALTER TABLE ... ALTER COLUMN ... SET (pg\_attver=115754992)}.
+\codigo{pg\_attver} \textbf{sí existe}: es un contador interno de atributos que
+la 18 guarda en el volcado. La 16 no lo conoce y la restauración se detiene con
+un error del tipo \textsf{unrecognized parameter <<pg\_attver>>}. No falta un
+objeto ni el respaldo está dañado: trae una sentencia que el destino no
+entiende.
 
-Si el colegio prefiere actualizar a 18, el orden es: respaldar, instalar 18,
-restaurar con \codigo{pg\_upgrade}, probar el portal y recién entonces retirar
-la 16.
+La forma de evitarlo es \codigo{pg\_dump -{}-no-statistics}, que no vuelca esas
+líneas (comprobado: cero apariciones). Hay dos cosas más que no se mezclan:
+el \codigo{pg\_dump} de la 16 \textbf{no puede volcar un servidor 18} (se
+detiene por diferencia de versión), y \codigo{pg\_upgrade} es \textbf{otro
+método}: actualiza el directorio de datos en el mismo equipo y no restaura un
+volcado. Se usa uno u otro, nunca los dos.
+
+Procedimiento si el destino es PostgreSQL 16:
+
+\begin{enumerate}[leftmargin=*,itemsep=0.2em]
+\item Genere el respaldo con el \codigo{pg\_dump} de la 18 y sin estadísticas:
+\begin{lstlisting}
+pg_dump -Fc --no-owner --no-privileges -f mpaz.dump
+\end{lstlisting}
+  El \codigo{pg\_dump} puede ser de la 18 aunque el destino sea la 16; lo que no
+  puede es ser de la 16 contra un servidor 18.
+\item Restaure:
+\begin{lstlisting}
+pg_restore -d mpaz --no-owner --no-privileges mpaz.dump
+\end{lstlisting}
+\item Ejecute \codigo{ANALYZE} y compare los conteos de tablas, llaves y
+disparadores con los de este documento.
+\end{enumerate}
+
+Si el colegio prefiere actualizar a 18, el orden es: respaldar, instalar la 18,
+restaurar el volcado con \codigo{pg\_restore}, probar el portal y recién
+entonces retirar la 16.
 
 \subsection{Respaldos}
 
 Respaldo y restauración probados el 17-11-2026 en copia local
-(\codigo{artifacts/respaldo/}): volcado \codigo{pg\_dump} restaurado en
-PostgreSQL local vía SQL plano (las sentencias \codigo{pg\_attver} no las
-reconoce la versión local). Falta respaldo programado, copia externa cifrada
-y prueba de restauración en el servidor.
+(\codigo{artifacts/respaldo/}). Para repetirlo contra una versión anterior hay
+que volcar con \codigo{-{}-no-statistics}, como se explicó arriba. Falta
+respaldo programado, copia externa cifrada y prueba de restauración en el
+servidor.
 
 Hay además una copia versionada de la estructura, sin datos ni claves:
 \codigo{database/\allowbreak esquema-completo/\allowbreak mpaz\_matricula-esquema.sql}, generada con

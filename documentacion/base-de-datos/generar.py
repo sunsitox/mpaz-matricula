@@ -82,6 +82,20 @@ def cod(texto):
     return r"\codigo{" + esc(texto) + "}"
 
 
+def cod_largo(texto):
+    """Código que puede partirse: permite un corte después de cada guion bajo.
+
+    Sin esto, las definiciones de índices y disparadores se salen del margen y
+    el texto se corta en el PDF.
+    """
+    escapado = esc(texto).replace(r"\_", r"\_\allowbreak{}")
+    # Puntos de corte en los separadores de una definición SQL: sin ellos, una
+    # regla o un índice largo se sale del margen y se corta en el PDF.
+    for marca in ("::", "(", ")", ","):
+        escapado = escapado.replace(marca, marca + r"\allowbreak{}")
+    return r"\codigo{" + escapado + "}"
+
+
 def tablas():
     filas = consultar(f"""
         SELECT c.relname, regexp_replace(coalesce(obj_description(c.oid, 'pg_class'), ''), '[\\n\\r]+', ' ', 'g')
@@ -224,7 +238,7 @@ def bloque_tablas(lista_tablas, cols, cons, idx, trg):
         for col, tipo, obligatorio, omision, comentario_col in por_tabla.get(nombre, []):
             detalle = []
             if omision:
-                detalle.append("por omisión " + cod(omision))
+                detalle.append("por omisión " + cod_largo(omision))
             if comentario_col:
                 detalle.append(esc(comentario_col))
             lineas.append(
@@ -239,19 +253,19 @@ def bloque_tablas(lista_tablas, cols, cons, idx, trg):
             for con_nombre, tipo, definicion in propias:
                 etiqueta = {"p": "Clave primaria", "f": "Llave foránea", "u": "Único",
                             "c": "Regla", "x": "Exclusión", "e": "Regla"}[tipo]
-                lineas.append(f"\\item \\textbf{{{etiqueta}}}: {cod(definicion)}")
+                lineas.append(f"\\item \\textbf{{{etiqueta}}}: {cod_largo(definicion)}")
             lineas.append(r"\end{itemize}")
 
         if indices_por.get(nombre):
             lineas.append(r"\begin{itemize}[leftmargin=*,itemsep=0.15em]")
             for nombre_indice, definicion in indices_por[nombre]:
-                lineas.append(f"\\item \\textbf{{Índice}} {esc(nombre_indice)}: {cod(definicion)}")
+                lineas.append(f"\\item \\textbf{{Índice}} {esc(nombre_indice)}: {cod_largo(definicion)}")
             lineas.append(r"\end{itemize}")
 
         if triggers_por.get(nombre):
             lineas.append(r"\begin{itemize}[leftmargin=*,itemsep=0.15em]")
             for nombre_trigger, definicion in triggers_por[nombre]:
-                lineas.append(f"\\item \\textbf{{Disparador}} {esc(nombre_trigger)}: {cod(definicion)}")
+                lineas.append(f"\\item \\textbf{{Disparador}} {esc(nombre_trigger)}: {cod_largo(definicion)}")
             lineas.append(r"\end{itemize}")
 
         lineas.append(r"\endgroup")
@@ -308,14 +322,19 @@ def bloque_programacion(funcs, trg, vis, n_secuencias):
 
     lineas.append(r"\subsection{Disparadores}")
     lineas.append("")
-    lineas.append(r"\begin{longtable}{@{}p{0.26\textwidth}p{0.26\textwidth}p{0.40\textwidth}@{}}")
+    lineas.append(f"El esquema tiene {len(trg)} disparadores. En Neon son 49 hasta que "
+                  "se aplique el paso 44, que agrega los tres de la configuración.")
+    lineas.append("")
+    lineas.append(r"\begingroup\footnotesize")
+    lineas.append(r"\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.45\textwidth}@{}}")
     lineas.append(r"\toprule")
     lineas.append(r"\textbf{Tabla} & \textbf{Disparador} & \textbf{Cuándo y qué ejecuta}\\")
     lineas.append(r"\midrule")
     for tabla, nombre, definicion in trg:
-        lineas.append(f"{esc(tabla)} & {esc(nombre)} & {cod(definicion)}\\\\")
+        lineas.append(f"{esc(tabla)} & {esc(nombre)} & {cod_largo(definicion)}\\\\")
     lineas.append(r"\bottomrule")
     lineas.append(r"\end{longtable}")
+    lineas.append(r"\endgroup")
     lineas.append("")
 
     lineas.append(r"\subsection{Vistas}")
@@ -323,10 +342,12 @@ def bloque_programacion(funcs, trg, vis, n_secuencias):
     for nombre, definicion in vis:
         lineas.append(r"\subsubsection{" + esc(nombre) + "}")
         lineas.append("")
-        lineas.append(r"\begin{verbatim}")
+        # breaklines y breakanywhere: el SQL de una vista ocupa una línea muy
+        # larga y, sin esto, se sale de la hoja y se pierde el final.
+        lineas.append(r"\begin{lstlisting}")
         for renglon in definicion.strip().splitlines():
             lineas.append(renglon.rstrip())
-        lineas.append(r"\end{verbatim}")
+        lineas.append(r"\end{lstlisting}")
         lineas.append("")
 
     lineas.append(r"\subsection{Secuencias}")

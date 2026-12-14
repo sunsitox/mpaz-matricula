@@ -8,13 +8,19 @@ cookie de 8 horas sin renovación deslizante, cookie
 ingreso y tras restablecimiento, antiforgery global y rate limiter de login
 (100 intentos/5 min por IP, con mensaje único para cuenta, clave y bloqueo;
 la ventana es amplia porque todo el colegio comparte la misma IP pública).
-El bloqueo de la cuenta es de 15 minutos tras 5 fallos, y cada intento
-fallido nuevo vuelve a fijarlo: quien insiste sigue bloqueado.
+
+\textbf{El bloqueo no se extiende.} A los 5 fallos la cuenta queda bloqueada
+15 minutos. Mientras sigue bloqueada, el portal comprueba el bloqueo
+\textbf{antes} de revisar la contraseña (\codigo{BloqueoCuenta}), así que un
+intento nuevo no cuenta ni alarga el plazo: quien conoce el correo no puede
+mantener la cuenta bloqueada para siempre. Administración TI puede
+desbloquearla antes y el cambio queda en Actividad.
 
 \textbf{Texto legal del acceso.} La pantalla menciona la Ley 21.719 desde el
 15-10-2027. La fecha es correcta: la Ley 21.855 (publicada el 23-11-2026)
 postergó la entrada en vigencia desde el 01-12-2026. El texto igual necesita
 revisión jurídica antes de esa fecha.
+
 El interruptor \codigo{Seguridad:ExigirInicioSesion} (propiedad
 \codigo{ModoRevision} en \codigo{AutorizacionPorPermiso}) solo puede apagarse
 en Development: en producción el arranque falla si se intenta. Las páginas
@@ -54,6 +60,17 @@ restablecimiento de contraseña y el desbloqueo. La pantalla \textbf{Actividad}
 los muestra con una frase en palabras («Restableció una contraseña», «Cerró un
 rol de una cuenta»), además de la fecha y el funcionario.
 
+\textbf{Administración TI no ve alumnos con su propio rol.} Si necesita
+revisar un caso concreto, se agrega temporalmente otro rol —el de menor acceso
+que sirva, por ejemplo Docente— y lo cierra al terminar. Ese cambio a sí misma
+queda con una frase propia en Actividad («Se agregó o cerró un rol a sí
+mismo»). Si el rol agregado abre salud, medicación o datos judiciales, se
+dejade además un aviso dirigido a Dirección en la misma pantalla, porque el
+portal no envía correos. Esa regla de rol se apoya en los permisos: ningún rol
+con acceso clínico o judicial se otorga sin dejar rastro, pero el aviso es
+visible solo para quien mire Actividad; falta un canal que interrumpa a
+Dirección en el momento.
+
 Dos cosas siguen pendientes y están en \path{DECISIONES-PENDIENTES.md}: el
 segundo factor para Administración TI y Dirección (Identity lo soporta, el
 portal todavía no lo pide) y la confirmación por una segunda persona al
@@ -77,11 +94,16 @@ se calcula como emisión más 30 días (ver el bloque de flujos).
 
 \subsection{Retención y conservación}
 
-La política \path{documentacion/proyecto/politica-retencion-datos.md} tiene 12 reglas (R1 a R12),
-poda manual una vez al año y sin borrado automático. Solo se poda el resumen
-técnico de alertas (\codigo{alerta\_revision}, 12 meses, paso 22); el
-expediente y la auditoría no se borran. Falta la firma de conocimiento del
-sostenedor y la designación de quién hace la poda.
+La política \path{documentacion/proyecto/politica-retencion-datos.md} tiene 12
+reglas (R1 a R12), poda manual una vez al año y sin borrado automático. Los
+plazos son estos: el expediente se guarda la matrícula vigente más cinco años
+desde el egreso o el retiro (R1); la auditoría (\codigo{registros\_acceso} y
+\codigo{historial\_cambios}) y el resumen técnico de alertas
+(\codigo{alerta\_revision}, paso 22) se podan a los 12 meses (R8 y R9); la
+constancia académica y los folios emitidos se conservan siempre (R6 y R7). No
+hay borrado automático: la poda se hace a mano, una vez al año, con respaldo
+previo y acta. Falta la firma de conocimiento del sostenedor y la designación
+de quién hace la poda.
 
 \subsection{Medidas parciales (estado al 14-12-2026)}
 

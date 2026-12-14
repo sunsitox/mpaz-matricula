@@ -46,7 +46,14 @@ cinco casos de prueba.
 
 Carga PDF/JPG/PNG hasta 15 MB con validación de extensión y firma real,
 hash SHA-256 y almacenamiento fuera de \codigo{wwwroot}. Cada requisito se
-marca recibido/no aplica/pendiente sin bloquear la matrícula. El escaneo de
+marca recibido/no aplica/pendiente sin bloquear la matrícula.
+
+\codigo{documento.estado\_analisis} admite tres valores
+(\codigo{PENDIENTE}, \codigo{LIMPIO}, \codigo{RECHAZADO}), pero \textbf{el
+portal no tiene antivirus}: comprueba que el archivo sea del tipo declarado y
+lo deja en \codigo{PENDIENTE}. Ninguna parte del código lo mueve a
+\codigo{LIMPIO}. La pregunta de instalar un antivirus está en
+\path{DECISIONES-PENDIENTES.md}, punto 12. El escaneo de
 la ficha firmada se guarda como documento \codigo{FICHA\_FIRMADA};
 \codigo{AlumnosController.ValidarDocumentacion} registra ubicación del
 original, validador y observación.
@@ -90,6 +97,23 @@ lo usa. La columna
 campo \codigo{AutorizaParacetamol} (paso 6 del asistente) y en
 \codigo{datos\_snapshot}; la orden médica real va en la prescripción.
 
+\textbf{Quién carga la orden y qué queda registrado.} Hoy la carga una persona
+con acceso directo a la base, a mano o con un script; no hay pantalla. Para que
+la fila quede \codigo{VIGENTE}, la restricción exige \codigo{validada\_por} y
+\codigo{validada\_en}, así que \textbf{quien inserta fija también esa
+«validación»}: no hay un segundo paso que la revise. Y si la carga se hace
+fuera de la aplicación no se ejecuta \codigo{SET LOCAL app.funcionario\_id},
+por lo que la fila de \codigo{historial\_cambios} guarda la fecha y los valores
+pero \textbf{no identifica al funcionario} que la cargó. Las escrituras del
+portal sí lo identifican, porque todas pasan por \codigo{EscrituraAuditada}.
+
+\textbf{Propuesta, sin implementar.} Hay dos caminos y el colegio debe elegir
+uno: un script \codigo{cargar-prescripcion.sql} que reciba el correo del
+funcionario y ejecute \codigo{SET LOCAL app.funcionario\_id} en la misma
+transacción, o una pantalla de carga con el permiso
+\codigo{MEDICACION:VALIDAR}. Ninguno se construyó: quién carga y quién valida
+es una decisión del colegio (\path{DECISIONES-PENDIENTES.md}, punto 3).
+
 Cada corrección de una atención conserva la versión previa: solo el TENS
 activo que la registró puede corregirla, y la corrección queda enlazada al
 registro original (paso 42).
@@ -106,7 +130,12 @@ Inspectoría y Dirección, por regla de rol.
 
 ADMIN\_TI crea, activa, desactiva, cierra rol, restablece contraseña (clave
 temporal de un solo uso con cierre de sesiones) y desbloquea cuentas desde
-\codigo{FuncionariosController}. No tiene acceso al expediente de alumnos.
+\codigo{FuncionariosController}. No ve datos de alumnos con su propio rol: si
+necesita revisar un caso, se agrega temporalmente otro rol y lo cierra al
+terminar. Ese cambio a sí mismo deja una frase propia en Actividad, y si el rol
+agregado abre salud, medicación o datos judiciales deja además un aviso para
+Dirección en la misma pantalla (el portal no envía correos). El detalle está en
+el bloque de seguridad.
 
 \clearpage
 \subsection{Diagramas de los procesos}

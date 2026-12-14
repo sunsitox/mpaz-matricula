@@ -27,7 +27,7 @@ presentaciones) y las fuentes sueltas en `diagramas/fuentes/*.mmd`.
 | Módulos | Matrícula, expediente, documentos, salud/PIE, autorizaciones, medicación TENS, certificados, reportes, alertas, funcionarios, configuración |
 | Base de datos | PostgreSQL, un esquema `mpaz_matricula` con 46 tablas, incluidas las de Identity (`AspNet*`) |
 | Documentos | PDF generados en el servidor (QuestPDF) con folio y QR |
-| Pruebas | 275 pruebas xUnit y un plan manual con checklist por módulo |
+| Pruebas | 297 pruebas xUnit y un plan manual con checklist por módulo |
 | Despliegue | Servicio systemd detrás de Cloudflare Tunnel; alternativa Docker Compose |
 
 Tres decisiones explican casi todo el diseño:
@@ -100,8 +100,10 @@ flowchart LR
 **Lectura del diagrama.** Secretaría concentra el trabajo: crea la ficha, la
 formaliza, sube documentos y emite certificados. Dirección valida y firma.
 Inspectoría y UTP editan lo suyo (retiros, reportes). PIE, Convivencia y Docente
-solo leen. TENS registra dosis. Administración TI no ve alumnos: administra
-cuentas y el año escolar.
+solo leen. TENS registra dosis. Administración TI administra cuentas y no ve
+datos de estudiantes con su propio rol: si necesita revisar un caso, se agrega
+temporalmente otro rol y lo cierra al terminar, y el cambio queda en Actividad.
+El año escolar lo configuran Secretaría y Dirección, no TI.
 
 **Casos de uso y su documento de origen:**
 
@@ -165,7 +167,7 @@ flowchart TB
 | `MarcelaPaz.Web` | Controladores, vistas, servicios de aplicación, seguridad, PDF de presentación | SQL directo ni reglas de persistencia |
 | `MarcelaPaz.Domain` | Entidades, enums, identificadores chilenos, validadores puros | Dependencias de EF o ASP.NET |
 | `MarcelaPaz.Infrastructure` | DbContext, Identity, OpenIddict, QuestPDF, elección de conexión | Lógica de pantalla |
-| `MarcelaPaz.Tests` | 275 pruebas xUnit | Código de producción |
+| `MarcelaPaz.Tests` | 297 pruebas xUnit | Código de producción |
 
 **Controladores y su responsabilidad:**
 
@@ -373,7 +375,7 @@ Responde **cómo se organiza el trabajo y qué se puede cambiar sin romper**.
 <!-- diagrama: 07-desarrollo -->
 ```mermaid
 flowchart TB
-    TST["MarcelaPaz.Tests<br/>275 pruebas xUnit"] -.->|"referencia"| WEB
+    TST["MarcelaPaz.Tests<br/>297 pruebas xUnit"] -.->|"referencia"| WEB
     WEB["MarcelaPaz.Web<br/>MVC + Razor"] --> INF["MarcelaPaz.Infrastructure<br/>EF Core, Identity, OpenIddict, PDF"]
     INF --> DOM["MarcelaPaz.Domain<br/>entidades, RUN/IPE/IPA, reglas"]
     INF --> PKG["Paquetes: Npgsql, QuestPDF,<br/>QRCoder, OpenIddict, Serilog"]
@@ -582,7 +584,7 @@ erDiagram
     }
     ROL_PERMISO {
         int rol_id PK
-        varchar area PK "11 areas"
+        varchar area PK "13 areas"
         varchar accion PK "6 acciones"
     }
     REGISTROS_ACCESO {
@@ -791,7 +793,7 @@ Cuando el colegio apruebe los puntos 1 a 4, en el portal quedaría:
 ```mermaid
 flowchart TB
     DEV["Cambio en el código"] --> BUILD["dotnet build -c Release"]
-    BUILD --> TEST["dotnet test<br/>275 pruebas"]
+    BUILD --> TEST["dotnet test<br/>297 pruebas"]
     TEST -->|"falla"| DEV
     TEST -->|"pasa"| REL["Publicación<br/>deploy/build-release.sh"]
     REL --> SVC["systemd: reiniciar servicio"]
@@ -928,9 +930,8 @@ remite a las notas.
 
 - **PIE e Inspectoría:** el portal oculta a Inspectoría el apartado de PIE y el
   de salud, aunque la tabla conserve la fila `PIE:LEER`.
-- **UTP y PIE:** en la base, UTP no tiene la fila `PIE:LEER`; el manual ya no
-  promete que UTP lea el programa de integración. Si el colegio lo confirma,
-  hay que cargar el permiso.
+- **UTP y PIE:** UTP sí tiene la fila `PIE:LEER` en la base y el portal le
+  muestra el apartado. La ocultación por rol afecta solo a Inspectoría.
 - **Medicación:** TENS tiene `MEDICACION:VALIDAR`, pero ninguna pantalla lo usa:
   el portal no crea ni valida órdenes médicas.
 - **Situación familiar:** la ven UTP, Convivencia, PIE, Inspectoría y Dirección.
@@ -1001,8 +1002,12 @@ código y con la base. Lo que sigue pendiente está en
   correo, `funcionario.correo` se actualiza; la cuenta de Identity se busca
   primero por `sso_sujeto`, así que el enlace no se rompe. El esquema
   `mpaz_auth` guarda solo el emisor SSO (OpenIddict) y la tabla `persona`.
-- **Conteos.** 46 tablas y 49 disparadores en `mpaz_matricula` (el documento
-  decía 45 disparadores), 13 áreas de permiso y 107 filas en `rol_permiso`.
+- **Conteos.** 46 tablas, 3 vistas, 36 secuencias, 82 llaves foráneas y
+  49 disparadores en `mpaz_matricula` **sin** el paso 44; con el paso 44 son
+  52. Son 13 áreas de permiso y 107 filas en `rol_permiso`.
+- **Paso 44.** Audita `rol`, `rol_permiso` y `anio_escolar`. Existe en el
+  repositorio y **no está aplicado** en Neon ni en el servidor: el documento de
+  base de datos se regeneró sobre una copia con el paso aplicado.
   Los comandos para recontar están en el bloque de base de datos.
 - **Folios de ficha sin fila.** El folio se reserva al cerrar el paso 8; si el
   guardado falla, el número queda usado sin documento. Son 12 casos. El

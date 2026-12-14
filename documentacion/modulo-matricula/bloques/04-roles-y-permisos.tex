@@ -15,6 +15,7 @@ Los números de esta sección no se escriben a mano: salen de la base. Para
 volver a contarlos:
 
 \begin{quote}\small
+\codigo{select count(*) from rol\_permiso;}\\
 \codigo{select count(distinct area) from rol\_permiso;}\\
 \codigo{select r.codigo, p.area, p.accion from rol\_permiso p}\\
 \codigo{join rol r on r.id = p.rol\_id order by 1, 2, 3;}
@@ -37,13 +38,13 @@ DIRECCION & General L V X; Familia L; Retiro L; Salud L C E; PIE L;
   Judicial L; Autorizaciones L V; Medicación L; Documentos L V X;
   Situación familiar L; Auditoría L; Egreso L C E X.\\
 INSPECTORIA & General L E; Familia L E; Retiro L; PIE L; Autorizaciones L;
-  Documentos L; Egreso L C E X.\\
+  Documentos L; Auditoría L; Egreso L C E X.\\
 EQUIPO\_PIE & General L; Familia L; Salud L; PIE L; Documentos L.\\
-UTP & General L X; Familia L; Retiro L C E; Salud L C E; Judicial L;
+UTP & General L X; Familia L; Retiro L C E; Salud L C E; PIE L; Judicial L;
   Autorizaciones L; Medicación L; Documentos L X; Situación familiar
-  L C E.\\
+  L C E; Auditoría L.\\
 CONVIVENCIA & General L; Familia L; Retiro L C E; Autorizaciones L;
-  Documentos L; Situación familiar L C E.\\
+  Documentos L; Situación familiar L C E; Auditoría L.\\
 TENS & General L; Familia L; Salud L V; Medicación L C V A;
   Documentos L.\\
 DOCENTE & General L.\\
@@ -51,11 +52,12 @@ ADMIN\_TI & Administración L A; Auditoría L.\\
 \bottomrule
 \end{longtable}
 
-\nota{Inspectoría tiene cargada la fila \codigo{PIE:LEER}, pero el portal le
-oculta esa sección por regla de rol (\codigo{AccesoSecciones}). Lo mismo pasa
-con \codigo{AUDITORIA:LEER}: Inspectoría, UTP y Convivencia tienen la fila,
-pero la sección Actividad se oculta a esos tres roles. La tabla de permisos
-no reemplaza esas reglas: se aplican las dos cosas.}
+\nota{La tabla suma exactamente las 107 filas de la base. Inspectoría tiene
+cargada \codigo{PIE:LEER}, pero el portal le oculta esa sección por regla de
+rol (\codigo{AccesoSecciones}). Lo mismo pasa con \codigo{AUDITORIA:LEER}:
+Inspectoría, UTP y Convivencia tienen la fila, pero la sección Actividad se
+oculta a esos tres roles. La tabla de permisos no reemplaza esas reglas: se
+aplican las dos cosas.}
 
 \subsection{Quién ve el apartado médico y el judicial}
 
@@ -76,12 +78,11 @@ DOCENTE & — & — & —\\
 \bottomrule
 \end{longtable}
 
-\nota{Dos filas de esta tabla todavía no se reflejan en la base:
-\codigo{PIE:LEER} para UTP (hoy UTP no tiene esa fila, aunque el manual diga
-que lee todo) y \codigo{MEDICACION:VALIDAR} para TENS, que existe como
-permiso pero no tiene ninguna pantalla que lo use: el portal no valida
-prescripciones. Las dos cosas están en
-\path{DECISIONES-PENDIENTES.md} para que el colegio las resuelva.}
+\nota{La base ya tiene \codigo{PIE:LEER} para UTP. Queda una fila sin uso:
+\codigo{MEDICACION:VALIDAR} para TENS existe como permiso, pero ninguna
+pantalla lo usa porque el portal no valida prescripciones. Está en
+\path{DECISIONES-PENDIENTES.md} para que el colegio decida quién carga y
+valida la orden médica.}
 
 \nota{El colegio confirmó la matriz del área de matrícula el 26-11-2026 y el
 reparto de salud, medicación y judicial el 10-12-2026. Falta cargar esa

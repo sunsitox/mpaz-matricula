@@ -4,6 +4,9 @@
 
 Dirección lee todas las áreas, valida las matrículas y exporta. No crea ni
 edita matrículas: eso es de Secretaría (sección~\ref{sec:secretaria}).
+\textbf{Sí puede crear y editar los datos de salud} de la ficha, aunque quien
+los completa habitualmente es Secretaría. El libro de medicación (Enfermería)
+no lo ve: ese panel es de TENS y de UTP.
 
 Dirección también \textbf{registra, corrige y anula el egreso de 8º básico} y
 puede emitir la constancia de egreso, igual que Secretaría
@@ -26,27 +29,38 @@ con folio único y código de verificación. Solo se emiten con matrícula
 firmada, confirmada o validada; la Dirección firma el documento impreso con
 el cargo. El detalle está en la sección~\ref{sec:certificados}.
 
-\subsubsection{Año escolar}\label{sec:direccion-anio}
+\subsection{El año escolar}\label{sec:anio-escolar}
 
-Secretaría y Dirección configuran el año escolar de matrícula en
-\textbf{Configuración} (sección~\ref{sec:anio-escolar}): agregan el año con
-sus fechas y activan el que abre el proceso. El portal trabaja siempre con el
-año marcado como activo.
+El año de matrícula \textbf{no se calcula con el calendario}: se configura, y
+lo hacen \textbf{Secretaría y Dirección}, no Administración TI.
+
+\captura{14-anio-escolar}{0.95}{Configuración del año escolar con matrícula activa y su periodo.}
+
+\begin{enumerate}[leftmargin=*,itemsep=0.2em]
+\item Entre a \textbf{Configuración}. Si su rol no la incluye, el menú no la
+  muestra y la dirección directa se rechaza.
+\item Pulse \textbf{+ Agregar año}, arriba de la tabla: se abre una ventana
+  con el año y las fechas de inicio y de término. Complétela y pulse
+  \textbf{Registrar año}; la ventana se cierra y el año aparece en la tabla.
+\item Active el año nuevo cuando el colegio abra el proceso. El portal trabaja
+  siempre con el año marcado como activo.
+\end{enumerate}
 
 \subsection{Inspectoría}\label{sec:inspectoria}
 
 \captura{27-inspectoria-sin-salud}{0.95}{Inspectoría en la pestaña Salud: el portal avisa que su rol no la incluye.}
 
-Inspectoría lee los datos del estudiante, la familia, el PIE, las
-autorizaciones, los documentos y las notas de retiro, y puede editar los
-datos del estudiante (nombre, dirección, datos de contacto). No crea ni
-valida matrículas.
+Inspectoría lee los datos del estudiante, la familia, las autorizaciones, los
+documentos y las notas de retiro, y puede editar los datos del estudiante
+(nombre, dirección, datos de contacto). No crea ni valida matrículas.
 
 \begin{itemize}[leftmargin=*,itemsep=0.2em]
 \item Para corregir un dato personal, abra la ficha y use
   \textbf{Corregir ficha}, indicando el motivo.
-\item \textbf{No ve la pestaña Salud, el libro de medicación ni el apartado
-  judicial.} Si los necesita, pídalos a Dirección o a UTP.
+\item \textbf{No ve la pestaña Salud, la de PIE, el libro de medicación ni el
+  apartado judicial.} La tabla de permisos conserva lectura de PIE para
+  Inspectoría, pero el portal le oculta la sección: si la necesita, pídala a
+  Dirección o a UTP.
 \item Las notas de retiro las escriben UTP y Convivencia; Inspectoría y
   Dirección las leen.
 \item Inspectoría registra, corrige y anula el egreso. También abre el

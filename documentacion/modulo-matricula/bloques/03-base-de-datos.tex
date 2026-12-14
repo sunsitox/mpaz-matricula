@@ -4,21 +4,25 @@ Motor PostgreSQL. La base principal es \codigo{mpaz} en Neon (Ohio): el portal
 desplegado escribe ahí y así sigue desde el 10-12-2026. El desarrollo usa un
 clúster PostgreSQL 18 propio en \codigo{127.0.0.1:5433} con base
 \codigo{mpaz\_matricula}, que no toca el servicio del puerto 5432. El servidor
-del colegio tiene PostgreSQL 16 y le faltan los pasos 32 a 43. El portal usa
+del colegio tiene PostgreSQL 16 y le faltan los pasos 32 a 44. El portal usa
 doble camino de conexión (endpoint del servicio web y conexión directa) con
 comprobación \codigo{SELECT 1} al arrancar (\codigo{ConexionBaseDatos.cs}).
 
 Todos los objetos del portal viven en el esquema \codigo{mpaz\_matricula}
 con \codigo{Search Path=\allowbreak mpaz\_matricula,\allowbreak public}; la extensión
-\codigo{pg\_trgm} es compartida en \codigo{public}. El esquema
-Las tablas de Identity (\codigo{AspNetUsers}, \codigo{AspNetRoles} y sus seis
-tablas asociadas) viven en \codigo{mpaz\_matricula}, junto a
-\codigo{funcionario}: es lo que hace posible enlazar la cuenta con la persona
-(ver el bloque de módulos adicionales). El esquema \codigo{mpaz\_auth} guarda
-solo el emisor de inicio de sesión único (cuatro tablas \codigo{OpenIddict*})
- y la tabla \codigo{persona}, que es el contrato de identidad neutral para los
-demás sistemas. \codigo{mpaz\_asistencia} reserva el módulo de asistencia
-(MAT-15, sin flujo de datos aún).
+\codigo{pg\_trgm} es compartida en \codigo{public}. Las \textbf{siete tablas
+de Identity} (\codigo{AspNetUsers}, \codigo{AspNetRoles} y las cinco asociadas:
+\codigo{AspNetUserRoles}, \codigo{AspNetUserClaims}, \codigo{AspNetRoleClaims},
+\codigo{AspNetUserLogins} y \codigo{AspNetUserTokens}) viven en
+\codigo{mpaz\_matricula}, junto a \codigo{funcionario}: es lo que hace posible
+enlazar la cuenta con la persona. El esquema \codigo{mpaz\_auth} guarda solo el
+emisor de inicio de sesión único (cuatro tablas \codigo{OpenIddict*}); la tabla
+\codigo{credencial} que describe el diseño de ese módulo \textbf{no existe
+todavía}: está vacía a propósito y las claves siguen en
+\codigo{AspNetUsers}. El esquema \codigo{mpaz\_web} es la base del sitio
+anterior (Django, 24 tablas y una vista) y el portal la escribe a través de un
+disparador, como se explica más abajo. \codigo{mpaz\_asistencia} reserva el
+módulo de asistencia (MAT-15, sin flujo de datos aún).
 
 \subsection{Instalación}
 
@@ -48,7 +52,7 @@ el aplicador \codigo{database/aplicar.sh} con los pasos numerados de
 \codigo{12--13} & Vista de alertas de vencimiento y tabla \codigo{alerta\_revision}\\
 \codigo{14} & Roles SECRETARIA/DIRECCION/INSPECTORIA/PIE (decisión del colegio del 18-11-2026)\\
 \codigo{15} & Roles UTP/CONVIVENCIA y TENS completo\\
-\codigo{16} & Salida al baño con columna propia (MAT-05)\\
+\codigo{16} & Salida al baño con columna propia (MAT-03)\\
 \codigo{17} & Notas de retiro y fichas médicas del personal\\
 \codigo{18} & Curso único de parvularia (pre-kínder y kínder juntos)\\
 \codigo{19} & \codigo{AUDITORIA:LEER} para Dirección e Inspectoría\\
@@ -78,12 +82,19 @@ el aplicador \codigo{database/aplicar.sh} con los pasos numerados de
 
 \subsection{Revisión del esquema}
 
-El esquema en uso tiene 46 tablas, ninguna sin clave primaria, 81 llaves
-foráneas, 73 reglas de negocio y 49 disparadores. El paso 36 agregó 47
-índices a llaves foráneas y el paso 37 auditó cuatro tablas sensibles
-(ficha médica del personal, nota de retiro, situación familiar y certificado
-emitido). El paso 44 auditó las tres tablas de configuración que faltaban
-(roles, matriz de permisos y año escolar).
+El esquema en uso tiene 46 tablas, ninguna sin clave primaria, 82 llaves
+foráneas, 73 reglas de negocio, 36 secuencias, 3 vistas y \textbf{49
+disparadores}. El paso 36 agregó 47 índices a llaves foráneas y el paso 37
+auditó cuatro tablas sensibles (ficha médica del personal, nota de retiro,
+situación familiar y certificado emitido).
+
+El paso 44 existe y audita las tres tablas de configuración que faltaban
+(roles, matriz de permisos y año escolar), pero \textbf{todavía no está
+aplicado en Neon ni en el servidor del colegio}: la consulta de abajo devuelve
+49 hoy y devolverá 52 cuando una persona lo aplique con respaldo previo. El
+documento de base de datos se regeneró sobre una copia con el paso 44
+ aplicado, por eso allí la cifra es 52; el detalle de la diferencia está en el
+bloque de pendientes.
 
 Estos números no se escriben a mano. Para volver a contarlos:
 
@@ -91,7 +102,9 @@ Estos números no se escriben a mano. Para volver a contarlos:
 \codigo{select count(*) from pg\_tables where schemaname = 'mpaz\_matricula';}\\
 \codigo{select count(*) from pg\_trigger t join pg\_class c on c.oid = t.tgrelid}\\
 \codigo{join pg\_namespace n on n.oid = c.relnamespace}\\
-\codigo{where n.nspname = 'mpaz\_matricula' and not t.tgisinternal;}
+\codigo{where n.nspname = 'mpaz\_matricula' and not t.tgisinternal;}\\
+\codigo{select count(*) from pg\_sequences where schemaname = 'mpaz\_matricula';}\\
+\codigo{select count(*) from pg\_views where schemaname = 'mpaz\_matricula';}
 \end{quote}
 
 \nota{El rol \codigo{mpaz\_app} no puede UPDATE/DELETE en las tablas de solo
@@ -130,6 +143,31 @@ columnas, restricciones, índices y disparadores— está en
   \codigo{alerta\_revision} y \codigo{folio\_secuencia}.
 \end{itemize}
 
+
+\subsection{El esquema del sitio anterior: \codigo{mpaz\_web}}
+
+\codigo{mpaz\_web} es la base del portal anterior del colegio (Django):
+24 tablas y la vista \codigo{vw\_estudiantes\_unificados}, con datos propios
+(283 estudiantes y 296 usuarios al 14-12-2026). No es parte del modelo del
+portal de matrícula y ningún controlador la consulta, pero \textbf{sí se
+escribe desde aquí}, y conviene saberlo antes de tocarla.
+
+El disparador \codigo{trg\_sync\_matricula\_estudiante}, sobre
+\codigo{matricula\_anual}, llama a
+\codigo{mpaz\_web.fn\_sync\_matricula\_estudiante()}. La función copia el
+alumno a \codigo{core\_estudiante} y, cuando la tabla lo exige, crea también
+su fila en \codigo{core\_usuario}, para que el sitio anterior siga
+mostrándolo. Traduce el curso con \codigo{core\_curso.matricula\_curso\_id};
+si el curso no tiene equivalencia, o la matrícula no tiene estudiante o
+curso, no hace nada. Si falla, deja un aviso
+(\codigo{RAISE WARNING}) y devuelve la fila: \textbf{nunca bloquea una
+matrícula}.
+
+Quién lo usa: el sitio web anterior, que sigue en línea y lee esas tablas.
+Por qué existe: durante la transición los dos sistemas conviven y no se
+quiso mantener dos cargas de alumnos. Cuando el sitio anterior se retire, el
+disparador y la función se eliminan juntos; hasta entonces, cualquier cambio
+de modelo en \codigo{matricula\_anual} debe revisar esta copia.
 
 \subsection{Diagramas de datos}
 

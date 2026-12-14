@@ -14,6 +14,12 @@
 \usepackage{enumitem}
 \usepackage{fancyhdr}
 \usepackage{graphicx}
+% listings parte las líneas largas del SQL de las vistas; sin eso se salen de
+% la hoja y se pierde el final.
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,breakatwhitespace=false,
+  columns=fullflexible,keepspaces=true,showstringspaces=false,frame=none,
+  xleftmargin=0pt,aboveskip=0.4em,belowskip=0.4em}
 \usepackage{xcolor}
 \usepackage{titlesec}
 \usepackage{hyperref}
@@ -49,6 +55,9 @@
 \setlength{\parskip}{0.5em}
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{2em}
+% El catálogo tiene firmas y definiciones de índice muy largas: con \sloppy
+% se reparte el espacio entre palabras en vez de cortar el texto.
+\sloppy
 \renewcommand{\arraystretch}{1.15}
 
 \newcommand{\codigo}[1]{\texttt{\color{mpazAzul}#1}}
@@ -73,7 +82,7 @@
 {\color{mpazDorado}\rule{0.3\textwidth}{1.2pt}}\par
 \vspace{0.8em}
 Escuela MPAZ\par
-10 de diciembre de 2026\par
+Versión con el paso 44 · 14 de diciembre de 2026\par
 \end{center}
 \newpage
 \tableofcontents

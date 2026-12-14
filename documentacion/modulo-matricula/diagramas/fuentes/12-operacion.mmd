@@ -1,6 +1,6 @@
 flowchart TB
     DEV["Cambio en el código"] --> BUILD["dotnet build -c Release"]
-    BUILD --> TEST["dotnet test<br/>275 pruebas"]
+    BUILD --> TEST["dotnet test<br/>297 pruebas"]
     TEST -->|"falla"| DEV
     TEST -->|"pasa"| REL["Publicación<br/>deploy/build-release.sh"]
     REL --> SVC["systemd: reiniciar servicio"]

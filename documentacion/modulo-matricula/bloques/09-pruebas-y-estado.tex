@@ -6,10 +6,12 @@ Proyecto \codigo{mpaz-matricula/tests} (xUnit): RUN/IPE/IPA y duplicados,
 validaciones del formulario, cierre de ficha y transiciones de estado,
 formatos y firma real de archivos, alertas MAT-17, reportes CSV, anulación,
 niveles de curso, conexión viva, egreso de 8º, constancia y la firma tras
-corregir una ficha, las iniciales de la validación pública y la frase de la
-pantalla Actividad. Última corrida registrada: \textbf{275 de 275 casos
+corregir una ficha, las iniciales de la validación pública, la frase de la
+pantalla Actividad, el filtro del PDF por rol, el bloqueo que no se extiende y
+el aviso de rol sensible. Última corrida registrada: \textbf{297 de 297 casos
 superados} (14-12-2026), sin fallos ni omitidos, con compilación Release sin
-errores ni advertencias. El script
+errores ni advertencias. La cifra sale de
+\codigo{dotnet test MarcelaPaz.Matriculas.slnx -c Release}. El script
 \codigo{scripts/pruebas-automatizadas.bat} corre además el JavaScript y el
 plan manual con su checklist por módulo.
 
@@ -76,7 +78,7 @@ Neon y contra la base local:
 \textbf{Medición} & \textbf{Neon (Ohio)} & \textbf{Base local} & \textbf{Nota}\\
 \midrule
 \codigo{SELECT 1} en sesión & 148 ms & 0,2 ms & puro viaje a Ohio\\
-Listado de 275 matrículas & 149 ms & 4,5 ms & una consulta\\
+Listado completo de matrículas & 149 ms & 4,5 ms & una consulta\\
 Ficha del alumno & 2,86 s & — & 19 consultas seguidas\\
 Panel & 2,7 ms & — & sin consultas\\
 \bottomrule

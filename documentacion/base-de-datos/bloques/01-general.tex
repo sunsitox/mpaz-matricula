@@ -17,18 +17,36 @@ conjunto es la de esta sección.
 \textbf{Ambiente} & \textbf{Qué usa}\\
 \midrule
 Producción & Neon, base \codigo{mpaz} (Ohio). Es la base principal desde el
-  14-12-2026. El portal desplegado en \codigo{matricula.empaz.cl} escribe
+  10-12-2026. El portal desplegado en \codigo{matricula.empaz.cl} escribe
   ahí.\\
 Desarrollo & Clúster PostgreSQL 18 propio en \codigo{127.0.0.1:5433}, base
   \codigo{mpaz\_matricula}. Se levanta con \codigo{database/aplicar.sh} y no
   toca el servicio del puerto 5432.\\
 Servidor del colegio & PostgreSQL 16 con base \codigo{mpaz\_matricula}. Le
-  faltan los pasos 32 a 43 del esquema.\\
+  faltan los pasos 32 a 44 del esquema.\\
 \bottomrule
 \end{longtable}
 
 La copia versionada de la estructura, sin datos ni claves, está en
 \path{mpaz-matricula/database/esquema-completo/mpaz_matricula-esquema.sql}.
+
+\subsection{Cuánto tiene el esquema}
+
+\begin{longtable}{@{}p{0.40\textwidth}p{0.18\textwidth}p{0.34\textwidth}@{}}
+\toprule
+\textbf{Objeto} & \textbf{Cantidad} & \textbf{Cómo se cuenta}\\
+\midrule
+Tablas & 46 & \codigo{pg\_tables} del esquema\\
+Vistas & 3 & \codigo{pg\_views} del esquema\\
+Secuencias & 36 & \codigo{pg\_sequences} del esquema\\
+Llaves foráneas & 82 & \codigo{pg\_constraint} tipo \codigo{f}\\
+Disparadores & 52 & \codigo{pg\_trigger}, sin los internos\\
+\bottomrule
+\end{longtable}
+
+Los 52 disparadores incluyen los tres del paso 44. En Neon, sin ese paso, son
+49. Las mismas cifras están en la documentación técnica, con la consulta para
+volver a contarlas.
 
 \subsection{Los esquemas de la base}
 
@@ -36,8 +54,12 @@ La copia versionada de la estructura, sin datos ni claves, está en
 \item \codigo{mpaz\_matricula}: el portal. Es el esquema de este documento.
 \item \codigo{public}: la extensión \codigo{pg\_trgm}, que da la búsqueda por
   similitud de nombres.
-\item \codigo{mpaz\_auth}: identidad neutral del colegio (persona, credencial
-  y OpenIddict). No pertenece a este documento.
+\item \codigo{mpaz\_auth}: emisor de inicio de sesión único (cuatro tablas
+  \codigo{OpenIddict*}). Las tablas \codigo{persona} y \codigo{credencial}
+  del diseño \textbf{no están creadas}. No pertenece a este documento.
+\item \codigo{mpaz\_web}: base del sitio anterior (Django). No pertenece a este
+  documento, pero el disparador \codigo{trg\_sync\_matricula\_estudiante}
+  escribe en ella desde \codigo{matricula\_anual}.
 \item \codigo{mpaz\_asistencia}: semilla del módulo de asistencia, sin datos
   del portal.
 \end{itemize}
@@ -55,8 +77,15 @@ Una base nueva se arma en tres partes, en orden, desde
 
 Una base que ya existe se actualiza con los pasos numerados de
 \path{database/modulos/matricula/pasos/}, que aplica
-\codigo{database/aplicar.sh}. El último es el \codigo{43}. Cada paso explica
+\codigo{database/aplicar.sh}. El último es el \codigo{44}. Cada paso explica
 arriba qué cambia y termina con una consulta de verificación.
+
+\nota{Este documento se regeneró sobre una copia de la base con el paso
+\codigo{44} aplicado, para que el disparador de auditoría de \codigo{rol},
+\codigo{rol\_permiso} y \codigo{anio\_escolar} aparezca descrito. En Neon ese
+paso todavía \textbf{no} está aplicado: hoy tiene 49 disparadores y esta
+versión describe 52. La diferencia se cierra cuando una persona aplique el
+paso con respaldo previo.}
 
 \subsection{Convenciones}
 

@@ -6,6 +6,23 @@ Pantalla \codigo{/FichasMedicas}, reservada a UTP y Dirección, con tablas y
 auditoría propias (pasos 25 y 26). Registra la ficha médica de funcionarios y
 deja cada cambio en el historial. No forma parte del expediente del alumno.
 
+\subsection{Cómo se enlaza una cuenta con el funcionario}
+
+\codigo{funcionario.sso\_sujeto} guarda el \codigo{Id} de
+\codigo{AspNetUsers}. En cada inicio de sesión el portal busca al funcionario
+por su correo y \codigo{CuentasFuncionario.AsegurarAsync} resuelve la cuenta
+por \codigo{sso\_sujeto}; si ese id ya no existe, la busca por correo y vuelve
+a enlazar. Por eso una cuenta borrada y recreada se repara sola al entrar.
+
+El correo vive en dos lugares: \codigo{funcionario.correo} (lo que el portal
+muestra y busca) y \codigo{AspNetUsers.Email/UserName} (lo que usa Identity).
+\textbf{No hay pantalla para cambiarlo}. Si cambia solo en
+\codigo{funcionario}, la persona entra con el correo nuevo, porque el portal la
+encuentra ahí y usa la cuenta enlazada, pero Identity conserva el viejo como
+nombre de usuario y el restablecimiento sigue funcionando por
+\codigo{sso\_sujeto}. Lo correcto es cambiar los dos en la misma ventana de
+mantenimiento, y volver a probar el acceso y el restablecimiento.
+
 \subsection{Módulo Auth: identidad neutral}
 
 Esquema neutral de identidad del colegio (\codigo{mpaz\_auth}): no pertenece
@@ -18,25 +35,31 @@ el contrato que todos leen y ninguno edita directamente. Definido en
 \toprule
 \textbf{Tabla} & \textbf{Contenido}\\
 \midrule
-\codigo{persona} & Una fila por persona: \codigo{id} UUID (= el
-  \codigo{sub} de los tokens SSO, se conserva aunque cambie el correo),
-  \codigo{correo} único (índice case-insensitive), \codigo{nombre},
-  \codigo{activo}. Sembrada desde \codigo{funcionario} con
-  \codigo{datos-prueba/10-siembra-persona.sql} (solo desarrollo).\\
-\codigo{credencial} & Reservada para fase 2 (mudar aquí los hashes de
-  Identity). Hoy vacía a propósito: las claves siguen en
+\codigo{OpenIddict*} & Las cuatro tablas del emisor: aplicaciones,
+  autorizaciones, scopes y tokens. Las crea la migración EF del
+  \codigo{SsoDbContext}, no los scripts SQL. Es lo único que existe hoy en
+  \codigo{mpaz\_auth}.\\
+\codigo{persona} & \textbf{No creada todavía.} El diseño la define como una
+  fila por persona, con \codigo{id} UUID igual al \codigo{sub} de los tokens
+  (se conserva aunque cambie el correo). El sembrador
+  \codigo{datos-prueba/10-siembra-persona.sql} no se ejecutó en Neon.\\
+\codigo{credencial} & \textbf{No creada todavía}, fase 2: mudar aquí los
+  hashes de Identity. Hoy las claves viven en
   \codigo{mpaz\_matricula.AspNetUsers}.\\
-\codigo{OpenIddict*} & Aplicaciones, autorizaciones, scopes y tokens del
-  emisor. Las crea la migración EF del \codigo{SsoDbContext}, no los
-  scripts SQL.\\
 \bottomrule
 \end{longtable}
 
+\nota{La documentación anterior daba por existentes \codigo{persona} y
+\codigo{credencial}. La consulta al catálogo de Neon el 14-12-2026 devuelve
+solo las cuatro tablas \codigo{OpenIddict*}: el resto es diseño, no base
+instalada.}
+
 Reglas del módulo: las altas, bajas y cambios de correo los hace
-Administración TI; las aplicaciones solo leen \codigo{persona} (por
-\codigo{id} o \codigo{correo}); ningún sistema guarda claves fuera de aquí
-(fase 2) ni duplica nombre/correo como verdad propia;
-\codigo{funcionario.sso\_sujeto = persona.id}.
+Administración TI; las aplicaciones solo leen el contrato de identidad (por
+\codigo{id} o \codigo{correo}) cuando esté creado; ningún sistema guarda
+claves fuera de aquí (fase 2) ni duplica nombre/correo como verdad propia.
+Mientras \codigo{persona} no exista, \codigo{funcionario.sso\_sujeto} apunta
+al \codigo{Id} de \codigo{AspNetUsers}.
 
 En código: \codigo{SsoDbContext} (\codigo{Infrastructure/Persistence}, esquema
 por defecto \codigo{mpaz\_auth}, \codigo{UseOpenIddict()}) y
