@@ -4,7 +4,7 @@ Motor PostgreSQL. La base principal es \codigo{mpaz} en Neon (Ohio): el portal
 desplegado escribe ahí. El desarrollo usa un
 clúster PostgreSQL 18 propio en \codigo{127.0.0.1:5433} con base
 \codigo{mpaz\_matricula}, que no toca el servicio del puerto 5432. El servidor
-del colegio tiene PostgreSQL 16 y le faltan los pasos 32 a 44. El portal usa
+del colegio tiene PostgreSQL 16 y los pasos 32 a 45 aplicados. El portal usa
 doble camino de conexión (endpoint del servicio web y conexión directa) con
 comprobación \codigo{SELECT 1} al arrancar (\codigo{ConexionBaseDatos.cs}).
 
@@ -76,6 +76,7 @@ el aplicador \codigo{database/aplicar.sh} con los pasos numerados de
 \codigo{42} & Corrección de atenciones TENS: se conserva la versión previa\\
 \codigo{43} & 346 comunas de Chile en la tabla \codigo{comuna}, para enlazar la comuna del estudiante\\
 \codigo{44} & Auditoría de las tablas de configuración: \codigo{rol}, \codigo{rol\_permiso} y \codigo{anio\_escolar}\\
+\codigo{45} & Órdenes médicas: el escaneo pasa a ser opcional y \codigo{MEDICACION:VALIDAR} pasa de TENS a Dirección\\
 \bottomrule
 \end{longtable}
 \endgroup
@@ -89,9 +90,11 @@ auditó cuatro tablas sensibles (ficha médica del personal, nota de retiro,
 situación familiar y certificado emitido).
 
 El paso 44 audita las tres tablas de configuración que faltaban (roles, matriz
-de permisos y año escolar), pero \textbf{todavía no está aplicado en Neon ni
-en el servidor del colegio}: la consulta de abajo devuelve 49 disparadores y
-devolverá 52 cuando se aplique con respaldo previo. El documento de base de
+de permisos y año escolar), pero \textbf{todavía no está aplicado en Neon}: la
+consulta de abajo devuelve 49 disparadores y devolverá 52 cuando se aplique con
+respaldo previo. El paso 45 sí está aplicado en Neon y en el servidor del
+colegio desde el 14-12-2026: \codigo{prescripcion.orden\_documento\_id} admite
+nulos y el escaneo de la orden es opcional. El documento de base de
 datos describe el esquema con el paso 44 y por eso allí la cifra es 52 (ver
 Pendientes).
 

@@ -23,6 +23,7 @@ por escrito: describen el comportamiento actual, no el definitivo.
 
 \subsection{Qué hace cada rol}\label{sec:roles}
 
+\begingroup\small
 \begin{longtable}{@{}p{0.26\textwidth}p{0.64\textwidth}@{}}
 \toprule
 \textbf{Rol} & \textbf{Qué hace en el portal}\\
@@ -38,6 +39,7 @@ DOCENTE & Ve solo la identificación y el curso del estudiante.\\
 ADMIN\_TI & Crea cuentas, define roles y consulta la actividad del sistema. No ve datos de estudiantes con su propio rol: si necesita revisar un caso, se agrega temporalmente otro rol (el de menor acceso que sirva, por ejemplo Docente) y lo cierra al terminar. Cada cambio queda en Actividad.\\
 \bottomrule
 \end{longtable}
+\endgroup
 
 \clearpage
 \section{Acceso al portal}\label{sec:acceso}

@@ -61,7 +61,7 @@ trazabilidad: quién inscribió, quién corrigió, quién firmó, quién validó
 
 **Evidencia disponible para mostrar en la reunión:**
 
-- 297 pruebas automatizadas en verde (14-12-2026) y un script que las corre y
+- 299 pruebas automatizadas en verde (14-12-2026) y un script que las corre y
   muestra el checklist por módulo (`scripts/pruebas-automatizadas.bat`).
 - Documentación técnica de 40 páginas con 15 diagramas (arquitectura 4+1, modelo
   de datos, estados, seguridad y operación).
@@ -172,7 +172,7 @@ Cada funcionario ve sólo lo que su rol permite; todo acceso queda registrado.
 
 ### 8.2 Cobertura de pruebas
 
-- 297 pruebas automatizadas cubren los módulos 02, 03, 05, 06, 08 y 10.
+- 299 pruebas automatizadas cubren los módulos 02, 03, 05, 06, 08 y 10.
 - **Sin prueba automatizada:** 01 (Identity), 04 (triggers PL/pgSQL), 07
   (`UserManager`) y 09 (SQL crudo). Se probaron a mano; falta automatizarlos.
 - **Plan manual:** 14 casos pendientes, de medicación TENS y de la firma tras

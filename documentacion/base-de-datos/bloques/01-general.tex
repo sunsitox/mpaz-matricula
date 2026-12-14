@@ -80,11 +80,12 @@ Una base que ya existe se actualiza con los pasos numerados de
 \codigo{database/aplicar.sh}. El último es el \codigo{44}. Cada paso explica
 arriba qué cambia y termina con una consulta de verificación.
 
-\nota{Este documento describe el esquema con el paso \codigo{44} aplicado, que
-audita \codigo{rol}, \codigo{rol\_permiso} y \codigo{anio\_escolar}. En Neon
-eso paso todavía \textbf{no} está aplicado: allí hay 49 disparadores y aquí se
-describen 52. La diferencia se cierra cuando se aplique el paso con respaldo
-previo.}
+\nota{Este documento describe el esquema con los pasos \codigo{44} y
+\codigo{45} aplicados. El paso 44 audita \codigo{rol}, \codigo{rol\_permiso}
+y \codigo{anio\_escolar}; en Neon todavía \textbf{no} está aplicado: allí hay
+49 disparadores y aquí se describen 52. La diferencia se cierra cuando se
+aplique el paso con respaldo previo. El paso 45 sí está aplicado en Neon y en
+el servidor del colegio: el escaneo de la orden médica es opcional.}
 
 \subsection{Convenciones}
 

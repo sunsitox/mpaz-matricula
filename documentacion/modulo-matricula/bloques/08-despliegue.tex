@@ -23,7 +23,7 @@ inmutable en \codigo{/opt/\allowbreak mpaz-matriculas/\allowbreak releases/<fech
 \codigo{127.0.0.1:5100} (servicio de vista temporal) y no toca nginx,
 \codigo{mpaz-rfid} ni \codigo{cloudflared}. La base de datos vive en
 \codigo{/var/lib/postgresql/16/main} (pendiente moverla a
-\codigo{/srv/mpaz-data}), con los pasos 32 a 44 sin aplicar.
+\codigo{/srv/mpaz-data}), con los pasos 32 a 45 aplicados.
 
 Publicación con \codigo{scripts/publicar-paquete.sh}: genera un \codigo{.tar.gz}
 framework-dependent para \codigo{linux-x64} con SHA-256, sin
@@ -34,10 +34,9 @@ framework-dependent para \codigo{linux-x64} con SHA-256, sin
 El portal está publicado en \codigo{https://matricula.empaz.cl}, con túnel de
 Cloudflare hacia \codigo{127.0.0.1:5100} del servidor. La aplicación escribe
 en Neon (base \codigo{mpaz}) y los permisos del esquema están aplicados ahí:
-pasos 32 a 42. Faltan dos: el paso 43 (346 comunas; hoy la tabla tiene 6
-filas) y el paso 44 (auditoría de la configuración). En el servidor del
-colegio esos pasos siguen pendientes, porque aplican a la base local del
-colegio y el corte de base está en pausa.
+pasos 32 a 42 y 45. Faltan dos: el paso 43 (346 comunas; hoy la tabla tiene 6
+filas) y el paso 44 (auditoría de la configuración). El paso 45 se aplicó el
+14-12-2026 en Neon y en el servidor del colegio.
 
 \subsection{Docker (entrega final)}
 
@@ -145,12 +144,10 @@ mantenimiento con riesgo y la 18 no aporta nada que el portal use.
 
 El problema de restauración tiene una causa comprobada. El \codigo{pg\_dump}
 de la 18 escribe, junto a cada columna, una opción de estadísticas:
-\codigo{ALTER TABLE ... ALTER COLUMN ... SET (pg\_attver=115754992)}.
-\codigo{pg\_attver} \textbf{sí existe}: es un contador interno de atributos que
-la 18 guarda en el volcado. La 16 no lo conoce y la restauración se detiene con
-un error del tipo \textsf{unrecognized parameter <<pg\_attver>>}. No falta un
-objeto ni el respaldo está dañado: trae una sentencia que el destino no
-entiende.
+\codigo{ALTER TABLE ... ALTER COLUMN ... SET (pg\_attver=115754992)}. La 16 no
+acepta esa opción y la restauración se detiene con un error del tipo
+\textsf{unrecognized parameter <<pg\_attver>>}. No falta un objeto ni el
+respaldo está dañado: trae una sentencia que el destino no entiende.
 
 La forma de evitarlo es \codigo{pg\_dump -{}-no-statistics}, que no vuelca esas
 líneas (comprobado: cero apariciones). Hay dos cosas más que no se mezclan:

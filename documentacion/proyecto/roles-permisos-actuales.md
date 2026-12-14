@@ -1,6 +1,6 @@
 # Roles y permisos actuales del portal · Matrícula MPAZ
 
-**12-12-2026 (actualizado).** Describe lo que el sistema permite **hoy** con la
+**14-12-2026 (actualizado).** Describe lo que el sistema permite **hoy** con la
 matriz cargada en la base de desarrollo (`mpaz_matricula`, Neon) y escrita en
 el repositorio (`database/modulos/matricula/pasos/`, últimos pasos 38 a 41).
 La versión resumida está en el anexo A de la documentación técnica.
@@ -74,9 +74,9 @@ Leyenda: **L** = leer · **C** = crear · **E** = editar · **V** = validar ·
 | Autorizaciones | L C E | L V | L | — | L | L | — | — | — |
 | **Situación familiar** | — | **L** | **L*** | **L*** | **L C E** | **L C E** | — | — | — |
 | Documentos | L C E X | L V X | L | L | L X | L | L | — | — |
-| Medicación | — | L | — | — | L | — | L C | — | — |
+| Medicación | — | L V | — | — | L | — | L C A | — | — |
 | Administración | — | — | — | — | — | — | — | — | L A |
-| Auditoría | L | L | —* | — | —* | —* | — | — | L |
+| Auditoría | L | L | L* | — | — | — | — | — | L |
 | **Fichas médicas del personal** | — | **Sí** | — | — | **Sí** | — | — | — | — |
 | **Egreso de 8º básico** | **L C E X** | **L C E X** | **L C E X** | — | — | — | — | — | — |
 
@@ -112,7 +112,7 @@ personal* es por nombre de rol (UTP y Dirección), no por permiso de área.
 3. **Fichas médicas del personal** viven en el apartado *Personal*, fuera de
    UTP, con acceso por rol a **UTP y Dirección**.
 4. **La medicación está habilitada por configuración** (`Medicacion:Habilitada=true`, por orden expresa del 25-11-2026),
-   así que TENS ve el panel y puede registrar dosis (con orden VIGENTE validada + autorización otorgada); el protocolo está en formalización (información del TENS recibida, ya no bloqueado).
+   así que TENS ve el panel y puede registrar dosis (con orden VIGENTE validada + autorización otorgada); el protocolo se aprobó el 10-12-2026. TENS carga la orden médica y Dirección la valida; quien la cargó no puede validarla.
 5. **Configuración → Año escolar usa nombres de rol**, no permisos.
 5b. **Egreso de 8º** tiene área propia (`EGRESO`, paso 34). Secretaría,
    Dirección e Inspectoría registran, corrigen y anulan; los tres descargan el

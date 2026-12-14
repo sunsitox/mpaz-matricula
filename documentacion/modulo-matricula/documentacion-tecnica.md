@@ -27,7 +27,7 @@ presentaciones) y las fuentes sueltas en `diagramas/fuentes/*.mmd`.
 | Módulos | Matrícula, expediente, documentos, salud/PIE, autorizaciones, medicación TENS, certificados, reportes, alertas, funcionarios, configuración |
 | Base de datos | PostgreSQL, un esquema `mpaz_matricula` con 46 tablas, incluidas las de Identity (`AspNet*`) |
 | Documentos | PDF generados en el servidor (QuestPDF) con folio y QR |
-| Pruebas | 297 pruebas xUnit y un plan manual con checklist por módulo |
+| Pruebas | 299 pruebas xUnit y un plan manual con checklist por módulo |
 | Despliegue | Servicio systemd detrás de Cloudflare Tunnel; alternativa Docker Compose |
 
 Tres decisiones explican casi todo el diseño:
@@ -73,7 +73,7 @@ flowchart LR
         G2["Expediente<br/>consultar por áreas<br/>cargar y validar documentos<br/>autorizaciones y retiros"]
         G3["Documentos oficiales<br/>emitir certificado<br/>alertas y reportes"]
         G4["Medicación TENS<br/>registrar dosis administrada"]
-        G5["Administración<br/>funcionarios y roles<br/>año escolar"]
+        G5["Administración<br/>cuentas y roles"]
         G6["Acceso<br/>iniciar sesión<br/>cambiar la clave inicial"]
     end
 
@@ -167,7 +167,7 @@ flowchart TB
 | `MarcelaPaz.Web` | Controladores, vistas, servicios de aplicación, seguridad, PDF de presentación | SQL directo ni reglas de persistencia |
 | `MarcelaPaz.Domain` | Entidades, enums, identificadores chilenos, validadores puros | Dependencias de EF o ASP.NET |
 | `MarcelaPaz.Infrastructure` | DbContext, Identity, OpenIddict, QuestPDF, elección de conexión | Lógica de pantalla |
-| `MarcelaPaz.Tests` | 297 pruebas xUnit | Código de producción |
+| `MarcelaPaz.Tests` | 299 pruebas xUnit | Código de producción |
 
 **Controladores y su responsabilidad:**
 
@@ -382,7 +382,7 @@ Responde **cómo se organiza el trabajo y qué se puede cambiar sin romper**.
 <!-- diagrama: 07-desarrollo -->
 ```mermaid
 flowchart TB
-    TST["MarcelaPaz.Tests<br/>297 pruebas xUnit"] -.->|"referencia"| WEB
+    TST["MarcelaPaz.Tests<br/>299 pruebas xUnit"] -.->|"referencia"| WEB
     WEB["MarcelaPaz.Web<br/>MVC + Razor"] --> INF["MarcelaPaz.Infrastructure<br/>EF Core, Identity, OpenIddict, PDF"]
     INF --> DOM["MarcelaPaz.Domain<br/>entidades, RUN/IPE/IPA, reglas"]
     INF --> PKG["Paquetes: Npgsql, QuestPDF,<br/>QRCoder, OpenIddict, Serilog"]
@@ -800,7 +800,7 @@ Cuando el colegio apruebe los puntos 1 a 4, en el portal quedaría:
 ```mermaid
 flowchart TB
     DEV["Cambio en el código"] --> BUILD["dotnet build -c Release"]
-    BUILD --> TEST["dotnet test<br/>297 pruebas"]
+    BUILD --> TEST["dotnet test<br/>299 pruebas"]
     TEST -->|"falla"| DEV
     TEST -->|"pasa"| REL["Publicación<br/>deploy/build-release.sh"]
     REL --> SVC["systemd: reiniciar servicio"]
@@ -836,9 +836,8 @@ requisitos apuntando a documentos inexistentes.
 
 | Límite | Consecuencia | Estado |
 | --- | --- | --- |
-| Sin pantalla para órdenes médicas | Una receta nueva exige acceso a la base | Abierto |
 | Historial de certificados sin reimprimir ni anular | Si se pierde el PDF hay que emitir otro | Abierto |
-| Protocolo TENS sin aprobar | La medicación no debería habilitarse en producción | Abierto |
+| Protocolo TENS | Aprobado el 10-12-2026; la medicación queda habilitada por configuración | Cerrado |
 | Matriz de permisos sin cargar en la base del colegio | Tras el login, las pantallas responden 403 | Abierto |
 | SSO en prototipo | `/connect/authorize` no está probado con clientes reales | Fuera de alcance de esta etapa |
 | Ley 21.719 | Mecanismo de aviso implementado (`/privacidad` configurable); falta el texto definitivo y el procedimiento ARSOP; detalle en la sección 10 | Rige el 15-10-2027 |
@@ -896,7 +895,7 @@ en [mermaid.live](https://mermaid.live).
 
 ## Anexo A. Matriz de permisos
 
-Acceso efectivo del portal al 12-12-2026. Las filas son las áreas de permiso
+Acceso efectivo del portal al 14-12-2026. Las filas son las áreas de permiso
 de `rol_permiso` y las columnas, los nueve roles. La segunda tabla cubre las
 secciones que no son un área propia.
 
@@ -912,13 +911,13 @@ remite a las notas.
 | Familia | L C E | L | L E | L | L | L | L | — | — |
 | Retiro | L | L | L | — | L C E | L C E | — | — | — |
 | Salud | L C E | L C E | — | L | L C E | — | L V | — | — |
-| PIE | — | L | —* | L | — | — | — | — | — |
+| PIE | — | L | —* | L | L | — | — | — | — |
 | Judicial | L C E | L | — | — | L | — | — | — | — |
 | Autorizaciones | L C E | L V | L | — | L | L | — | — | — |
-| Medicación | — | L | — | — | L | — | L C V A | — | — |
+| Medicación | — | L V | — | — | L | — | L C A | — | — |
 | Documentos | L C E X | L V X | L | L | L X | L | L | — | — |
 | Situación familiar | — | L | L* | L* | L C E | L C E | — | — | — |
-| Auditoría | L | L | —* | — | —* | —* | — | — | L |
+| Auditoría | L | L | L* | — | — | — | — | — | L |
 | Administración | — | — | — | — | — | — | — | — | L A |
 | Egreso de 8º | L C E X | L C E X | L C E X | — | — | — | — | — | — |
 
@@ -929,6 +928,7 @@ remite a las notas.
 | Certificados | SEC, DIR, INS, PIE, UTP, CONV (exige `DOCUMENTOS:LEER`; TENS queda fuera) |
 | Alertas de vencimiento | SEC, DIR |
 | Enfermería (panel TENS) | TENS, UTP (exige `MEDICACION:LEER`; Dirección queda fuera) |
+| Órdenes médicas | TENS, UTP y DIR (exige `MEDICACION:LEER`; solo DIR valida) |
 | Actividad y auditoría | SEC, DIR, TI |
 | Fichas médicas del personal | DIR, UTP (por nombre de rol) |
 | Descarga de la ficha de matrícula | SEC, DIR, INS, UTP, CONV |
@@ -945,8 +945,11 @@ remite a las notas.
 - **Situación familiar:** la ven UTP, Convivencia, PIE, Inspectoría y Dirección.
   PIE e Inspectoría la ven por rol, sin fila propia en `rol_permiso`. Solo UTP y
   Convivencia la registran.
-- **Auditoría:** la tabla conserva `AUDITORIA:LEER` para Inspectoría, UTP y
-  Convivencia; el portal oculta la sección Actividad a esos tres roles.
+- **Auditoría:** la tabla conserva `AUDITORIA:LEER` solo para Inspectoría; el
+  portal le oculta la sección Actividad. UTP y Convivencia no tienen esa fila.
+- **PDF de la ficha:** se arma solo con las secciones que la sesión puede leer.
+  Secretaría no tiene `PIE:LEER`, así que su PDF sale sin el bloque PIE aunque
+  el asistente lo pida; el colegio debe decidir si le da lectura de PIE.
 - **Alertas:** TENS, Inspectoría, Convivencia y UTP no ven el apartado, aunque
   tengan el permiso del área.
 - **Medicación:** TENS registra dosis solo con `Medicacion:Habilitada=true`,
@@ -974,8 +977,8 @@ que sigue pendiente está en `DECISIONES-PENDIENTES.md`.
   columna Detalle.
 - **Auditoría de la configuración.** El paso 44 crea los disparadores de
   auditoría de `rol`, `rol_permiso` y `anio_escolar`. Sin ese paso, un cambio
-  de permisos no deja rastro. Todavía no está aplicado en Neon ni en el
-  servidor del colegio.
+  de permisos no deja rastro. Todavía no está aplicado en Neon; en el servidor
+  del colegio sí.
 - **Validación pública del certificado.** `/c/{código}` y
   `/Certificados/Validar` tienen un límite de 30 consultas cada 5 minutos por
   IP. La página muestra iniciales y curso, no el nombre completo del menor.
@@ -1014,7 +1017,8 @@ que sigue pendiente está en `DECISIONES-PENDIENTES.md`.
   49 disparadores en `mpaz_matricula` **sin** el paso 44; con el paso 44 son
   52. Son 13 áreas de permiso y 107 filas en `rol_permiso`.
 - **Paso 44.** Audita `rol`, `rol_permiso` y `anio_escolar`. Está en el
-  repositorio y **no está aplicado** en Neon ni en el servidor. El documento de
+  repositorio y **no está aplicado** en Neon; en el servidor del colegio sí.
+  El paso 45 sí está aplicado en los dos: el escaneo de la orden es opcional. El documento de
   base de datos describe el esquema con el paso aplicado, por eso allí la cifra
   es 52. Los comandos para recontar están en el bloque de base de datos.
 - **Folios de ficha sin fila.** El folio se reserva al cerrar el paso 8; si el

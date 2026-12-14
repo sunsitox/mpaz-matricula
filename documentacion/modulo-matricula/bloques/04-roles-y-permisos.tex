@@ -34,17 +34,17 @@ SECRETARIA & General L C E X; Familia L C E; Retiro L; Salud L C E;
   Judicial L C E; Autorizaciones L C E; Documentos L C E X; Auditoría L;
   Egreso L C E X.\\
 DIRECCION & General L V X; Familia L; Retiro L; Salud L C E; PIE L;
-  Judicial L; Autorizaciones L V; Medicación L; Documentos L V X;
+  Judicial L; Autorizaciones L V; Medicación L V; Documentos L V X;
   Situación familiar L; Auditoría L; Egreso L C E X.\\
 INSPECTORIA & General L E; Familia L E; Retiro L; PIE L; Autorizaciones L;
   Documentos L; Auditoría L; Egreso L C E X.\\
 EQUIPO\_PIE & General L; Familia L; Salud L; PIE L; Documentos L.\\
 UTP & General L X; Familia L; Retiro L C E; Salud L C E; PIE L; Judicial L;
   Autorizaciones L; Medicación L; Documentos L X; Situación familiar
-  L C E; Auditoría L.\\
+  L C E.\\
 CONVIVENCIA & General L; Familia L; Retiro L C E; Autorizaciones L;
-  Documentos L; Situación familiar L C E; Auditoría L.\\
-TENS & General L; Familia L; Salud L V; Medicación L C V A;
+  Documentos L; Situación familiar L C E.\\
+TENS & General L; Familia L; Salud L V; Medicación L C A;
   Documentos L.\\
 DOCENTE & General L.\\
 ADMIN\_TI & Administración L A; Auditoría L.\\
@@ -54,9 +54,9 @@ ADMIN\_TI & Administración L A; Auditoría L.\\
 \nota{La tabla suma exactamente las 107 filas de la base. Inspectoría tiene
 cargada \codigo{PIE:LEER}, pero el portal le oculta esa sección por regla de
 rol (\codigo{AccesoSecciones}). Lo mismo pasa con \codigo{AUDITORIA:LEER}:
-Inspectoría, UTP y Convivencia tienen la fila, pero la sección Actividad se
-oculta a esos tres roles. La tabla de permisos no reemplaza esas reglas: se
-aplican las dos cosas.}
+Inspectoría tiene la fila, pero la sección Actividad se le oculta. UTP y
+Convivencia no tienen esa fila. La tabla de permisos no reemplaza esas reglas:
+se aplican las dos cosas.}
 
 \subsection{Quién ve el apartado médico y el judicial}
 

@@ -34,10 +34,10 @@ Salud            & L C E   & L C E & ---   & L     & L C E & ---   & L V & --- &
 PIE              & ---     & L     & ---*  & L     & L     & ---   & --- & --- & ---\\
 Judicial         & L C E   & L     & ---   & ---   & L     & ---   & --- & --- & ---\\
 Autorizaciones   & L C E   & L V   & L     & ---   & L     & L     & --- & --- & ---\\
-Medicación       & ---     & L     & ---   & ---   & L     & ---   & L C V A & --- & ---\\
+Medicación       & ---     & L V   & ---   & ---   & L     & ---   & L C A & --- & ---\\
 Documentos       & L C E X & L V X & L     & L     & L X   & L     & L  & --- & ---\\
 Situación familiar & ---   & L     & L*    & L*    & L C E & L C E & --- & --- & ---\\
-Auditoría        & L       & L     & L*    & ---   & L*    & L*    & --- & --- & L\\
+Auditoría        & L       & L     & L*    & ---   & ---   & ---   & --- & --- & L\\
 Administración   & ---     & ---   & ---   & ---   & ---   & ---   & --- & --- & L A\\
 Egreso de 8º     & L C E X & L C E X & L C E X & --- & --- & --- & --- & --- & ---\\
 \bottomrule
@@ -55,9 +55,10 @@ Egreso de 8º     & L C E X & L C E X & L C E X & --- & --- & --- & --- & --- & 
 Certificados & SEC, DIR, INS, PIE, UTP, CONV (exige \codigo{DOCUMENTOS:LEER}; TENS queda fuera)\\
 Alertas de vencimiento & SEC, DIR\\
 Enfermería (panel TENS) & TENS, UTP (exige \codigo{MEDICACION:LEER}; Dirección queda fuera)\\
+Órdenes médicas & TENS, UTP y DIR (exige \codigo{MEDICACION:LEER}; solo DIR valida)\\
 Actividad y auditoría & SEC, DIR, TI\\
 Fichas médicas del personal & DIR, UTP (por nombre de rol)\\
-Configuración · año escolar & SEC, DIR (por nombre de rol; Administración TI no la ve)\\
+Configuración · año escolar & SEC, DIR (por nombre de rol; se abre desde el enlace del año, arriba a la derecha; Administración TI no la ve)\\
 Descarga de la ficha de matrícula & SEC, DIR, INS, UTP, CONV\\
 \bottomrule
 \end{tabular}
@@ -75,13 +76,15 @@ Descarga de la ficha de matrícula & SEC, DIR, INS, UTP, CONV\\
   la sesión puede leer, así que el control no está únicamente en el botón: un
   rol sin \codigo{SALUD:LEER} recibe el PDF sin los bloques de salud, PIE ni
   retiro que no le corresponden. TENS no puede descargarla: no está en la
-  lista de roles de esta fila.
+  lista de roles de esta fila. Secretaría no tiene \codigo{PIE:LEER}, así que
+  su PDF sale sin el bloque PIE aunque el asistente lo pida; el colegio debe
+  decidir si le da lectura de PIE para que la hoja firmada lo incluya.
 \item \textbf{Situación familiar:} la ven UTP, Convivencia, PIE, Inspectoría y
   Dirección. PIE e Inspectoría la ven por regla de rol, sin fila propia en
   \codigo{rol\_permiso}. Solo UTP y Convivencia la registran.
-\item \textbf{Auditoría:} la tabla conserva \codigo{AUDITORIA:LEER} para
-  Inspectoría, UTP y Convivencia; el portal oculta la sección Actividad a esos
-  tres roles.
+\item \textbf{Auditoría:} la tabla conserva \codigo{AUDITORIA:LEER} solo
+  para Inspectoría; el portal le oculta la sección Actividad. UTP y
+  Convivencia no tienen esa fila.
 \item \textbf{Alertas:} TENS, Inspectoría, Convivencia y UTP no ven el apartado,
   aunque tengan el permiso del área.
 \item \textbf{Medicación:} TENS carga la orden médica y registra dosis solo

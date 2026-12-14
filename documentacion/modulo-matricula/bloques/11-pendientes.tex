@@ -9,19 +9,21 @@
   y TRX-11/12/13.
 \item Cargar alumnos reales con el script
   \codigo{limpiar-para-carga-manual.sql} (listo, sin ejecutar).
-\item Revisar con un usuario de cada rol que la ficha oculte salud y judicial
-  a Inspectoría y a Equipo PIE, como quedó en los pasos 39 y 40.
+\item Revisar con un usuario de cada rol que la ficha oculte salud, PIE y
+  judicial a Inspectoría, y que Equipo PIE vea salud sin ver lo judicial,
+  como quedó en los pasos 39 y 40.
 \item Ejecutar los pasos \codigo{43} (346 comunas) y \codigo{44} (auditoría de
-  la configuración) en Neon y en la base del colegio. Hoy la tabla
-  \codigo{comuna} tiene 6 filas: si se escribe otra comuna, el alumno queda
-  sin comuna y el portal muestra el aviso. Los dos pasos necesitan respaldo
+  la configuración) en Neon; en el servidor del colegio ya están aplicados.
+  Hoy la tabla \codigo{comuna} de Neon tiene 6 filas: si se escribe otra
+  comuna, el alumno queda sin comuna y el portal muestra el aviso. Los dos pasos necesitan respaldo
   previo y los aplica una persona: el asistente no toca la base de producción.
 \end{itemize}
 
 \subsection{Despliegue en el servidor}
 
-Aplicar los pasos \codigo{32} a \codigo{45}, la migración
-\codigo{AgregarSso}, la guarda de privilegios y el release actual. Respaldos
+El servidor del colegio ya tiene los pasos \codigo{32} a \codigo{45}. Falta
+llevar la migración \codigo{AgregarSso}, la guarda de privilegios y el release
+actual. Respaldos
 programados y copia externa, rotación de credenciales visibles, mover la base
 a \codigo{/srv/mpaz-data} y publicación con dominio propio y Cloudflare
 Access.
@@ -40,6 +42,8 @@ La lista completa, con la pregunta concreta para el colegio, está en
 \item Segundo factor para Administración TI y Dirección, y confirmación por
   una segunda persona al asignar roles sensibles.
 \item Vencimiento y revocación de la autorización de paracetamol.
+\item Lectura de PIE para Secretaría: sin ella, el PDF de la ficha que firma
+  el apoderado sale sin el bloque PIE que el asistente pide llenar.
 \item Región de la base (hoy Ohio, EE. UU.) y transferencia internacional de
   datos de menores.
 \item Versión única de PostgreSQL y prueba de restauración.
