@@ -19,7 +19,7 @@ sequenceDiagram
     T->>PUB: GET /c/{codigo} o folio + código
     PUB->>DB: buscar por hash del código
     alt vigente
-        PUB-->>T: folio, alumno, curso y vigencia
+        PUB-->>T: folio, iniciales del alumno, curso y vigencia
     else vencido
         PUB-->>T: folio y hasta cuándo valió
     else no existe

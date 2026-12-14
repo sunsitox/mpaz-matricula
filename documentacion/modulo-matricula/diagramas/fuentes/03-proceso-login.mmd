@@ -2,7 +2,7 @@ sequenceDiagram
     autonumber
     actor F as Funcionario
     participant N as Navegador
-    participant RL as Rate limiter<br/>(20 POST / 5 min por IP)
+    participant RL as Rate limiter<br/>(100 POST / 5 min por IP)
     participant C as CuentaController
     participant ID as Identity<br/>(lockout 5 / 15 min)
     participant CP as ClaimsPrincipalFactory
