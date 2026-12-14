@@ -295,6 +295,9 @@ public class FuncionariosController : Controller
         }
 
         var cambios = new List<string>();
+        var rolesAbiertos = new List<string>();
+        var rolesCerrados = new List<string>();
+        var esPropio = funcionario.Id == FuncionarioActualId;
 
         var nombre = form.Nombre.Trim();
         if (!string.Equals(nombre, funcionario.Nombre, StringComparison.Ordinal))
@@ -317,6 +320,7 @@ public class FuncionariosController : Controller
             {
                 relacion.Hasta = hoy.AddDays(-1);
             }
+            rolesCerrados.Add(codigos.GetValueOrDefault(relacion.RolId) ?? relacion.RolId.ToString());
             cambios.Add($"cerrar_rol:{relacion.RolId}");
         }
 
@@ -333,6 +337,7 @@ public class FuncionariosController : Controller
             {
                 funcionario.Roles.Add(new FuncionarioRol { RolId = rol.Id, Desde = hoy });
             }
+            rolesAbiertos.Add(rol.Codigo);
             cambios.Add($"abrir_rol:{rol.Id}");
         }
 
@@ -365,11 +370,53 @@ public class FuncionariosController : Controller
             funcionarioId: FuncionarioActualId,
             detalle: $"{{\"evento\":\"editar_funcionario\",\"funcionario\":{funcionario.Id},\"cambios\":\"{string.Join(',', cambios)}\"}}");
 
+        // Si Administración TI se cambia roles a sí misma queda una frase
+        // propia en Actividad, distinta de «editó una cuenta». Si el rol que se
+        // agrega abre salud, medicación o datos judiciales, se deja además un
+        // aviso dirigido a Dirección en la misma pantalla: el portal no envía
+        // correos, así que el aviso es ese registro visible.
+        if (esPropio && (rolesAbiertos.Count > 0 || rolesCerrados.Count > 0))
+        {
+            await _auditoria.RegistrarAsync(
+                "REEMPLAZAR",
+                "GENERAL",
+                "cuenta",
+                funcionarioId: FuncionarioActualId,
+                detalle: $"{{\"evento\":\"cambio_rol_propio\",\"abiertos\":\"{string.Join(',', rolesAbiertos)}\",\"cerrados\":\"{string.Join(',', rolesCerrados)}\"}}");
+
+            var idsAbiertos = elegidos
+                .Where(rol => rolesAbiertos.Contains(rol.Codigo))
+                .Select(rol => rol.Id)
+                .ToList();
+
+            if (idsAbiertos.Count > 0)
+            {
+                var permisos = await _db.RolPermisos
+                    .AsNoTracking()
+                    .Where(permiso => idsAbiertos.Contains(permiso.RolId))
+                    .Select(permiso => permiso.Area + ":" + permiso.Accion)
+                    .ToListAsync();
+
+                if (PermisosSensibles.TieneAccesoRestringido(permisos))
+                {
+                    await _auditoria.RegistrarAsync(
+                        "REEMPLAZAR",
+                        "GENERAL",
+                        "cuenta",
+                        funcionarioId: FuncionarioActualId,
+                        detalle: $"{{\"evento\":\"aviso_direccion_rol_sensible\",\"roles\":\"{string.Join(',', rolesAbiertos)}\"}}");
+                }
+            }
+        }
+
         TempData["Aviso"] = cambios.Count == 0
             ? $"Funcionario {funcionario.Nombre} sin cambios."
             : $"Funcionario {funcionario.Nombre} actualizado.";
         return RedirectToAction(nameof(Index));
     }
+
+    private async Task<string> CodigoRolAsync(int rolId) =>
+        await _db.Roles.Where(rol => rol.Id == rolId).Select(rol => rol.Codigo).FirstOrDefaultAsync() ?? rolId.ToString();
 
     private async Task<List<string>> RolesVigentesAsync(int funcionarioId)
     {
@@ -500,12 +547,18 @@ public class FuncionariosController : Controller
             await RevocarSesionesAsync(afectado);
         }
 
+        // Cerrar un rol propio también tiene su frase: se ve en Actividad como
+        // un cambio que Administración TI se hizo a sí misma.
+        var esPropio = funcionarioId == FuncionarioActualId;
+
         await _auditoria.RegistrarAsync(
             "REEMPLAZAR",
             "GENERAL",
             "cuenta",
             funcionarioId: FuncionarioActualId,
-            detalle: $"{{\"evento\":\"cerrar_rol\",\"funcionario\":{funcionarioId},\"rol\":{rolId}}}");
+            detalle: esPropio
+                ? $"{{\"evento\":\"cambio_rol_propio\",\"abiertos\":\"\",\"cerrados\":\"{await CodigoRolAsync(rolId)}\"}}"
+                : $"{{\"evento\":\"cerrar_rol\",\"funcionario\":{funcionarioId},\"rol\":{rolId}}}");
 
         TempData["Aviso"] = "Rol cerrado con la fecha de hoy. El historial se conserva.";
         return RedirectToAction(nameof(Index));

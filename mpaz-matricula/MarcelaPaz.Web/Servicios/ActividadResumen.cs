@@ -29,6 +29,8 @@ public static class ActividadResumen
             "cerrar_rol" => "Cerró un rol de una cuenta",
             "restablecer_contrasena" => "Restableció una contraseña",
             "desbloquear_cuenta" => "Desbloqueó una cuenta",
+            "cambio_rol_propio" => "Se agregó o cerró un rol a sí mismo",
+            "aviso_direccion_rol_sensible" => "Aviso a Dirección: se agregó un rol con acceso a salud, medicación o datos judiciales",
             "emitir_certificado" => "Emitió un certificado",
             _ => accion == "REEMPLAZAR" ? "Cambió datos de una cuenta" : null,
         };

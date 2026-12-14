@@ -155,6 +155,20 @@ public class CuentaController : Controller
             return View(form);
         }
 
+        // El bloqueo se comprueba antes de revisar la contraseña: mientras la
+        // cuenta siga bloqueada, un intento nuevo no cuenta ni alarga el plazo.
+        if (BloqueoCuenta.EstaBloqueada(usuario, DateTimeOffset.UtcNow))
+        {
+            await _auditoria.RegistrarAsync(
+                "DENEGADO", "GENERAL", "Cuenta/Login", funcionario.Id,
+                "{\"motivo\":\"bloqueo temporal por intentos fallidos\"}");
+
+            ModelState.AddModelError(string.Empty,
+                "La cuenta quedó bloqueada por intentos fallidos. Espere unos minutos "
+                + "o pida a Administración TI que la desbloquee.");
+            return View(form);
+        }
+
         var resultado = await _sesion.PasswordSignInAsync(usuario, form.Contrasena, false, lockoutOnFailure: true);
 
         if (!resultado.Succeeded)

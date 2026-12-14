@@ -18,10 +18,10 @@ namespace MarcelaPaz.Web.Servicios;
 public class PanelIndicadores
 {
     /// <summary>
-    /// Estados en que la matrícula del año ya está cerrada. Son los tres que
-    /// existen en la restricción de la base; «FORMALIZADA» no es uno de ellos.
+    /// Estados en que la matrícula del año ya está cerrada. Son dos de los cinco
+    /// que admite la base; «FORMALIZADA» no existe en la restricción.
     /// </summary>
-    private static readonly string[] EstadosCerrados = { "FIRMADA", "CONFIRMADA" };
+    private static readonly string[] EstadosCerrados = ResumenPanel.Cerrados;
 
     /// <summary>Vigencia de las cifras en memoria: corta, para no mostrar datos viejos.</summary>
     private static readonly TimeSpan Vigencia = TimeSpan.FromSeconds(15);
@@ -75,13 +75,17 @@ public class PanelIndicadores
         // no sumaba el total en pantalla.
         var matriculas = await _db.Matriculas
             .AsNoTracking()
-            .Where(m => m.Anio == anio && m.Estado != "ANULADA")
+            .Where(m => m.Anio == anio && m.Estado != ResumenPanel.Anulada)
             .Select(m => new { m.Estado, m.Tipo, Curso = m.Curso != null ? m.Curso.Nombre : null })
             .ToListAsync(ct);
 
         panel.TotalMatriculas = matriculas.Count;
-        panel.Cerradas = matriculas.Count(m => EstadosCerrados.Contains(m.Estado));
-        panel.Borradores = matriculas.Count(m => m.Estado == "BORRADOR");
+        panel.Cerradas = matriculas.Count(m => ResumenPanel.EsCerrada(m.Estado));
+
+        // «Por cerrar» es todo lo que no está cerrado, no solo el borrador: la
+        // ficha generada y pendiente de firma también queda por cerrar. Así
+        // cerradas + por cerrar da siempre el total que muestra el panel.
+        panel.PorCerrar = matriculas.Count(m => !ResumenPanel.EsCerrada(m.Estado));
         panel.Renovaciones = matriculas.Count(m => m.Tipo == "RENOVACION");
         panel.Nuevas = matriculas.Count(m => m.Tipo == "NUEVA");
 

@@ -10,7 +10,7 @@ ALTER TABLE mpaz_matricula.antecedente_salud
     ADD COLUMN IF NOT EXISTS sale_al_bano BOOLEAN;
 
 COMMENT ON COLUMN mpaz_matricula.antecedente_salud.sale_al_bano IS
-    '¿Requiere salir al baño durante la jornada? (ficha, MAT-05)';
+    '¿Requiere salir al baño durante la jornada? (ficha, MAT-03)';
 
 -- Los expedientes cargados antes del cambio traen la respuesta en el texto
 -- anterior: se rescata y se libera el campo de necesidades de atención.

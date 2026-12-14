@@ -1243,58 +1243,12 @@ public class FichaController : Controller
     /// </summary>
     private Dictionary<string, string> DatosImprimibles(IReadOnlyDictionary<string, string> datos)
     {
-        var copia = new Dictionary<string, string>(datos);
+        var permisos = User.Claims
+            .Where(marca => marca.Type == "permiso")
+            .Select(marca => marca.Value)
+            .ToHashSet(StringComparer.Ordinal);
 
-        if (!User.HasClaim("permiso", "SALUD:LEER"))
-        {
-            copia.Remove("autorización de paracetamol (SI/NO)");
-            copia.Remove("situación médica (SI/NO)");
-            copia.Remove("salida al baño (SI/NO)");
-            QuitarPrefijo(copia, "situación médica ");
-        }
-
-        if (!User.HasClaim("permiso", "PIE:LEER"))
-        {
-            QuitarPrefijo(copia, "PIE: ");
-        }
-
-        if (!User.HasClaim("permiso", "RETIRO:LEER"))
-        {
-            QuitarPrefijo(copia, "retiro autorizado ");
-            copia.Remove("salida solo al finalizar jornada (SI/NO)");
-        }
-
-        if (!User.HasClaim("permiso", "FAMILIA:LEER"))
-        {
-            QuitarPrefijo(copia, "madre: ");
-            QuitarPrefijo(copia, "padre: ");
-            QuitarPrefijo(copia, "apoderado principal: ");
-            QuitarPrefijo(copia, "apoderado secundario: ");
-            QuitarPrefijo(copia, "contacto emergencia ");
-            copia.Remove("restricción madre (SI/NO)");
-            copia.Remove("restricción madre: tipo");
-            copia.Remove("restricción madre: detalle");
-            copia.Remove("restricción padre (SI/NO)");
-            copia.Remove("restricción padre: tipo");
-            copia.Remove("restricción padre: detalle");
-        }
-
-        if (!User.HasClaim("permiso", "AUTORIZACIONES:LEER"))
-        {
-            copia.Remove("autorización de paracetamol (SI/NO)");
-            copia.Remove("autorización de uso de imagen (SI/NO)");
-            copia.Remove("autorización de convivencia escolar (SI/NO)");
-        }
-
-        return copia;
-    }
-
-    private static void QuitarPrefijo(Dictionary<string, string> datos, string prefijo)
-    {
-        foreach (var clave in datos.Keys.Where(clave => clave.StartsWith(prefijo, StringComparison.Ordinal)).ToList())
-        {
-            datos.Remove(clave);
-        }
+        return FiltroFichaImprimible.Filtrar(datos, permisos);
     }
 
     private static byte[]? _logoCache;

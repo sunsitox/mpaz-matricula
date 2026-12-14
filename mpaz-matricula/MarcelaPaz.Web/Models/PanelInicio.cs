@@ -11,10 +11,11 @@ public class PanelInicio
     /// <summary>Total de expedientes del año (borradores incluidos).</summary>
     public int TotalMatriculas { get; set; }
 
-    /// <summary>Expedientes firmados, confirmados o formalizados.</summary>
+    /// <summary>Expedientes firmados o confirmados.</summary>
     public int Cerradas { get; set; }
 
-    public int Borradores { get; set; }
+    /// <summary>Expedientes que todavía no están cerrados (borrador o ficha generada).</summary>
+    public int PorCerrar { get; set; }
 
     public int Renovaciones { get; set; }
 

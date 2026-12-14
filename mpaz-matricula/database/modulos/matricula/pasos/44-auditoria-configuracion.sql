@@ -48,6 +48,12 @@ CREATE OR REPLACE TRIGGER trg_anio_escolar_auditoria
     AFTER INSERT OR UPDATE OR DELETE ON anio_escolar
     FOR EACH ROW EXECUTE FUNCTION fn_auditar_cambio();
 
+-- Comentario de la salida al baño -----------------------------------------
+-- La columna es de MAT-03 (ficha del alumno), no de MAT-05 (medicación).
+-- Se corrige aquí para no agregar otro paso solo por un comentario.
+COMMENT ON COLUMN antecedente_salud.sale_al_bano
+    IS '¿Requiere salir al baño durante la jornada? (ficha, MAT-03)';
+
 -- Verificación ------------------------------------------------------------
 -- Debe devolver las tres filas con su trigger, y ninguna tabla de la lista de
 -- "queda sin auditar" de arriba.

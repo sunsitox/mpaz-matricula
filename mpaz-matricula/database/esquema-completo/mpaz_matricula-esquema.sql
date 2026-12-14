@@ -614,7 +614,7 @@ CREATE TABLE mpaz_matricula.antecedente_salud (
 -- Name: COLUMN antecedente_salud.sale_al_bano; Type: COMMENT; Schema: mpaz_matricula; Owner: -
 --
 
-COMMENT ON COLUMN mpaz_matricula.antecedente_salud.sale_al_bano IS '¿Requiere salir al baño durante la jornada? (ficha, MAT-05)';
+COMMENT ON COLUMN mpaz_matricula.antecedente_salud.sale_al_bano IS '¿Requiere salir al baño durante la jornada? (ficha, MAT-03)';
 
 
 --
