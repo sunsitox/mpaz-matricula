@@ -119,13 +119,13 @@ colegio no responde, se queda esa propuesta; si responde otra cosa, se cambia.
 | 9 | **Registro público de matrícula** | ✅ **ACORDADO: no se habilita**; el registro lo hace el colegio, no los apoderados | — |
 | 10 | **Esquema `mpaz_web`** (web antigua, fuera del proyecto) | ✅ **ACORDADO: no se toca**; solo `mpaz_matricula` es parte del proyecto | — |
 
-Aparte de estas diez, el archivo `DECISIONES-PENDIENTES.md` de la raíz del
-repositorio reúne las preguntas técnicas que también esperan respuesta: segundo
-factor, confirmación de una segunda persona, vencimiento de la autorización de
-paracetamol, región de la base, retención y poda, versión de PostgreSQL, cifrado
-de la ficha de salud del personal, folios sin ficha, revisión jurídica del texto
-legal y destino de la tabla de la carga 2026. Ninguna bloquea la operación de
-hoy; todas cambian el sistema cuando se respondan.
+Aparte de estas diez, la lista interna de decisiones abiertas reúne las
+preguntas técnicas que también esperan respuesta: segundo factor, confirmación de
+una segunda persona, vencimiento de la autorización de paracetamol, región de la
+base, retención y poda, versión de PostgreSQL, cifrado de la ficha de salud del
+personal, folios sin ficha, revisión jurídica del texto legal y destino de la
+tabla de la carga 2026. Ninguna bloquea la operación de hoy; todas cambian el
+sistema cuando se respondan.
 
 ### Tabla de accesos por rol (decisión 1, matriz vigente en `documentacion/proyecto/roles-permisos-actuales.md`)
 

@@ -966,7 +966,8 @@ remite a las notas.
 ## 11. Estado del sistema al 14-12-2026
 
 Esta sección resume el estado comprobado contra el código y contra la base. Lo
-que sigue pendiente está en `DECISIONES-PENDIENTES.md`.
+que sigue pendiente está en
+`documentacion/proyecto/decisiones-pendientes-colegio.md`.
 
 ### 11.1 Seguridad y cuentas
 
