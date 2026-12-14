@@ -25,7 +25,17 @@
 
         <div class="acceso__campo">
             <label asp-for="Contrasena" class="acceso__etiqueta"></label>
-            <input asp-for="Contrasena" class="acceso__input" autocomplete="new-password" />
+            <div class="acceso__campo-clave">
+                <input asp-for="Contrasena" class="acceso__input acceso__input--clave" autocomplete="new-password" />
+                <button type="button"
+                        class="acceso__ojo"
+                        data-ux-ver-clave="Contrasena"
+                        aria-pressed="false"
+                        aria-label="Mostrar contraseña"
+                        title="Mostrar contraseña">
+                    <span class="acceso__ojo-icono" aria-hidden="true"></span>
+                </button>
+            </div>
             <span asp-validation-for="Contrasena" class="acceso__error"></span>
         </div>
 

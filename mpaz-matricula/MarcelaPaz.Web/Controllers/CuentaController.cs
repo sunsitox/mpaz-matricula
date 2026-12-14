@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace MarcelaPaz.Web.Controllers;
 
@@ -158,15 +159,21 @@ public class CuentaController : Controller
 
         if (!resultado.Succeeded)
         {
-            // Mismo mensaje para cuenta inexistente, clave incorrecta y cuenta
-            // bloqueada: distinguirlos permitía enumerar correos. El motivo
-            // real queda sólo en la auditoría.
+            // Mismo mensaje para cuenta inexistente y clave incorrecta: distinguirlos
+            // permitía enumerar correos. El motivo real queda en la auditoría.
             await _auditoria.RegistrarAsync(
                 "DENEGADO", "GENERAL", "Cuenta/Login", funcionario.Id,
                 resultado.IsLockedOut
                     ? "{\"motivo\":\"bloqueo temporal por intentos fallidos\"}"
                     : "{\"motivo\":\"contraseña incorrecta\"}");
-            ModelState.AddModelError(string.Empty, "Correo o contraseña incorrectos.");
+
+            // El bloqueo por intentos fallidos se nombra: con el mensaje genérico
+            // la persona cree que su contraseña está mal y sigue probando, y cada
+            // intento nuevo la deja bloqueada otro rato más.
+            ModelState.AddModelError(string.Empty, resultado.IsLockedOut
+                ? "La cuenta quedó bloqueada por intentos fallidos. Espere unos minutos "
+                  + "o pida a Administración TI que la desbloquee."
+                : "Correo o contraseña incorrectos.");
             return View(form);
         }
 
@@ -197,13 +204,23 @@ public class CuentaController : Controller
     /// </summary>
     [HttpGet]
     [Authorize]
-    public IActionResult CambiarContrasena() => View(new CambioContrasenaForm());
+    public IActionResult CambiarContrasena()
+    {
+        MostrarCuenta();
+        return View(new CambioContrasenaForm());
+    }
+
+    /// <summary>Indica en la página qué cuenta se está cambiando.</summary>
+    private void MostrarCuenta() =>
+        ViewData["CuentaCorreo"] = User.FindFirstValue(ClaimTypes.Email) ?? User.Identity?.Name;
 
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CambiarContrasena(CambioContrasenaForm form)
     {
+        MostrarCuenta();
+
         if (!ModelState.IsValid)
         {
             return View(form);
@@ -255,12 +272,13 @@ public class CuentaController : Controller
             "cuenta",
             detalle: "{\"evento\":\"cambio_contrasena_inicial\"}");
 
-        // Se cierra la sesión para que el claim de cambio obligatorio no quede
-        // en la cookie actual.
-        await _sesion.SignOutAsync();
-        TempData["Aviso"] = "Contraseña actualizada. Ingrese de nuevo con su contraseña nueva.";
+        // La sesión sigue abierta: se vuelve a firmar la cookie para que no quede
+        // guardado el claim de cambio obligatorio que se acaba de retirar. Así la
+        // persona entra al portal con su contraseña nueva, sin pasar por el login.
+        await _sesion.RefreshSignInAsync(usuario);
+        TempData["Aviso"] = "Contraseña actualizada. Ya está dentro del portal.";
 
-        return RedirectToAction(nameof(Login));
+        return RedirectToAction("Index", "Home");
     }
 
     private static string Traducir(IdentityError error) => error.Code switch

@@ -150,6 +150,64 @@
     color: var(--color-placeholder);
 }
 
+/* Botón con forma de ojo: muestra u oculta lo escrito en el campo de clave.
+   Evita fallar por un error de tecleo que no se puede ver. */
+.acceso__campo-clave {
+    position: relative;
+}
+
+.acceso__input--clave {
+    padding-right: 3rem;
+}
+
+.acceso__ojo {
+    position: absolute;
+    top: 50%;
+    right: 0.25rem;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    cursor: pointer;
+}
+
+.acceso__ojo:hover {
+    background: var(--color-bg);
+}
+
+.acceso__ojo:focus-visible {
+    outline: 2px solid var(--color-action);
+    outline-offset: 1px;
+}
+
+/* El icono es una máscara: toma el color de la propiedad, no el del archivo. */
+.acceso__ojo-icono {
+    display: block;
+    width: 20px;
+    height: 20px;
+    background-color: var(--color-text-secondary);
+    -webkit-mask-image: url("../images/ojo-ver.svg");
+    mask-image: url("../images/ojo-ver.svg");
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: 20px 20px;
+    mask-size: 20px 20px;
+}
+
+/* Con la clave a la vista el ojo se ve perfilado y en el color de acción. */
+.acceso__ojo[aria-pressed="true"] .acceso__ojo-icono {
+    background-color: var(--color-action);
+    -webkit-mask-image: url("../images/ojo-ocultar.svg");
+    mask-image: url("../images/ojo-ocultar.svg");
+}
+
 /* Sugerencias de escritura: la lista sólo aparece mientras se escribe. */
 .sugerencias {
     position: fixed;

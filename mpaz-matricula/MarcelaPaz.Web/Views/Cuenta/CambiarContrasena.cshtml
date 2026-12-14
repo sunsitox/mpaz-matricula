@@ -40,24 +40,59 @@
             <div class="acceso__card">
                 <h2 class="acceso__subtitulo">Cambiar contraseña</h2>
 
+                @if (ViewData["CuentaCorreo"] is string cuenta)
+                {
+                    <p class="acceso__ayuda-titulo">Cuenta: @cuenta</p>
+                }
+
                 <form asp-controller="Cuenta" asp-action="CambiarContrasena" method="post">
                     <partial name="_ResumenValidacion" />
 
                     <div class="acceso__campo">
                         <label asp-for="Actual" class="acceso__etiqueta"></label>
-                        <input asp-for="Actual" class="acceso__input" autocomplete="current-password" />
+                        <div class="acceso__campo-clave">
+                            <input asp-for="Actual" class="acceso__input acceso__input--clave" autocomplete="current-password" />
+                            <button type="button"
+                                    class="acceso__ojo"
+                                    data-ux-ver-clave="Actual"
+                                    aria-pressed="false"
+                                    aria-label="Mostrar contraseña"
+                                    title="Mostrar contraseña">
+                                <span class="acceso__ojo-icono" aria-hidden="true"></span>
+                            </button>
+                        </div>
                         <span asp-validation-for="Actual" class="acceso__error"></span>
                     </div>
 
                     <div class="acceso__campo">
                         <label asp-for="Nueva" class="acceso__etiqueta"></label>
-                        <input asp-for="Nueva" class="acceso__input" autocomplete="new-password" />
+                        <div class="acceso__campo-clave">
+                            <input asp-for="Nueva" class="acceso__input acceso__input--clave" autocomplete="new-password" />
+                            <button type="button"
+                                    class="acceso__ojo"
+                                    data-ux-ver-clave="Nueva"
+                                    aria-pressed="false"
+                                    aria-label="Mostrar contraseña"
+                                    title="Mostrar contraseña">
+                                <span class="acceso__ojo-icono" aria-hidden="true"></span>
+                            </button>
+                        </div>
                         <span asp-validation-for="Nueva" class="acceso__error"></span>
                     </div>
 
                     <div class="acceso__campo">
                         <label asp-for="Confirmar" class="acceso__etiqueta"></label>
-                        <input asp-for="Confirmar" class="acceso__input" autocomplete="new-password" />
+                        <div class="acceso__campo-clave">
+                            <input asp-for="Confirmar" class="acceso__input acceso__input--clave" autocomplete="new-password" />
+                            <button type="button"
+                                    class="acceso__ojo"
+                                    data-ux-ver-clave="Confirmar"
+                                    aria-pressed="false"
+                                    aria-label="Mostrar contraseña"
+                                    title="Mostrar contraseña">
+                                <span class="acceso__ojo-icono" aria-hidden="true"></span>
+                            </button>
+                        </div>
                         <span asp-validation-for="Confirmar" class="acceso__error"></span>
                     </div>
 

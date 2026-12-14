@@ -739,4 +739,23 @@
             }
         });
     });
+    // Mostrar u ocultar la contraseña: el botón con forma de ojo cambia el tipo
+    // del campo, para que se pueda comprobar lo escrito antes de enviarlo.
+    document.querySelectorAll('[data-ux-ver-clave]').forEach(boton => {
+        const campo = document.getElementById(boton.getAttribute('data-ux-ver-clave') || '');
+
+        if (!campo) {
+            return;
+        }
+
+        const fijar = visible => {
+            campo.type = visible ? 'text' : 'password';
+            boton.setAttribute('aria-pressed', visible ? 'true' : 'false');
+            boton.setAttribute('aria-label', visible ? 'Ocultar contraseña' : 'Mostrar contraseña');
+            boton.title = boton.getAttribute('aria-label');
+        };
+
+        boton.addEventListener('click', () => fijar(campo.type === 'password'));
+        fijar(false);
+    });
 })();

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Ojo abierto. Forma tomada del icono de Vecteezy n.º 6082476, pasada a SVG
+       de un solo color para usarla como máscara CSS (así toma el color del texto). -->
+  <path fill="#000" fill-rule="evenodd" d="M12 4.5c4.5 0 8.5 3 11 7.5-2.5 4.5-6.5 7.5-11 7.5S3.5 16.5 1 12c2.5-4.5 6.5-7.5 11-7.5Zm0 4.2a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6Z"/>
+</svg>
