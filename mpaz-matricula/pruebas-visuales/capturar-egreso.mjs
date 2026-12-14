@@ -16,7 +16,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const BASE = (process.env.BASE_URL ?? 'http://127.0.0.1:5199').replace(/\/$/, '');
-const CLAVE = process.env.CLAVE ?? 'Mpaz2027segura';
+// La clave no se guarda en el repositorio: se pasa por entorno.
+const CLAVE = process.env.CLAVE
+  ?? (() => { throw new Error('Falta la variable CLAVE con la contraseña de la cuenta de prueba.'); })();
 const SECRETARIA = process.env.USUARIO ?? 'mteresa.lagos@mpaz.cl';
 const DIRECCION = process.env.USUARIO_DIRECCION ?? 'directora.fernandez@mpaz.cl';
 const INSPECTORIA = process.env.USUARIO_INSPECTORIA ?? 'inspectoria.mendoza@mpaz.cl';

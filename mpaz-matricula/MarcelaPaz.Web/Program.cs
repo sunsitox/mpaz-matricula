@@ -76,7 +76,7 @@ builder.Services.AddControllersWithViews(opciones =>
 // algún tecleo fallido de la mañana (03-12-2026).
 builder.Services.AddRateLimiter(opciones =>
 {
-    opciones.AddPolicy("login", contexto =>
+    opciones.AddPolicy(Limites.Login, contexto =>
         RateLimitPartition.GetFixedWindowLimiter(
             contexto.Connection.RemoteIpAddress?.ToString() ?? "sin-origen",
             _ => new FixedWindowRateLimiterOptions
@@ -86,12 +86,32 @@ builder.Services.AddRateLimiter(opciones =>
                 QueueLimit = 0,
             }));
 
+    // La validación pública del certificado no tiene sesión: sin límite, un
+    // programa puede probar folios y códigos sin parar. Se permiten 30
+    // consultas cada 5 minutos por dirección, muy por encima del uso real de
+    // una persona que revisa un papel.
+    opciones.AddPolicy(Limites.Publica, contexto =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            contexto.Connection.RemoteIpAddress?.ToString() ?? "sin-origen",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 30,
+                Window = TimeSpan.FromMinutes(5),
+                QueueLimit = 0,
+            }));
+
     // Al agotarse el límite se vuelve al formulario con un aviso, en vez de
     // dejar al usuario en una página 429 vacía. La petición rechazada no
     // reinicia la ventana: el límite se mantiene igual.
     opciones.OnRejected = (contexto, _) =>
     {
-        contexto.HttpContext.Response.Redirect("/Cuenta/Login?limite=1");
+        var ruta = contexto.HttpContext.Request.Path;
+
+        contexto.HttpContext.Response.Redirect(
+            ruta.StartsWithSegments("/c") || ruta.StartsWithSegments("/Certificados")
+                ? "/Certificados/Validar?limite=1"
+                : "/Cuenta/Login?limite=1");
+
         return ValueTask.CompletedTask;
     };
 });

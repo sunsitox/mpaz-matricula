@@ -80,6 +80,14 @@
                         <dd>@Model.AlumnoNombre</dd>
                     </div>
                 </dl>
+
+                @if (Model.NombreCompletoOculto)
+                {
+                    <p class="resultado__texto">
+                        Por tratarse de un menor, esta página muestra solo las iniciales.
+                        El nombre completo está en el papel emitido por el establecimiento.
+                    </p>
+                }
             </section>
 
             <p class="validacion__otro">

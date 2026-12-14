@@ -27,7 +27,11 @@ export const DOCENTE = process.env.USUARIO_DOCENTE ?? 'prueba.docente@mpaz.cl';
 export const TENS = process.env.USUARIO_TENS ?? 'prueba.tens@mpaz.cl';
 export const UTP = process.env.USUARIO_UTP ?? 'prueba.utp@mpaz.cl';
 
-export const CLAVE_INICIAL = process.env.CLAVE ?? 'Mpaz2027segura';
+// La clave de prueba no vive en el repositorio: se pasa por entorno.
+//   CLAVE='...' node capturar-manual.mjs
+// Si falta, el script se detiene en vez de usar una clave compartida.
+export const CLAVE_INICIAL = process.env.CLAVE
+  ?? (() => { throw new Error('Falta la variable CLAVE con la contraseña de la cuenta de prueba.'); })();
 export const CLAVE_NUEVA = process.env.CLAVE_NUEVA ?? 'Simulacion2026X';
 
 const CLAVES = new Map([

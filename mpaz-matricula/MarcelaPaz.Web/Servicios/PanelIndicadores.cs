@@ -17,8 +17,11 @@ namespace MarcelaPaz.Web.Servicios;
 /// </summary>
 public class PanelIndicadores
 {
-    /// <summary>Estados en que la matrícula del año ya está cerrada.</summary>
-    private static readonly string[] EstadosCerrados = { "FIRMADA", "CONFIRMADA", "FORMALIZADA" };
+    /// <summary>
+    /// Estados en que la matrícula del año ya está cerrada. Son los tres que
+    /// existen en la restricción de la base; «FORMALIZADA» no es uno de ellos.
+    /// </summary>
+    private static readonly string[] EstadosCerrados = { "FIRMADA", "CONFIRMADA" };
 
     /// <summary>Vigencia de las cifras en memoria: corta, para no mostrar datos viejos.</summary>
     private static readonly TimeSpan Vigencia = TimeSpan.FromSeconds(15);
@@ -67,9 +70,12 @@ public class PanelIndicadores
             PuedeVerAlertas = puedeAutorizaciones || puedeMedicacion,
         };
 
+        // Las matrículas anuladas no cuentan en el total: no son trabajo del
+        // año ni quedan por cerrar. Sin este filtro, «cerradas + por cerrar»
+        // no sumaba el total en pantalla.
         var matriculas = await _db.Matriculas
             .AsNoTracking()
-            .Where(m => m.Anio == anio)
+            .Where(m => m.Anio == anio && m.Estado != "ANULADA")
             .Select(m => new { m.Estado, m.Tipo, Curso = m.Curso != null ? m.Curso.Nombre : null })
             .ToListAsync(ct);
 
@@ -158,7 +164,7 @@ public class PanelIndicadores
             .AsNoTracking()
             .OrderByDescending(a => a.OcurridoEn)
             .Take(limite)
-            .Select(a => new { a.OcurridoEn, a.Accion, a.Area, a.Recurso, a.FuncionarioId })
+            .Select(a => new { a.OcurridoEn, a.Accion, a.Area, a.Recurso, a.Detalle, a.FuncionarioId })
             .ToListAsync(ct);
 
         var ids = accesos
@@ -180,6 +186,7 @@ public class PanelIndicadores
                 Accion = a.Accion,
                 Area = a.Area,
                 Recurso = a.Recurso,
+                Resumen = ActividadResumen.Describir(a.Accion, a.Detalle),
                 Funcionario = a.FuncionarioId is int id && nombres.TryGetValue(id, out var nombre) ? nombre : null,
             })
             .ToList();

@@ -12,7 +12,14 @@ public sealed record ValidacionCertificado
 
     public string? Establecimiento { get; init; }
 
+    /// <summary>
+    /// Iniciales del alumno (por ejemplo «J. P. M.»). La página es pública:
+    /// no se publica el nombre completo de un menor.
+    /// </summary>
     public string? AlumnoNombre { get; init; }
+
+    /// <summary>La página muestra iniciales en lugar del nombre completo.</summary>
+    public bool NombreCompletoOculto { get; init; }
 
     public string? Curso { get; init; }
 

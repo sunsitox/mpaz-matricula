@@ -102,3 +102,32 @@ public static class EmisionCertificado
     public static string CodigoParaUrl(string codigo) =>
         codigo.Replace("-", string.Empty).Trim().ToUpperInvariant();
 }
+
+/// <summary>
+/// Nombre reducido a iniciales para la validación pública del certificado.
+/// La página <c>/c/{código}</c> la abre cualquiera que tenga el papel: alcanza
+/// con confirmar que el documento existe y a quién pertenece, sin publicar el
+/// nombre completo de un menor (minimización de datos).
+/// </summary>
+public static class NombreParcial
+{
+    /// <summary>
+    /// "Juan Pablo Pérez Muñoz" pasa a "J. P. M.": inicial del primer nombre y
+    /// de los dos apellidos. Con una o dos palabras se usan las que hay.
+    /// </summary>
+    public static string Iniciales(string? nombreCompleto)
+    {
+        if (string.IsNullOrWhiteSpace(nombreCompleto))
+        {
+            return string.Empty;
+        }
+
+        var palabras = nombreCompleto.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        var elegidas = palabras.Length <= 3
+            ? palabras
+            : new[] { palabras[0], palabras[^2], palabras[^1] };
+
+        return string.Join(' ', elegidas.Select(palabra => $"{char.ToUpperInvariant(palabra[0])}."));
+    }
+}

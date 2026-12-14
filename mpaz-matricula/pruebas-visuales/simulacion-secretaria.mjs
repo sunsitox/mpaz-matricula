@@ -19,7 +19,9 @@ import { fileURLToPath } from 'node:url';
 
 const BASE = process.env.BASE_URL ?? 'https://localhost:7199';
 const USUARIO = process.env.USUARIO ?? 'mteresa.lagos@mpaz.cl';
-const CLAVE_INICIAL = process.env.CLAVE ?? 'Mpaz2027segura';
+// La clave no se guarda en el repositorio: se pasa por entorno.
+const CLAVE_INICIAL = process.env.CLAVE
+  ?? (() => { throw new Error('Falta la variable CLAVE con la contraseña de la cuenta de prueba.'); })();
 const CLAVE_NUEVA = process.env.CLAVE_NUEVA ?? 'Simulacion2026X';
 const HEADLESS = process.env.HEADLESS === '1' || process.argv.includes('--headless');
 const SLOWMO = Number(process.env.SLOWMO ?? (HEADLESS ? 0 : 300));

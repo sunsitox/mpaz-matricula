@@ -70,6 +70,9 @@ public class PanelInicio
 
         public string? Recurso { get; set; }
 
+        /// <summary>Frase corta del evento (cambio de rol, restablecimiento de clave).</summary>
+        public string? Resumen { get; set; }
+
         public string? Funcionario { get; set; }
     }
 }

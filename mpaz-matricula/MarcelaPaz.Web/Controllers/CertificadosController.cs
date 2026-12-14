@@ -9,6 +9,7 @@ using MarcelaPaz.Web.Seguridad;
 using MarcelaPaz.Web.Servicios;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -258,6 +259,7 @@ public class CertificadosController : Controller
     /// </summary>
     [HttpGet]
     [AllowAnonymous]
+    [EnableRateLimiting(Limites.Publica)]
     public async Task<IActionResult> Validar(string? folio, string? codigo)
     {
         return View(await ResolverAsync(folio, codigo));
@@ -269,6 +271,7 @@ public class CertificadosController : Controller
     /// </summary>
     [HttpGet("/c/{codigo}")]
     [AllowAnonymous]
+    [EnableRateLimiting(Limites.Publica)]
     public async Task<IActionResult> Verificar(string codigo)
     {
         return View("Validar", await ResolverAsync(null, codigo));
@@ -320,6 +323,8 @@ public class CertificadosController : Controller
             };
         }
 
+        // La página es pública: se muestra la inicial del nombre y de los
+        // apellidos, nunca el nombre completo de un menor.
         var estudiante = await _db.Estudiantes
             .AsNoTracking()
             .Where(e => e.Id == emitido.EstudianteId)
@@ -337,7 +342,8 @@ public class CertificadosController : Controller
             Valido = true,
             Folio = emitido.Folio,
             Establecimiento = _institucion.Establecimiento,
-            AlumnoNombre = estudiante?.NombreCompleto,
+            AlumnoNombre = NombreParcial.Iniciales(estudiante?.NombreCompleto),
+            NombreCompletoOculto = !string.IsNullOrWhiteSpace(estudiante?.NombreCompleto),
             Curso = curso,
             Anio = emitido.Anio,
             EmitidoEn = emitido.EmitidoEn,

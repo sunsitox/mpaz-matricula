@@ -33,6 +33,7 @@
                             <th scope="col">Acción</th>
                             <th scope="col">Área</th>
                             <th scope="col">Recurso</th>
+                            <th scope="col">Detalle</th>
                             <th scope="col">Funcionario</th>
                         </tr>
                     </thead>
@@ -44,6 +45,7 @@
                                 <td>@acceso.Accion</td>
                                 <td>@(acceso.Area ?? "—")</td>
                                 <td>@(acceso.Recurso ?? "—")</td>
+                                <td>@(acceso.Resumen ?? "—")</td>
                                 <td>@(acceso.Funcionario ?? "—")</td>
                             </tr>
                         }
