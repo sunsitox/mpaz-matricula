@@ -26,8 +26,8 @@ mantenimiento, y volver a probar el acceso y el restablecimiento.
 \subsection{Módulo Auth: identidad neutral}
 
 Esquema neutral de identidad del colegio (\codigo{mpaz\_auth}): no pertenece
-a ningún sistema, es
-el contrato que todos leen y ninguno edita directamente. Definido en
+a ningún sistema; es el contrato que todos leen y ninguno edita
+directamente. Está definido en
 \codigo{database/\allowbreak modulos/auth/\allowbreak pasos/\allowbreak 10-ddl-auth.sql}
 (paso 10, convención de pasos numerados desde 10).
 
@@ -49,10 +49,9 @@ el contrato que todos leen y ninguno edita directamente. Definido en
 \bottomrule
 \end{longtable}
 
-\nota{La documentación anterior daba por existentes \codigo{persona} y
-\codigo{credencial}. La consulta al catálogo de Neon el 14-12-2026 devuelve
-solo las cuatro tablas \codigo{OpenIddict*}: el resto es diseño, no base
-instalada.}
+\nota{El catálogo de Neon devuelve solo las cuatro tablas
+\codigo{OpenIddict*}: \codigo{persona} y \codigo{credencial} son diseño, no
+base instalada.}
 
 Reglas del módulo: las altas, bajas y cambios de correo los hace
 Administración TI; las aplicaciones solo leen el contrato de identidad (por
@@ -128,14 +127,16 @@ futuros módulos como notas o apoyo, no es un módulo real) y el ejecutor
 \codigo{pasos/} (mantenimiento) y \codigo{datos-prueba/} (solo desarrollo,
 excluidos del release).
 
-Componentes de despliegue, en \codigo{mpaz-matricula/deploy/}:\begin{itemize}[leftmargin=*,itemsep=0.15em]
+Componentes de despliegue, en \codigo{mpaz-matricula/deploy/}:
+
+\begin{itemize}[leftmargin=*,itemsep=0.15em]
 \item \codigo{build-release.sh}, \codigo{mpaz-matriculas.service} y
   \codigo{mpaz-matriculas.env.example}.
 \item \codigo{scripts/publicar-paquete.sh}: release \codigo{linux-x64} con
   SHA-256.
 \end{itemize}
-Las carpetas
-\codigo{BackgroundServices/} y \codigo{Endpoints/} de Web existen pero están
-vacías: el único proceso en segundo plano, la revisión de alertas cada 15
-minutos, vive en \codigo{Servicios/AlertasProgramadas.cs} y se registra como
-\codigo{BackgroundService} en \codigo{Program.cs}.
+
+Las carpetas \codigo{BackgroundServices/} y \codigo{Endpoints/} de Web
+existen pero están vacías: el único proceso en segundo plano, la revisión de
+alertas cada 15 minutos, vive en \codigo{Servicios/AlertasProgramadas.cs} y se
+registra como \codigo{BackgroundService} en \codigo{Program.cs}.

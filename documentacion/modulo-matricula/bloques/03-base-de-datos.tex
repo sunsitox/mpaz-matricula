@@ -1,7 +1,7 @@
 \section{Base de datos}
 
 Motor PostgreSQL. La base principal es \codigo{mpaz} en Neon (Ohio): el portal
-desplegado escribe ahí y así sigue desde el 10-12-2026. El desarrollo usa un
+desplegado escribe ahí. El desarrollo usa un
 clúster PostgreSQL 18 propio en \codigo{127.0.0.1:5433} con base
 \codigo{mpaz\_matricula}, que no toca el servicio del puerto 5432. El servidor
 del colegio tiene PostgreSQL 16 y le faltan los pasos 32 a 44. El portal usa
@@ -88,15 +88,14 @@ disparadores}. El paso 36 agregó 47 índices a llaves foráneas y el paso 37
 auditó cuatro tablas sensibles (ficha médica del personal, nota de retiro,
 situación familiar y certificado emitido).
 
-El paso 44 existe y audita las tres tablas de configuración que faltaban
-(roles, matriz de permisos y año escolar), pero \textbf{todavía no está
-aplicado en Neon ni en el servidor del colegio}: la consulta de abajo devuelve
-49 hoy y devolverá 52 cuando una persona lo aplique con respaldo previo. El
-documento de base de datos se regeneró sobre una copia con el paso 44
- aplicado, por eso allí la cifra es 52; el detalle de la diferencia está en el
-bloque de pendientes.
+El paso 44 audita las tres tablas de configuración que faltaban (roles, matriz
+de permisos y año escolar), pero \textbf{todavía no está aplicado en Neon ni
+en el servidor del colegio}: la consulta de abajo devuelve 49 disparadores y
+devolverá 52 cuando se aplique con respaldo previo. El documento de base de
+datos describe el esquema con el paso 44 y por eso allí la cifra es 52 (ver
+Pendientes).
 
-Estos números no se escriben a mano. Para volver a contarlos:
+Para contar los objetos de nuevo:
 
 \begin{quote}\small
 \codigo{select count(*) from pg\_tables where schemaname = 'mpaz\_matricula';}\\
@@ -110,9 +109,9 @@ Estos números no se escriben a mano. Para volver a contarlos:
 \nota{El rol \codigo{mpaz\_app} no puede UPDATE/DELETE en las tablas de solo
 inserción (\codigo{historial\_cambios}, \codigo{registros\_acceso},
 \codigo{administracion\_medicamento}); el script 04 aborta si conserva esos
-privilegios. La columna \codigo{autoriza\_paracetamol} salió del DDL: el dato
-vive en la ficha como \codigo{AutorizaParacetamol} y en
-\codigo{datos\_snapshot}. El detalle objeto por objeto —cada tabla con sus
+privilegios. La autorización de paracetamol no es una columna: el dato vive en
+la ficha como \codigo{AutorizaParacetamol} y en \codigo{datos\_snapshot}. El
+detalle objeto por objeto —cada tabla con sus
 columnas, restricciones, índices y disparadores— está en
 \path{documentacion/base-de-datos/documentacion-base-datos.pdf}, generado con
 \codigo{documentacion/base-de-datos/generar.py}.}
@@ -132,7 +131,7 @@ columnas, restricciones, índices y disparadores— está en
 \item \textbf{Salud y medicación}: antecedentes, situaciones médicas,
   prescripciones, dosis y libro TENS. El protocolo TENS no está formalizado
   por escrito: hoy la habilitación de la medicación es una orden expresa de
-  Dirección, y así se muestra en el manual y en el portal.
+  Dirección.
 \item \textbf{Egreso y constancia}: \codigo{egreso\_estudiante} (un egreso
   vigente por alumno) y \codigo{constancia\_egreso} (folio único, firmante
   y marca de provisional). Ver el bloque de egreso.
@@ -163,11 +162,11 @@ curso, no hace nada. Si falla, deja un aviso
 (\codigo{RAISE WARNING}) y devuelve la fila: \textbf{nunca bloquea una
 matrícula}.
 
-Quién lo usa: el sitio web anterior, que sigue en línea y lee esas tablas.
-Por qué existe: durante la transición los dos sistemas conviven y no se
-quiso mantener dos cargas de alumnos. Cuando el sitio anterior se retire, el
-disparador y la función se eliminan juntos; hasta entonces, cualquier cambio
-de modelo en \codigo{matricula\_anual} debe revisar esta copia.
+El sitio web anterior sigue en línea y lee esas tablas. El disparador existe
+porque durante la transición los dos sistemas conviven y no se quiso mantener
+dos cargas de alumnos. Cuando el sitio anterior se retire, el disparador y la
+función se eliminan juntos; hasta entonces, cualquier cambio de modelo en
+\codigo{matricula\_anual} debe revisar esta copia.
 
 \subsection{Diagramas de datos}
 

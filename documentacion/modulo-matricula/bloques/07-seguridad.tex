@@ -65,7 +65,7 @@ revisar un caso concreto, se agrega temporalmente otro rol —el de menor acceso
 que sirva, por ejemplo Docente— y lo cierra al terminar. Ese cambio a sí misma
 queda con una frase propia en Actividad («Se agregó o cerró un rol a sí
 mismo»). Si el rol agregado abre salud, medicación o datos judiciales, se
-dejade además un aviso dirigido a Dirección en la misma pantalla, porque el
+deja además un aviso dirigido a Dirección en la misma pantalla, porque el
 portal no envía correos. Esa regla de rol se apoya en los permisos: ningún rol
 con acceso clínico o judicial se otorga sin dejar rastro, pero el aviso es
 visible solo para quien mire Actividad; falta un canal que interrumpa a
@@ -78,12 +78,11 @@ asignar roles sensibles.
 
 \subsection{Auditoría de la configuración}
 
-La matriz de permisos no tenía disparador de auditoría: un cambio en
-\codigo{rol\_permiso} no dejaba rastro. El paso 44 audita \codigo{rol},
-\codigo{rol\_permiso} y \codigo{anio\_escolar}. Quedan sin auditar, a
-propósito: los catálogos que cargan los scripts (\codigo{curso},
-\codigo{comuna}), el contador de folios, la tabla derivada de alertas, la
-tabla de la carga 2026 y las tablas de Identity.
+Sin el paso 44, un cambio en \codigo{rol\_permiso} no deja rastro. Ese paso
+audita \codigo{rol}, \codigo{rol\_permiso} y \codigo{anio\_escolar}. Quedan
+sin auditar, a propósito: los catálogos que cargan los scripts
+(\codigo{curso}, \codigo{comuna}), el contador de folios, la tabla derivada
+de alertas, la tabla de la carga 2026 y las tablas de Identity.
 
 \subsection{Validación pública del certificado}
 
@@ -108,8 +107,9 @@ de quién hace la poda.
 \subsection{Medidas parciales (estado al 14-12-2026)}
 
 \textbf{Ya en el código:} cookies seguras y HSTS en producción, antiforgery
-global, cabeceras de seguridad, límite de intentos en el acceso, límite nuevo
-en la validación pública, auditoría de accesos y de la configuración, y
+global, cabeceras de seguridad, límite de intentos en el acceso, límite de
+consultas en la validación pública, auditoría de accesos y de la
+configuración, y
 bloqueo de arranque con contraseñas conocidas.
 
 \textbf{Todavía no desplegado ni comprobado:} TLS de extremo a extremo,

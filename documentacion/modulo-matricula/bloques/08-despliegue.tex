@@ -90,10 +90,10 @@ de matrícula.
 
 En desarrollo se usaron contraseñas en texto plano (la de PostgreSQL, la de
 Neon y la clave inicial compartida). El repositorio no contiene la clave de
-Neon: se buscó en el historial completo
-(\codigo{git log -{}-all -S"npg\_"}) y no aparece. Sí aparecía la clave
-inicial compartida en tres scripts de capturas; ya no está: ahora esos
-script piden la clave por la variable de entorno \codigo{CLAVE}.
+Neon: no aparece en el historial completo
+(\codigo{git log -{}-all -S"npg\_"}). La clave inicial compartida sí quedó en
+el historial, en tres scripts de capturas; en el árbol de trabajo ya no está,
+porque esos scripts piden la clave por la variable de entorno \codigo{CLAVE}.
 
 Procedimiento para rotar, cuando el colegio fije la fecha:
 
@@ -118,16 +118,18 @@ git, hay que cerrar también esa ventana:
 
 \begin{enumerate}[leftmargin=*,itemsep=0.2em]
 \item Liste las cuentas que todavía tienen la marca de cambio obligatorio:
-  \codigo{select u.\"Email\", c.\"ClaimValue\" from \"AspNetUsers\" u join
-  \"AspNetUserClaims\" c on c.\"UserId\" = u.\"Id\" where
-  c.\"ClaimType\" = 'debe\_cambiar\_contrasena';}
+\begin{lstlisting}
+select u."Email", c."ClaimValue" from "AspNetUsers" u
+  join "AspNetUserClaims" c on c."UserId" = u."Id"
+ where c."ClaimType" = 'debe_cambiar_contrasena';
+\end{lstlisting}
 \item Restablezca la contraseña de cada una desde \textbf{Administración →
   Funcionarios}. El portal entrega una clave temporal de un solo uso y obliga
   a cambiarla en el siguiente ingreso.
 \item Compruebe que no quedan cuentas de ejemplo:
   \codigo{select nombre, correo from funcionario where correo ilike
-  '%prueba%' or nombre ilike '%prueba%' or nombre ilike '%ejemplo%';} debe
-  devolver cero filas. En Neon devuelve cero: la única cuenta es la de la
+  '\%prueba\%' or nombre ilike '\%prueba\%' or nombre ilike '\%ejemplo\%';}
+  debe devolver cero filas. En Neon devuelve cero: la única cuenta es la de la
   persona que administra el portal.
 \item Revise el historial con \codigo{git log -{}-all -S"<clave vieja>"} y,
   si el repositorio se comparte fuera del equipo, reescriba ese historial o
@@ -181,10 +183,9 @@ entonces retirar la 16.
 \subsection{Respaldos}
 
 Respaldo y restauración probados el 17-11-2026 en copia local
-(\codigo{artifacts/respaldo/}). Para repetirlo contra una versión anterior hay
-que volcar con \codigo{-{}-no-statistics}, como se explicó arriba. Falta
-respaldo programado, copia externa cifrada y prueba de restauración en el
-servidor.
+(\codigo{artifacts/respaldo/}). Para restaurar en una versión anterior hay que
+volcar con \codigo{-{}-no-statistics}, como se explicó arriba. Falta respaldo
+programado, copia externa cifrada y prueba de restauración en el servidor.
 
 Hay además una copia versionada de la estructura, sin datos ni claves:
 \codigo{database/\allowbreak esquema-completo/\allowbreak mpaz\_matricula-esquema.sql}, generada con

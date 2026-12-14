@@ -325,7 +325,7 @@ sequenceDiagram
 **Reglas:** el código se guarda solo como hash; el folio es correlativo por año;
 la vigencia es de 30 días; un certificado anulado responde inválido. La emisión
 se audita con la acción `EMITIR`, agregada al `CHECK` de `registros_acceso` en
-el paso 28 (antes el `INSERT` fallaba y el rastro se perdía).
+el paso 28 (sin esa acción el `INSERT` fallaba y el rastro se perdía).
 
 ### 4.4 Registro de dosis administrada (TENS)
 
@@ -952,26 +952,25 @@ remite a las notas.
 
 ---
 
-## 11. Cambios de la revisión del 14-12-2026
+## 11. Estado del sistema al 14-12-2026
 
-Esta sección resume qué se corrigió al comparar los tres documentos con el
-código y con la base. Lo que sigue pendiente está en
-`DECISIONES-PENDIENTES.md`.
+Esta sección resume el estado comprobado contra el código y contra la base. Lo
+que sigue pendiente está en `DECISIONES-PENDIENTES.md`.
 
 ### 11.1 Seguridad y cuentas
 
 - **Cambios de cuenta en Actividad.** Crear una cuenta, cambiar nombre o
-  roles, cerrar un rol, restablecer la contraseña y desbloquear ya quedaban en
-  `registros_acceso`; ahora la pantalla Actividad los muestra con una frase en
+  roles, cerrar un rol, restablecer la contraseña y desbloquear quedan en
+  `registros_acceso`. La pantalla Actividad los muestra con una frase en
   palabras («Restableció una contraseña», «Cerró un rol de una cuenta») en la
   columna Detalle.
-- **Auditoría de la configuración.** Nuevo paso 44: disparadores de auditoría
-  en `rol`, `rol_permiso` y `anio_escolar`. Sin él, un cambio de permisos no
-  dejaba rastro.
+- **Auditoría de la configuración.** El paso 44 crea los disparadores de
+  auditoría de `rol`, `rol_permiso` y `anio_escolar`. Sin ese paso, un cambio
+  de permisos no deja rastro. Todavía no está aplicado en Neon ni en el
+  servidor del colegio.
 - **Validación pública del certificado.** `/c/{código}` y
-  `/Certificados/Validar` tienen límite de 30 consultas cada 5 minutos por IP
-  (antes el limitador solo cubría el acceso). La página muestra iniciales y
-  curso, no el nombre completo del menor.
+  `/Certificados/Validar` tienen un límite de 30 consultas cada 5 minutos por
+  IP. La página muestra iniciales y curso, no el nombre completo del menor.
 - **Vigencia del certificado.** Se calcula como emisión + 30 días
   (`EmisionCertificado.DiasVigencia`); la tabla no guarda una columna de
   vigencia porque no hace falta. El papel y la validación pública dicen la
@@ -979,14 +978,14 @@ código y con la base. Lo que sigue pendiente está en
 - **Segundo factor y doble confirmación de roles.** No están implementados:
   quedan como decisión del colegio (puntos 1 y 2 del archivo de pendientes).
 - **Texto legal.** La fecha de la Ley 21.719 (15-10-2027) es correcta: la Ley
-  21.855 postergó la vigencia original del 01-12-2026. El texto necesita
-  revisión jurídica igual.
+  21.855 postergó la vigencia del 01-12-2026. El texto necesita revisión
+  jurídica antes de esa fecha.
 
 ### 11.2 Estados y validación
 
 - **La base no impide saltos de estado.** Solo limita los valores posibles y
   exige responsable y fecha en `CONFIRMADA`; el orden lo controla la
-  aplicación. La frase anterior del documento era falsa.
+  aplicación, en `RegistroFicha`.
 - **Matrícula «validada».** La fuente de verdad es
   `matricula_anual.validada_en` (con `validada_por`). `ficha_version.estado_validacion`
   describe la revisión de esa versión de la ficha. El certificado se emite con
@@ -1001,17 +1000,18 @@ código y con la base. Lo que sigue pendiente está en
   con `funcionario.sso_sujeto` (y por correo como respaldo). Si cambia el
   correo, `funcionario.correo` se actualiza; la cuenta de Identity se busca
   primero por `sso_sujeto`, así que el enlace no se rompe. El esquema
-  `mpaz_auth` guarda solo el emisor SSO (OpenIddict) y la tabla `persona`.
+  `mpaz_auth` guarda solo el emisor SSO (cuatro tablas `OpenIddict*`);
+  `persona` y `credencial` son diseño y no están creadas.
 - **Conteos.** 46 tablas, 3 vistas, 36 secuencias, 82 llaves foráneas y
   49 disparadores en `mpaz_matricula` **sin** el paso 44; con el paso 44 son
   52. Son 13 áreas de permiso y 107 filas en `rol_permiso`.
-- **Paso 44.** Audita `rol`, `rol_permiso` y `anio_escolar`. Existe en el
-  repositorio y **no está aplicado** en Neon ni en el servidor: el documento de
-  base de datos se regeneró sobre una copia con el paso aplicado.
-  Los comandos para recontar están en el bloque de base de datos.
+- **Paso 44.** Audita `rol`, `rol_permiso` y `anio_escolar`. Está en el
+  repositorio y **no está aplicado** en Neon ni en el servidor. El documento de
+  base de datos describe el esquema con el paso aplicado, por eso allí la cifra
+  es 52. Los comandos para recontar están en el bloque de base de datos.
 - **Folios de ficha sin fila.** El folio se reserva al cerrar el paso 8; si el
-  guardado falla, el número queda usado sin documento. Son 12 casos. El
-  colegio debe decidir si lo acepta (punto 10 de pendientes).
+  guardado falla, el número queda usado sin documento. Son 12 casos en la base
+  de desarrollo. El colegio debe decidir si lo acepta (punto 10 de pendientes).
 - **Análisis de documentos.** `documento.estado_analisis` queda en `PENDIENTE`:
   el portal valida extensión y firma real del archivo, pero no tiene antivirus.
 - **Región.** La base está en Neon, Ohio (EE. UU.). La ficha tarda 2,86 s por
@@ -1024,7 +1024,7 @@ código y con la base. Lo que sigue pendiente está en
   eso y el permiso `MEDICACION:VALIDAR` de TENS no lo usa ninguna acción. Las
   prescripciones se cargan fuera del portal.
 - La autorización de paracetamol es un campo de la ficha: no vence, no se
-  revoca y no avisa. El manual ya lo dice así; cambiarlo exige decisión del
-  colegio (punto 4).
-- El protocolo TENS no está formalizado por escrito. La versión anterior de
-  este documento decía que estaba aprobado el 10-12-2026; se corrigió.
+  revoca y no avisa. Cambiar ese comportamiento exige decisión del colegio
+  (punto 4).
+- El protocolo TENS no está formalizado por escrito. La habilitación de la
+  medicación es hoy una orden expresa de Dirección.

@@ -26,6 +26,11 @@ programados y copia externa, rotación de credenciales visibles, mover la base
 a \codigo{/srv/mpaz-data} y publicación con dominio propio y Cloudflare
 Access.
 
+Neon es la base principal. El paso al servidor del colegio, con Neon como
+respaldo, está en pausa hasta que el colegio decida cuánto trabajo puede
+perder, quién administra copias y restauración, y qué hace Neon en una
+emergencia.
+
 \subsection{Decisiones del colegio y del equipo}
 
 La lista completa, con la pregunta concreta para el colegio, está en
@@ -52,9 +57,9 @@ La lista completa, con la pregunta concreta para el colegio, está en
 \subsection{Decisiones técnicas abiertas}
 
 Índices duplicados (4 pares), la tabla \codigo{import\_carga\_2026}, 12 folios
-sin ficha y el RUT libre en \codigo{ficha\_salud\_funcionario}. Se dejaron sin
-tocar porque cada uno puede rechazar datos que hoy se aceptan o cambiar la
-carga.
+sin ficha y el RUT libre en \codigo{ficha\_salud\_funcionario}. Se mantienen
+sin tocar porque cada uno puede rechazar datos que hoy se aceptan o cambiar
+la carga.
 
 \codigo{import\_carga\_2026} \textbf{sí está dentro del esquema}: vive en
 \codigo{mpaz\_matricula}, guarda RUT, direcciones y situación médica de la
@@ -62,19 +67,8 @@ carga 2026 y no tiene auditoría. En Neon está \textbf{vacía} (cero filas). La
 pregunta es cuándo borrarla o protegerla después de la carga
 (\path{DECISIONES-PENDIENTES.md}, punto 13).
 
-Los 12 folios sin fila salieron de la base de desarrollo: el folio se reserva
-al abrir el paso 8 y, si la ficha no se cierra, el número queda usado. En Neon
-hoy hay cero folios y cero fichas, así que el caso no está en producción. La
-pregunta de si un folio debe reservarse solo al guardar está en
+Los 12 folios sin ficha salieron de la base de desarrollo: el folio se reserva
+al abrir el paso 8 y, si la ficha no se cierra, queda usado. En Neon no hay
+folios ni fichas. La decisión de reservar el folio solo al guardar está en
 \path{DECISIONES-PENDIENTES.md}, punto 10.
 
-\subsection{Base principal y respaldo}
-
-Neon es la base principal. El paso al servidor del colegio, con Neon como
-respaldo, está en pausa hasta que el colegio decida cuánto trabajo puede
-perder, quién administra copias y restauración, y qué hace Neon en una
-emergencia.
-
-\nota{Documento revisado contra el código y la base el 14-12-2026. Lo descrito
-es lo que la aplicación hace hoy; los ítems pendientes no se documentan como
-funcionalidad existente.}

@@ -1,4 +1,3 @@
-\clearpage
 \section*{Anexo A. Matriz de permisos}
 \addcontentsline{toc}{section}{Anexo A. Matriz de permisos}
 
@@ -49,15 +48,10 @@ Egreso de 8º     & L C E X & L C E X & L C E X & --- & --- & --- & --- & --- & 
 
 \begin{center}
 \footnotesize
-\begin{longtable}{@{}p{0.26\textwidth}p{0.66\textwidth}@{}}
+\begin{tabular}{@{}p{0.26\textwidth}p{0.66\textwidth}@{}}
 \toprule
 \textbf{Sección} & \textbf{Roles que la ven}\\
 \midrule
-\endfirsthead
-\toprule
-\textbf{Sección} & \textbf{Roles que la ven}\\
-\midrule
-\endhead
 Certificados & SEC, DIR, INS, PIE, UTP, CONV (exige \codigo{DOCUMENTOS:LEER}; TENS queda fuera)\\
 Alertas de vencimiento & SEC, DIR\\
 Enfermería (panel TENS) & TENS, UTP (exige \codigo{MEDICACION:LEER}; Dirección queda fuera)\\
@@ -66,7 +60,7 @@ Fichas médicas del personal & DIR, UTP (por nombre de rol)\\
 Configuración · año escolar & SEC, DIR (por nombre de rol; Administración TI no la ve)\\
 Descarga de la ficha de matrícula & SEC, DIR, INS, UTP, CONV\\
 \bottomrule
-\end{longtable}
+\end{tabular}
 \end{center}
 
 \subsection*{A.3 Notas}
@@ -78,10 +72,10 @@ Descarga de la ficha de matrícula & SEC, DIR, INS, UTP, CONV\\
 \item \textbf{UTP y PIE:} UTP \textbf{sí} tiene \codigo{PIE:LEER} en la
   base; la ocultación por rol solo afecta a Inspectoría.
 \item \textbf{Descarga de la ficha:} el PDF se arma solo con las secciones que
-  la sesión puede leer. Descargar es más que mirar solo en el control de
-  acceso, no en el contenido: un rol sin \codigo{SALUD:LEER} recibe el PDF sin
-  los bloques de salud, PIE ni retiro que no le corresponden. TENS no puede
-  descargarla: no está en la lista de roles de esta fila.
+  la sesión puede leer, así que el control no está únicamente en el botón: un
+  rol sin \codigo{SALUD:LEER} recibe el PDF sin los bloques de salud, PIE ni
+  retiro que no le corresponden. TENS no puede descargarla: no está en la
+  lista de roles de esta fila.
 \item \textbf{Situación familiar:} la ven UTP, Convivencia, PIE, Inspectoría y
   Dirección. PIE e Inspectoría la ven por regla de rol, sin fila propia en
   \codigo{rol\_permiso}. Solo UTP y Convivencia la registran.

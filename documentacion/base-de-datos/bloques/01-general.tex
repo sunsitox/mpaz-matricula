@@ -7,8 +7,8 @@ egresos y la auditoría.
 
 Este documento describe ese esquema objeto por objeto: tablas, columnas,
 restricciones, índices, disparadores, funciones y vistas. La estructura de
-cada tabla está generada desde el catálogo de PostgreSQL; la descripción de
-conjunto es la de esta sección.
+cada tabla proviene del catálogo de PostgreSQL; la descripción de conjunto
+está en esta sección.
 
 \subsection{Dónde vive}
 
@@ -80,12 +80,11 @@ Una base que ya existe se actualiza con los pasos numerados de
 \codigo{database/aplicar.sh}. El último es el \codigo{44}. Cada paso explica
 arriba qué cambia y termina con una consulta de verificación.
 
-\nota{Este documento se regeneró sobre una copia de la base con el paso
-\codigo{44} aplicado, para que el disparador de auditoría de \codigo{rol},
-\codigo{rol\_permiso} y \codigo{anio\_escolar} aparezca descrito. En Neon ese
-paso todavía \textbf{no} está aplicado: hoy tiene 49 disparadores y esta
-versión describe 52. La diferencia se cierra cuando una persona aplique el
-paso con respaldo previo.}
+\nota{Este documento describe el esquema con el paso \codigo{44} aplicado, que
+audita \codigo{rol}, \codigo{rol\_permiso} y \codigo{anio\_escolar}. En Neon
+eso paso todavía \textbf{no} está aplicado: allí hay 49 disparadores y aquí se
+describen 52. La diferencia se cierra cuando se aplique el paso con respaldo
+previo.}
 
 \subsection{Convenciones}
 

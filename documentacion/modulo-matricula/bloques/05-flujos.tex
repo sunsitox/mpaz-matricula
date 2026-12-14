@@ -23,8 +23,7 @@ restricciones: la columna \codigo{estado} admite solo esos cinco valores, y
 \codigo{CONFIRMADA} exige responsable y fecha. Nada impide, desde SQL, pasar
 de \codigo{BORRADOR} a \codigo{CONFIRMADA}. El orden de los pasos vive en
 \codigo{RegistroFicha} y en \codigo{RegistroFicha.EstadoTrasCorreccion}, y se
-prueba con las pruebas automatizadas. Antes este documento decía que «la base
-impide saltos»: no es cierto y el texto ya está corregido.
+prueba con las pruebas automatizadas.
 
 \subsection{Ficha y PDF}
 
@@ -92,10 +91,9 @@ autorización de medicación está otorgada.
 para crear ni para validar una prescripción: las órdenes se cargan por base de
 datos y el portal solo las lee para saber si hay una vigente. El permiso
 \codigo{MEDICACION:VALIDAR} existe en la matriz de TENS, pero ninguna acción
-lo usa. La columna
-\codigo{autoriza\_paracetamol} salió del DDL: el dato vive en la ficha como
-campo \codigo{AutorizaParacetamol} (paso 6 del asistente) y en
-\codigo{datos\_snapshot}; la orden médica real va en la prescripción.
+lo usa. La autorización de paracetamol no es una columna: el dato vive en la
+ficha como campo \codigo{AutorizaParacetamol} (paso 6 del asistente) y en
+\codigo{datos\_snapshot}; la orden médica va en la prescripción.
 
 \textbf{Quién carga la orden y qué queda registrado.} Hoy la carga una persona
 con acceso directo a la base, a mano o con un script; no hay pantalla. Para que
