@@ -84,10 +84,10 @@ Descarga de la ficha de matrícula & SEC, DIR, INS, UTP, CONV\\
   tres roles.
 \item \textbf{Alertas:} TENS, Inspectoría, Convivencia y UTP no ven el apartado,
   aunque tengan el permiso del área.
-\item \textbf{Medicación:} TENS registra dosis solo con
-  \codigo{Medicacion:Habilitada=true}, orden vigente y autorización otorgada.
-  Tiene además \codigo{MEDICACION:VALIDAR}, pero ninguna pantalla lo usa: la
-  orden médica no se valida en el portal.
+\item \textbf{Medicación:} TENS carga la orden médica y registra dosis solo
+  con \codigo{Medicacion:Habilitada=true}, orden vigente y autorización
+  otorgada. Dirección valida la orden con \codigo{MEDICACION:VALIDAR} y no
+  puede validar una orden que cargó ella misma.
 \item \textbf{Reglas por rol:} las restricciones marcadas con asterisco viven en
   \codigo{Seguridad/\allowbreak AccesoSecciones.cs} y se aplican junto con la tabla de
   permisos, no en su reemplazo.

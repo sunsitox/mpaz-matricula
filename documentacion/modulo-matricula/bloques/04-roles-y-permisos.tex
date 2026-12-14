@@ -67,21 +67,20 @@ Decisión del colegio del 10-12-2026, aplicada con los pasos 39 y 40:
 \textbf{Rol} & \textbf{Salud} & \textbf{Medicación} & \textbf{Judicial}\\
 \midrule
 SECRETARIA & leer, crear, editar & — & leer, crear, editar\\
-DIRECCION & leer, crear, editar & leer & leer\\
+DIRECCION & leer, crear, editar & leer, validar & leer\\
 UTP & leer, crear, editar & leer & leer\\
 INSPECTORIA & — & — & —\\
 EQUIPO\_PIE & leer & — & —\\
-TENS & leer, validar & leer, crear, validar, administrar & —\\
+TENS & leer, validar & leer, crear, administrar & —\\
 CONVIVENCIA & — & — & —\\
 DOCENTE & — & — & —\\
 \bottomrule
 \end{longtable}
 
-\nota{La base ya tiene \codigo{PIE:LEER} para UTP. Queda una fila sin uso:
-\codigo{MEDICACION:VALIDAR} para TENS existe como permiso, pero ninguna
-pantalla lo usa porque el portal no valida prescripciones. Está en
-\path{DECISIONES-PENDIENTES.md} para que el colegio decida quién carga y
-valida la orden médica.}
+\nota{La base ya tiene \codigo{PIE:LEER} para UTP. Desde el 14-12-2026 la
+orden médica se carga en el portal: TENS la carga con \codigo{MEDICACION:CREAR}
+y Dirección la valida con \codigo{MEDICACION:VALIDAR}. El TENS ya no tiene ese
+permiso y quien cargó la orden no puede validarla.}
 
 \nota{El colegio confirmó la matriz del área de matrícula el 26-11-2026 y el
 reparto de salud, medicación y judicial el 10-12-2026. Falta cargar esa

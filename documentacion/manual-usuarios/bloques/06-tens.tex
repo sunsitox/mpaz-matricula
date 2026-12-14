@@ -98,21 +98,25 @@ la sesión no puede leer.
 
 \subsection{De dónde sale la orden médica}\label{sec:tens-orden}
 
-El portal \textbf{no crea ni valida recetas}. La orden médica se recibe en el
-colegio (papel o receta del profesional) y se carga fuera del portal, con los
-datos de la prescripción: medicamento, dosis, frecuencia y hasta cuándo vale.
-El TENS solo ve en pantalla si hay una orden vigente para ese estudiante.
+El portal \textbf{no crea ni valida recetas}: no prescribe ni indica
+medicamentos. La orden médica se recibe en el colegio (papel o receta del
+profesional) y el TENS la transcribe en el portal.
 
-Si la receta cambia, pida la actualización antes de registrar la próxima
-dosis: el portal no deja registrar con una orden vencida.
+\begin{enumerate}[leftmargin=*,itemsep=0.2em]
+\item Abra la ficha del alumno en Enfermería y pulse \textbf{+ Cargar orden
+  médica}.
+\item Elija la autorización de medicación firmada por el apoderado.
+\item Escriba el medicamento, la dosis, la vía, la frecuencia y las fechas de
+  inicio y término tal como están en la receta. El escaneo es opcional.
+\item Guarde. La orden queda \textbf{en espera de validación} y el portal
+  todavía no deja registrar la dosis.
+\item Dirección la revisa en \textbf{Órdenes médicas} y la valida. Recién
+  entonces el bloque \textbf{+ Registrar dosis} se habilita.
+\end{enumerate}
 
-\textbf{A quién pedir la carga.} El TENS no puede cargar la orden: no hay
-pantalla para eso. Pídasela a \textbf{Dirección}, que la encarga a quien
-administra el sistema y responde por el respaldo en papel. La orden queda
-vigente cuando se registra con su validación y la fecha; el portal solo
-comprueba que exista.
+Quien cargó la orden no puede validarla: si la cargó usted, pida a Dirección
+que la revise. Si la receta cambia, pida la actualización antes de registrar la
+próxima dosis: el portal no deja registrar con una orden vencida.
 
-\pendiente{La habilitación de medicación es hoy una orden expresa de Dirección.
-El protocolo escrito del TENS no está formalizado: por eso el manual no lo
-describe como procedimiento cerrado, aunque la medicación ya esté
-habilitada.}
+\pendiente{Escaneo opcional: la orden se puede cargar sin el papel. Guarde el
+respaldo en el expediente cuando llegue.}

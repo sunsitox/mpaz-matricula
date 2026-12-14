@@ -15,6 +15,9 @@ public class Prescripcion
 
     public int AutorizacionId { get; set; }
 
+    /// <summary>IMAGEN, CONVIVENCIA o MEDICACION; el esquema sólo acepta MEDICACION.</summary>
+    public string TipoAutorizacion { get; set; } = "MEDICACION";
+
     public string Medicamento { get; set; } = string.Empty;
 
     public decimal DosisCantidad { get; set; }
@@ -27,12 +30,33 @@ public class Prescripcion
 
     public string? Horario { get; set; }
 
+    public string? Precauciones { get; set; }
+
+    public string? MedicoNombre { get; set; }
+
+    /// <summary>Escaneo de la orden médica; opcional (paso 45).</summary>
+    public int? OrdenDocumentoId { get; set; }
+
     public DateOnly VigenteDesde { get; set; }
 
     public DateOnly VigenteHasta { get; set; }
 
     /// <summary>PENDIENTE_VALIDACION, VIGENTE, SUSPENDIDA o VENCIDA.</summary>
     public string Estado { get; set; } = "PENDIENTE_VALIDACION";
+
+    /// <summary>Función que validó la orden; debe ser distinta de quien la cargó.</summary>
+    public int? ValidadaPor { get; set; }
+
+    public DateTimeOffset? ValidadaEn { get; set; }
+
+    /// <summary>TENS que cargó la orden en el portal.</summary>
+    public int? TensResponsableId { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    public int Version { get; set; } = 1;
 }
 
 /// <summary>

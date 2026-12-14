@@ -129,6 +129,14 @@
             </details>
         }
 
+        @if (Model.PuedeRegistrar)
+        {
+            <p>
+                <a class="admin__boton" asp-controller="Prescripciones" asp-action="Cargar"
+                   asp-route-estudianteId="@Model.EstudianteId">+ Cargar orden médica</a>
+            </p>
+        }
+
         @if (!Model.PuedeRegistrar)
         {
             <div class="admin__tarjeta">

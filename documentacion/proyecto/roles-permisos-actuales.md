@@ -37,6 +37,9 @@ La versión resumida está en el anexo A de la documentación técnica.
 | **Ver/registrar observaciones de situación familiar** | `SITUACION_FAMILIAR:LEER` / `CREAR` / `EDITAR` |
 | **Fichas médicas del personal** (`/personal/fichas-medicas`) | roles `UTP` o `DIRECCION` (por nombre de rol) |
 | Registrar una dosis | `MEDICACION:CREAR` (además, `Medicacion:Habilitada=true`) |
+| Ver las órdenes médicas (`/ordenes-medicas`) | `MEDICACION:LEER` |
+| Cargar una orden médica | `MEDICACION:CREAR` (TENS), desde la ficha en Enfermería |
+| Validar una orden médica | `MEDICACION:VALIDAR` (Dirección; no puede ser quien la cargó) |
 | Certificado: generar | `DOCUMENTOS:CREAR` o `DOCUMENTOS:EDITAR` (Secretaría) |
 | Certificado: ver historial | `DOCUMENTOS:LEER` |
 | Certificado: firma impresa | no depende del permiso: firma el funcionario con rol `DIRECCION` vigente, aunque lo genere Secretaría |

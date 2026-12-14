@@ -22,6 +22,8 @@
     var puedeAlertas = User.PuedeVerAlertas();
     // Panel de trabajo del TENS: lista y atención sin abrir la ficha completa.
     var puedeTens = User.PuedeVerEnfermeria();
+    // Órdenes médicas: el TENS las carga y Dirección las valida (MAT-05).
+    var puedeOrdenes = User.HasClaim("permiso", "MEDICACION:LEER");
     var puedeFuncionarios = User.HasClaim("permiso", "ADMIN:ADMINISTRAR");
     // Actividad es auditoría: si se muestra sin el permiso, el clic termina en denegado.
     var puedeActividad = User.PuedeVerActividad();
@@ -145,6 +147,12 @@
                    asp-controller="Tens" asp-action="Index">Enfermería</a>
             }
 
+            @if (puedeOrdenes)
+            {
+                <a class="@Clase("Prescripciones")" aria-current="@Actual("Prescripciones")"
+                   asp-controller="Prescripciones" asp-action="Index">Órdenes médicas</a>
+            }
+
             @if (puedeActividad)
             {
                 <a class="@Clase("Home", "Actividad")" aria-current="@Actual("Home", "Actividad")"
@@ -164,6 +172,10 @@
                 <a class="@Clase("Funcionarios")" aria-current="@Actual("Funcionarios")"
                    asp-controller="Funcionarios" asp-action="Index">Funcionarios</a>
             }
+
+            <p class="admin__menu-titulo admin__menu-titulo--secundario">Ayuda</p>
+            <a class="@Clase("Home", "EnlacesOficiales")" aria-current="@Actual("Home", "EnlacesOficiales")"
+               asp-controller="Home" asp-action="EnlacesOficiales">Enlaces oficiales</a>
         </nav>
 
         <main id="contenido-principal" tabindex="-1" class="admin__contenedor">

@@ -48,14 +48,19 @@ hash SHA-256 y almacenamiento fuera de \codigo{wwwroot}. Cada requisito se
 marca recibido/no aplica/pendiente sin bloquear la matrícula.
 
 \codigo{documento.estado\_analisis} admite tres valores
-(\codigo{PENDIENTE}, \codigo{LIMPIO}, \codigo{RECHAZADO}), pero \textbf{el
-portal no tiene antivirus}: comprueba que el archivo sea del tipo declarado y
-lo deja en \codigo{PENDIENTE}. Ninguna parte del código lo mueve a
-\codigo{LIMPIO}. La pregunta de instalar un antivirus está en
-\path{DECISIONES-PENDIENTES.md}, punto 12. El escaneo de
-la ficha firmada se guarda como documento \codigo{FICHA\_FIRMADA};
+(\codigo{PENDIENTE}, \codigo{LIMPIO}, \codigo{RECHAZADO}): el portal comprueba
+que el archivo sea del tipo declarado y lo deja en \codigo{PENDIENTE}.
+Ninguna parte del código lo mueve a \codigo{LIMPIO}. El escaneo de
+la ficha firmada se guarda como documento \codigo{FICHA\_FIRMADA} y se puede
+revisar con \textbf{Ver} antes de descargarlo: el PDF o la imagen se abren en
+el navegador y la lectura queda registrada como \codigo{LEER}.
 \codigo{AlumnosController.ValidarDocumentacion} registra ubicación del
 original, validador y observación.
+
+El menú \textbf{Enlaces oficiales} reúne los cinco enlaces del levantamiento
+(certificado de nacimiento, SAE, alumno regular, certificado anual de estudios
+e IPE/IPA). Abren en otra pestaña; el portal no guarda contraseñas de esos
+sitios ni copia datos automáticamente.
 
 \subsection{Autorizaciones, certificados y alertas}
 
@@ -87,30 +92,21 @@ registra la dosis con \codigo{MEDICACION:CREAR}, solo si
 \codigo{Medicacion:Habilitada} está activo, la orden médica está vigente y la
 autorización de medicación está otorgada.
 
-\textbf{El portal no prescribe ni valida órdenes médicas.} No existe pantalla
-para crear ni para validar una prescripción: las órdenes se cargan por base de
-datos y el portal solo las lee para saber si hay una vigente. El permiso
-\codigo{MEDICACION:VALIDAR} existe en la matriz de TENS, pero ninguna acción
-lo usa. La autorización de paracetamol no es una columna: el dato vive en la
-ficha como campo \codigo{AutorizaParacetamol} (paso 6 del asistente) y en
+\textbf{Carga y validación de la orden.} El TENS carga la orden que llega del
+médico desde la ficha del alumno en Enfermería, con el permiso
+\codigo{MEDICACION:CREAR}: medicamento, dosis, vía, frecuencia, fechas y, si la
+tiene, el escaneo. El escaneo es opcional; cuando se adjunta se guarda como
+documento \codigo{ORDEN\_MEDICA} con sensibilidad SALUD. La orden queda
+\codigo{PENDIENTE\_VALIDACION} y todavía no habilita la dosis. Dirección la
+revisa en \codigo{/ordenes-medicas} y la valida con \codigo{MEDICACION:VALIDAR};
+recién entonces pasa a \codigo{VIGENTE}. Quien cargó la orden no puede
+validarla, y el portal lo rechaza. Toda escritura pasa por
+\codigo{EscrituraAuditada}, así que \codigo{historial\_cambios} registra al
+funcionario que cargó y al que validó.
+
+La autorización de paracetamol no es una columna: el dato vive en la ficha como
+campo \codigo{AutorizaParacetamol} (paso 6 del asistente) y en
 \codigo{datos\_snapshot}; la orden médica va en la prescripción.
-
-\textbf{Quién carga la orden y qué queda registrado.} Hoy la carga una persona
-con acceso directo a la base, a mano o con un script; no hay pantalla. Para que
-la fila quede \codigo{VIGENTE}, la restricción exige \codigo{validada\_por} y
-\codigo{validada\_en}, así que \textbf{quien inserta fija también esa
-«validación»}: no hay un segundo paso que la revise. Y si la carga se hace
-fuera de la aplicación no se ejecuta \codigo{SET LOCAL app.funcionario\_id},
-por lo que la fila de \codigo{historial\_cambios} guarda la fecha y los valores
-pero \textbf{no identifica al funcionario} que la cargó. Las escrituras del
-portal sí lo identifican, porque todas pasan por \codigo{EscrituraAuditada}.
-
-\textbf{Propuesta, sin implementar.} Hay dos caminos y el colegio debe elegir
-uno: un script \codigo{cargar-prescripcion.sql} que reciba el correo del
-funcionario y ejecute \codigo{SET LOCAL app.funcionario\_id} en la misma
-transacción, o una pantalla de carga con el permiso
-\codigo{MEDICACION:VALIDAR}. Ninguno se construyó: quién carga y quién valida
-es una decisión del colegio (\path{DECISIONES-PENDIENTES.md}, punto 3).
 
 Cada corrección de una atención conserva la versión previa: solo el TENS
 activo que la registró puede corregirla, y la corrección queda enlazada al

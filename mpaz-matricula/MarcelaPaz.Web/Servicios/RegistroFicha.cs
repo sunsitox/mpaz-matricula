@@ -731,9 +731,10 @@ public class RegistroFicha
             }
 
             autorizacion.VigenteDesde = hoy;
-            // Decisión del colegio (12-12-2026): toda autorización vence a los
-            // 30 días de firmada. Sin esta fecha la vista de alertas no tiene
-            // nada que avisar y la pantalla queda siempre vacía.
+            // Toda autorización vence a los 30 días de firmada. El colegio
+            // confirmó el plazo el 14-12-2026: es el común en Chile para
+            // documentos de trabajo, beneficios y trámites legales. Las alertas
+            // avisan antes del vencimiento.
             autorizacion.VigenteHasta = respuesta.Value ? hoy.AddDays(30) : null;
 
             if (alcances.Length > 0)

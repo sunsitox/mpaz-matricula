@@ -1,0 +1,70 @@
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Enlaces oficiales";
+}
+
+<div class="admin__tarjeta">
+    <h1 class="admin__titulo-seccion">Enlaces oficiales</h1>
+    <p class="admin__ayuda">
+        Estos enlaces abren el sitio oficial en otra pestaña. El portal no guarda
+        contraseñas de esos sitios ni copia datos automáticamente: usted descarga
+        el documento y lo sube al expediente del estudiante.
+    </p>
+
+    <div class="tabla-envoltura" tabindex="0">
+        <table class="admin__tabla">
+            <caption class="sr-only">Documentos y trámites oficiales que se pueden consultar.</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Documento o trámite</th>
+                    <th scope="col">Para qué sirve</th>
+                    <th scope="col">Enlace</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td data-etiqueta="Documento o trámite">Certificado de nacimiento (tipo matrícula)</td>
+                    <td data-etiqueta="Para qué sirve">Acredita la identidad del estudiante y su vínculo con la familia.</td>
+                    <td data-etiqueta="Enlace">
+                        <a href="https://www.chileatiende.gob.cl/tramites/9380" target="_blank" rel="noopener noreferrer">ChileAtiende<span class="sr-only"> (abre en otra pestaña)</span></a>
+                    </td>
+                </tr>
+                <tr>
+                    <td data-etiqueta="Documento o trámite">Matrícula y documentos admisibles del SAE</td>
+                    <td data-etiqueta="Para qué sirve">Qué documentos pide el Sistema de Admisión Escolar y cómo se confirma la matrícula.</td>
+                    <td data-etiqueta="Enlace">
+                        <a href="https://www.sistemadeadmisionescolar.cl/matricula.html" target="_blank" rel="noopener noreferrer">SAE<span class="sr-only"> (abre en otra pestaña)</span></a>
+                    </td>
+                </tr>
+                <tr>
+                    <td data-etiqueta="Documento o trámite">Certificado de alumno regular</td>
+                    <td data-etiqueta="Para qué sirve">Lo emite este establecimiento. El enlace solo informa el trámite; no lo descarga desde el Estado.</td>
+                    <td data-etiqueta="Enlace">
+                        <a href="https://www.chileatiende.gob.cl/fichas/33265/1/pdf" target="_blank" rel="noopener noreferrer">ChileAtiende<span class="sr-only"> (abre en otra pestaña)</span></a>
+                    </td>
+                </tr>
+                <tr>
+                    <td data-etiqueta="Documento o trámite">Certificado anual de estudios</td>
+                    <td data-etiqueta="Para qué sirve">Se pide solo en los casos que lo requieran.</td>
+                    <td data-etiqueta="Enlace">
+                        <a href="https://www.chileatiende.gob.cl/fichas/2272" target="_blank" rel="noopener noreferrer">ChileAtiende<span class="sr-only"> (abre en otra pestaña)</span></a>
+                    </td>
+                </tr>
+                <tr>
+                    <td data-etiqueta="Documento o trámite">Identificadores provisorios IPE/IPA</td>
+                    <td data-etiqueta="Para qué sirve">Guía para estudiantes extranjeros que aún no tienen RUN.</td>
+                    <td data-etiqueta="Enlace">
+                        <a href="https://serviciomigraciones.cl/guia/sistema-admision-escolar/" target="_blank" rel="noopener noreferrer">Servicio Nacional de Migraciones<span class="sr-only"> (abre en otra pestaña)</span></a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="admin__titulo-seccion">Cómo se usan</h2>
+    <ul>
+        <li>La identidad del estudiante y del apoderado es la base de la matrícula. Los documentos complementarios se piden para el registro, pero su falta no impide matricular.</li>
+        <li>El certificado de alumno regular lo emite este establecimiento; no se descarga desde un sitio del Estado.</li>
+        <li>Para subir un archivo descargado, abra la ficha del estudiante y entre a la pestaña <strong>Documentos</strong>.</li>
+    </ul>
+</div>

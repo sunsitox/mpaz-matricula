@@ -1,0 +1,128 @@
+@model MarcelaPaz.Web.Models.OrdenMedicaCargar
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Cargar orden médica";
+    var f = Model.Formulario;
+}
+
+<p><a asp-controller="Tens" asp-action="Atender" asp-route-id="@Model.EstudianteId">← Volver a la atención</a></p>
+
+<div class="admin__tarjeta">
+    <h1 class="admin__titulo-seccion">Cargar orden médica</h1>
+    <p class="admin__ayuda">
+        @Model.Estudiante
+        @if (!string.IsNullOrWhiteSpace(Model.Curso))
+        {
+            <text> · @Model.Curso</text>
+        }
+    </p>
+
+    @if (!Model.Habilitada)
+    {
+        <div class="acceso__alerta" role="alert">
+            El registro de medicación está deshabilitado en la configuración del portal.
+        </div>
+    }
+    else if (Model.Autorizaciones.Count == 0)
+    {
+        <div class="acceso__info" role="status">
+            Este estudiante no tiene una autorización de medicación otorgada y sin orden.
+            Sin esa firma del apoderado no se puede cargar la orden médica.
+        </div>
+    }
+    else
+    {
+        @if (Model.Error is not null)
+        {
+            <div class="acceso__alerta" role="alert">@Model.Error</div>
+        }
+
+        <p class="admin__ayuda">
+            Transcriba la orden tal como la entregó el médico. El escaneo es opcional.
+        </p>
+
+        <form method="post" asp-action="Cargar" asp-route-estudianteId="@Model.EstudianteId"
+              enctype="multipart/form-data" data-ux-envio="Guardando orden…">
+
+            <div class="acceso__campo">
+                <label class="acceso__etiqueta" for="autorizacionId">Autorización del apoderado</label>
+                <select class="acceso__input" id="autorizacionId" name="Formulario.AutorizacionId" required>
+                    @foreach (var autorizacion in Model.Autorizaciones)
+                    {
+                        <option value="@autorizacion.Id" selected="@(autorizacion.Id == f.AutorizacionId ? "selected" : null)">
+                            @autorizacion.Texto
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="acceso__campo">
+                <label class="acceso__etiqueta" for="medicamento">Medicamento</label>
+                <input class="acceso__input" id="medicamento" name="Formulario.Medicamento"
+                       type="text" maxlength="150" value="@f.Medicamento" required />
+            </div>
+
+            <div class="acceso__campo">
+                <label class="acceso__etiqueta" for="dosisCantidad">Dosis</label>
+                <input class="acceso__input" id="dosisCantidad" name="Formulario.DosisCantidad"
+                       type="number" step="0.01" min="0.01" value="@f.DosisCantidad" required />
+                <label class="acceso__etiqueta" for="dosisUnidad">Unidad</label>
+                <input class="acceso__input" id="dosisUnidad" name="Formulario.DosisUnidad"
+                       type="text" maxlength="20" placeholder="mg, ml, gotas, comprimidos"
+                       value="@f.DosisUnidad" required />
+            </div>
+
+            <div class="acceso__campo">
+                <label class="acceso__etiqueta" for="via">Vía</label>
+                <input class="acceso__input" id="via" name="Formulario.Via"
+                       type="text" maxlength="30" placeholder="oral, inhalatoria, tópica"
+                       value="@f.Via" required />
+            </div>
+
+            <div class="acceso__campo">
+                <label class="acceso__etiqueta" for="frecuencia">Frecuencia</label>
+                <input class="acceso__input" id="frecuencia" name="Formulario.Frecuencia"
+                       type="text" maxlength="100" placeholder="cada 8 horas, si presenta crisis"
+                       value="@f.Frecuencia" required />
+            </div>
+
+            <div class="acceso__campo">
+                <label class="acceso__etiqueta" for="horario">Horario (opcional)</label>
+                <input class="acceso__input" id="horario" name="Formulario.Horario"
+                       type="text" maxlength="100" value="@f.Horario" />
+            </div>
+
+            <div class="acceso__campo">
+                <label class="acceso__etiqueta" for="medicoNombre">Médico que indica (opcional)</label>
+                <input class="acceso__input" id="medicoNombre" name="Formulario.MedicoNombre"
+                       type="text" maxlength="150" value="@f.MedicoNombre" />
+            </div>
+
+            <div class="acceso__campo">
+                <label class="acceso__etiqueta" for="vigenteDesde">Vigente desde</label>
+                <input class="acceso__input" id="vigenteDesde" name="Formulario.VigenteDesde"
+                       type="date" value="@f.VigenteDesde" required />
+                <label class="acceso__etiqueta" for="vigenteHasta">Vigente hasta</label>
+                <input class="acceso__input" id="vigenteHasta" name="Formulario.VigenteHasta"
+                       type="date" value="@f.VigenteHasta" required />
+            </div>
+
+            <div class="acceso__campo">
+                <label class="acceso__etiqueta" for="precauciones">Precauciones (opcional)</label>
+                <textarea class="acceso__input" id="precauciones" name="Formulario.Precauciones"
+                          rows="3">@f.Precauciones</textarea>
+            </div>
+
+            <div class="acceso__campo">
+                <label class="acceso__etiqueta" for="orden">Escaneo de la orden (opcional, PDF, JPG o PNG)</label>
+                <input class="acceso__input" id="orden" name="orden" type="file"
+                       accept=".pdf,.jpg,.jpeg,.png" />
+            </div>
+
+            <div class="atencion__enviar">
+                <a class="admin__boton" asp-controller="Tens" asp-action="Atender" asp-route-id="@Model.EstudianteId">Cancelar</a>
+                <button type="submit" class="admin__boton admin__boton--primario">Guardar orden</button>
+            </div>
+        </form>
+    }
+</div>

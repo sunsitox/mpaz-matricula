@@ -91,6 +91,16 @@ public class HomeController : Controller
         }
     }
 
+    /// <summary>
+    /// Enlaces informativos a los sitios oficiales de la sección 12 del
+    /// levantamiento: abren en otra pestaña y no reciben datos del portal.
+    /// </summary>
+    public IActionResult EnlacesOficiales()
+    {
+        ViewData["Title"] = "Enlaces oficiales";
+        return View();
+    }
+
     [AllowAnonymous]
     public IActionResult Error() => View();
 }

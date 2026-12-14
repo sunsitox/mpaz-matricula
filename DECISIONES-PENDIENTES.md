@@ -6,7 +6,8 @@ punto está comprobado contra el código o contra la base real; lo que falta es
 la decisión del establecimiento.
 
 Se revisó el **14-12-2026**. Cuando una decisión se toma, se anota aquí la
-fecha y qué se cambió en el sistema, y el punto sale de esta lista.
+fecha y qué se cambió en el sistema, y el punto sale de esta lista. Los puntos
+3, 13 y 14 se cerraron el 14-12-2026 y están al final del archivo.
 
 ---
 
@@ -46,34 +47,7 @@ en Actividad dirigido a Dirección. No envía correo ni interrumpe a nadie: si
 el colegio quiere un aviso inmediato, hay que decidir el canal (correo, aviso
 en pantalla de Dirección).
 
-## 3. Separación de funciones en medicación
-
-**Situación comprobada en el código.**
-
-- El portal **no tiene** pantalla para crear ni para validar una
-  prescripción. No existe ninguna acción con `MEDICACION:VALIDAR`. Las
-  prescripciones se cargan por base de datos.
-- Solo el TENS registra la dosis (`MEDICACION:CREAR`), y un disparador de la
-  base exige rol TENS vigente.
-- Por lo tanto, hoy la misma persona que administra la dosis no valida la
-  orden: la orden viene de afuera del portal. Pero tampoco hay un registro de
-  quién la cargó.
-
-**Pregunta.** ¿Quién carga la orden médica en el sistema y con qué respaldo
-(documento escaneado, folio)? ¿Se exige que la valide otra persona distinta de
-quien administra? Si el colegio quiere esa separación, hay que definir los
-roles y después construir la pantalla.
-
-**Comprobado el 14-12-2026 en el código y la base.** Para que una orden quede
-`VIGENTE`, la fila debe traer `validada_por` y `validada_en`: quien la inserta
-fija esa validación, no hay un segundo paso. Si la carga se hace fuera de la
-aplicación no se ejecuta `SET LOCAL app.funcionario_id`, así que
-`historial_cambios` guarda la fecha y los valores pero no al funcionario. Las
-dos alternativas (script con el funcionario o pantalla con
-`MEDICACION:VALIDAR`) están descritas en la documentación técnica; ninguna se
-construyó porque depende de esta respuesta.
-
-## 4. Autorización de paracetamol
+## 3. Autorización de paracetamol
 
 **Situación.** La autorización de paracetamol vive como un campo de la ficha
 (`AutorizaParacetamol`) y en la copia congelada de la ficha. **No** tiene
@@ -88,7 +62,7 @@ lo que dura la matrícula, o no vence mientras el apoderado no la revoque?
 **Mientras no se decida**, el manual dice lo que el sistema hace: la
 autorización se marca al matricular y no se puede revocar desde el portal.
 
-## 5. Región de la base de datos
+## 4. Región de la base de datos
 
 **Situación.** La base principal es Neon, en Ohio (Estados Unidos). Ahí están
 los datos de menores, incluidas salud y datos judiciales. La ficha del alumno
@@ -100,7 +74,7 @@ proveedor en Sudamérica) aun con el costo de una migración? Esto afecta la
 transferencia internacional de datos que la Ley 21.719 regula desde el
 15-10-2027.
 
-## 6. Retención y poda de datos
+## 5. Retención y poda de datos
 
 **Situación.** La política escrita tiene 12 reglas, poda manual una vez al año
 y sin borrado automático. Solo se poda el resumen técnico de alertas
@@ -110,7 +84,7 @@ y sin borrado automático. Solo se poda el resumen técnico de alertas
 de quién hace la poda cada año. Sin esas dos cosas la política no se puede
 aplicar.
 
-## 7. Estado «validada» de la matrícula
+## 6. Estado «validada» de la matrícula
 
 **Situación.** La validación de Dirección se guarda en
 `matricula_anual.validada_en` (con `validada_por`). La tabla `ficha_version`
@@ -125,7 +99,7 @@ emite con matrícula firmada, confirmada o con `validada_en` no nulo.
 se tome de la ficha y no de la matrícula, hay que cambiar el código y volver a
 probar la emisión de certificados.
 
-## 8. Versión de PostgreSQL
+## 7. Versión de PostgreSQL
 
 **Situación.** Hay tres versiones: 18 en desarrollo y en Neon, 16 en el
 servidor del colegio y 16 en pruebas. Los respaldos hechos con `pg_dump` 18
@@ -138,7 +112,7 @@ actualiza el servidor a 18? Actualizar el servidor exige ventana de
 mantenimiento y probar la restauración. Quedarse en 16 exige generar los
 respaldos con `pg_dump` de la misma versión que el destino.
 
-## 9. Cifrado en reposo y RUT libre
+## 8. Cifrado en reposo y RUT libre
 
 **Situación.** La ficha de salud del personal (`ficha_salud_funcionario`) se
 guarda sin cifrado propio: depende del cifrado del proveedor. Además, el RUT
@@ -149,7 +123,7 @@ estudiantes.
 valida el RUT al guardar? Ambas cosas pueden rechazar datos que hoy se
 aceptan, por eso no se cambiaron sin decisión.
 
-## 10. Folios de ficha sin fila
+## 9. Folios de ficha sin fila
 
 **Situación.** En la base de desarrollo, el contador de folios
 (`folio_secuencia`) entregó 12 números que no tienen una ficha asociada: se
@@ -160,7 +134,7 @@ fichas.
 o el colegio exige que no existan números sin documento? Si exige lo segundo,
 hay que cambiar el momento en que se reserva el folio y revisar los 12 casos.
 
-## 11. Revisión jurídica del texto de acceso y de la privacidad
+## 10. Revisión jurídica del texto de acceso y de la privacidad
 
 **Situación.** La pantalla de acceso y el aviso de privacidad mencionan la Ley
 21.719. La fecha de entrada en vigencia es el **15-10-2027**: la Ley 21.855
@@ -171,18 +145,7 @@ del texto legal no lo ha revisado un abogado.
 **Pregunta.** ¿Quién revisa y firma el texto legal del portal antes de la
 entrada en vigencia?
 
-## 12. Documentos y análisis de archivos
-
-**Situación.** `documento.estado_analisis` existe, pero el portal **no tiene
-antivirus**: el archivo se valida por extensión y por firma real (que sea un
-PDF o una imagen de verdad) y queda en `PENDIENTE`. No hay análisis de
-contenido ni malicioso.
-
-**Pregunta.** ¿El colegio exige antivirus en la carga de documentos? Si sí,
-hay que decidir si se instala uno en el servidor o se usa un servicio externo,
-y eso agrega un tercero que recibe archivos con datos de menores.
-
-## 13. Tabla de la carga inicial 2026 (`import_carga_2026`)
+## 11. Tabla de la carga inicial 2026 (`import_carga_2026`)
 
 **Situación.** La tabla vive \textbf{dentro} del esquema `mpaz_matricula`, no
 fuera: guarda RUT, direcciones y situación médica de la carga 2026, sin
@@ -196,6 +159,34 @@ cuánto tiempo y con qué respaldo?
 **Mientras no se decida**, el portal no la lee ni la escribe. Borrarla antes de
 la revisión impediría repetir la carga; dejarla sin control deja datos
 sensibles en una tabla que no audita.
+
+## Decisiones tomadas el 14-12-2026
+
+**Órdenes médicas (MAT-05).** El TENS carga la orden con los datos y, si la
+tiene, el escaneo. El escaneo es **opcional**: el papel puede llegar después.
+Dirección la valida con `MEDICACION:VALIDAR` y solo entonces el portal permite
+registrar la dosis. Quien cargó la orden no puede validarla; el portal lo
+rechaza y lo explica en pantalla. La pantalla nueva es
+`/ordenes-medicas`, con la carga desde la ficha del alumno en Enfermería. El
+paso 45 (`45-ordenes-medicas.sql`) hace opcional el escaneo y mueve el permiso
+de validación de TENS a Dirección. **Falta aplicar el paso 45 en Neon y en la
+base del colegio**; hasta entonces, guardar una orden sin escaneo falla por la
+restricción de la base.
+
+**Canales de la autorización de imagen.** El colegio decide mantener **una
+sola respuesta** para los tres destinos (`CAPTACION_INTERNA`,
+`SITIO_INSTITUCIONAL`, `REDES_SOCIALES`), para simplificar el proceso del
+apoderado. El paso 7 no cambia: una pregunta y el mismo valor en los tres
+alcances. Es una excepción deliberada al punto 7.2 del levantamiento, que
+pedía separar la captación interna de la difusión externa. El texto que firma
+el apoderado dice los tres destinos, así que la autorización cubre lo que
+declara.
+
+**Vigencia de las autorizaciones.** Se mantiene en **30 días** desde la
+firma. Lo confirmó el colegio: es el plazo común en Chile para documentos que
+se presentan en el trabajo, para beneficios o para trámites legales, como el
+certificado de alumno regular. `RegistroFicha` conserva `AddDays(30)` y las
+alertas avisan antes del vencimiento; no hay cambio de código.
 
 ---
 

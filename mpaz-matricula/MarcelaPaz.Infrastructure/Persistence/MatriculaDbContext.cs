@@ -525,15 +525,25 @@ public class MatriculaDbContext : IdentityDbContext<IdentityUser>
             e.Property(x => x.Id).HasColumnName("id");
             e.Property(x => x.EstudianteId).HasColumnName("estudiante_id");
             e.Property(x => x.AutorizacionId).HasColumnName("autorizacion_id");
+            e.Property(x => x.TipoAutorizacion).HasColumnName("tipo_autorizacion").HasMaxLength(15).IsRequired();
             e.Property(x => x.Medicamento).HasColumnName("medicamento").HasMaxLength(150).IsRequired();
             e.Property(x => x.DosisCantidad).HasColumnName("dosis_cantidad");
             e.Property(x => x.DosisUnidad).HasColumnName("dosis_unidad").HasMaxLength(20).IsRequired();
             e.Property(x => x.Via).HasColumnName("via").HasMaxLength(30).IsRequired();
             e.Property(x => x.Frecuencia).HasColumnName("frecuencia").HasMaxLength(100).IsRequired();
             e.Property(x => x.Horario).HasColumnName("horario").HasMaxLength(100);
+            e.Property(x => x.Precauciones).HasColumnName("precauciones");
+            e.Property(x => x.MedicoNombre).HasColumnName("medico_nombre").HasMaxLength(150);
+            e.Property(x => x.OrdenDocumentoId).HasColumnName("orden_documento_id");
             e.Property(x => x.VigenteDesde).HasColumnName("vigente_desde");
             e.Property(x => x.VigenteHasta).HasColumnName("vigente_hasta");
             e.Property(x => x.Estado).HasColumnName("estado").HasMaxLength(20).IsRequired();
+            e.Property(x => x.ValidadaPor).HasColumnName("validada_por");
+            e.Property(x => x.ValidadaEn).HasColumnName("validada_en");
+            e.Property(x => x.TensResponsableId).HasColumnName("tens_responsable_id");
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.Property(x => x.UpdatedAt).HasColumnName("updated_at");
+            e.Property(x => x.Version).HasColumnName("version");
         });
 
         // Fichas y certificados médicos de funcionarios (pasos/17): sólo UTP.

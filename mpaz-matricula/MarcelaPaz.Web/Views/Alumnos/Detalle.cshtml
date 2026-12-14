@@ -508,7 +508,15 @@
                 <p class="admin__ayuda">
                     Escaneo adjunto:
                     <a asp-action="DescargarDocumento" asp-route-id="@Model.Id"
-                       asp-route-documentoId="@escaneoId">@(Model.FichaFirmadaNombre ?? "Descargar")</a>
+                       asp-route-documentoId="@escaneoId" asp-route-ver="true"
+                       target="_blank" rel="noopener">Ver</a>
+                    ·
+                    <a asp-action="DescargarDocumento" asp-route-id="@Model.Id"
+                       asp-route-documentoId="@escaneoId">Descargar</a>
+                    @if (!string.IsNullOrWhiteSpace(Model.FichaFirmadaNombre))
+                    {
+                        <span> · @Model.FichaFirmadaNombre</span>
+                    }
                     @if (Model.FichaFirmadaSubidaEn is DateTimeOffset escaneoEn)
                     {
                         <span> · @escaneoEn.ToLocalTime().ToString("dd-MM-yyyy")</span>

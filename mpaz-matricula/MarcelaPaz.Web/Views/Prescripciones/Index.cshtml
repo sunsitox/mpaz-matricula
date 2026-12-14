@@ -1,0 +1,147 @@
+@model MarcelaPaz.Web.Models.OrdenesMedicasPagina
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Órdenes médicas";
+    var puedeVerDocumentos = User.HasClaim("permiso", "DOCUMENTOS:LEER");
+}
+
+<div class="panel">
+
+    <div class="admin__tarjeta">
+        <div class="panel__encabezado">
+            <div class="panel__titulo">
+                <h1 class="admin__titulo-seccion">Órdenes médicas</h1>
+            </div>
+        </div>
+
+        <p class="admin__ayuda">
+            El TENS carga la orden que llega del médico y Dirección la valida.
+            Mientras la orden no esté validada, el portal no permite registrar la dosis.
+        </p>
+
+        @if (Model.Error is not null)
+        {
+            <div class="acceso__alerta" role="alert">@Model.Error</div>
+        }
+
+        <p class="admin__ayuda">
+            <a class="admin__boton @(Model.Estado == "todas" ? "admin__boton--primario" : null)"
+               asp-action="Index" asp-route-estado="todas">Todas</a>
+            <a class="admin__boton @(Model.Estado == "pendientes" ? "admin__boton--primario" : null)"
+               asp-action="Index" asp-route-estado="pendientes">Pendientes de validación (@Model.Pendientes)</a>
+            <a class="admin__boton @(Model.Estado == "vigentes" ? "admin__boton--primario" : null)"
+               asp-action="Index" asp-route-estado="vigentes">Vigentes</a>
+        </p>
+
+        @if (Model.Ordenes.Count == 0)
+        {
+            <p class="admin__ayuda" style="margin-bottom:0;">
+                No hay órdenes médicas @(Model.Estado == "pendientes" ? "pendientes de validación" : Model.Estado == "vigentes" ? "vigentes" : "cargadas").
+            </p>
+        }
+        else
+        {
+            <div class="tabla-envoltura" tabindex="0">
+                <table class="admin__tabla">
+                    <caption class="sr-only">
+                        Órdenes médicas: estudiante, medicamento, vigencia, quién la cargó, quién la validó y estado.
+                    </caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Estudiante</th>
+                            <th scope="col">Medicamento</th>
+                            <th scope="col">Dosis y frecuencia</th>
+                            <th scope="col">Vigencia</th>
+                            <th scope="col">Cargó</th>
+                            <th scope="col">Validó</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col"><span class="sr-only">Acción</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var orden in Model.Ordenes)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-controller="Alumnos" asp-action="Detalle" asp-route-id="@orden.EstudianteId">@orden.Estudiante</a>
+                                    <br />
+                                    <span class="panel__fecha">@(string.IsNullOrWhiteSpace(orden.Curso) ? "Sin curso" : orden.Curso)</span>
+                                </td>
+                                <td>
+                                    @orden.Medicamento
+                                    @if (!string.IsNullOrWhiteSpace(orden.Medico))
+                                    {
+                                        <br />
+                                        <span class="panel__fecha">Médico: @orden.Medico</span>
+                                    }
+                                </td>
+                                <td>
+                                    @orden.Dosis · @orden.Frecuencia
+                                    @if (!string.IsNullOrWhiteSpace(orden.Horario))
+                                    {
+                                        <br />
+                                        <span class="panel__fecha">@orden.Horario</span>
+                                    }
+                                </td>
+                                <td class="panel__fecha">
+                                    @orden.VigenteDesde.ToString("dd-MM-yyyy") al @orden.VigenteHasta.ToString("dd-MM-yyyy")
+                                </td>
+                                <td>@(string.IsNullOrWhiteSpace(orden.CargadaPor) ? "—" : orden.CargadaPor)</td>
+                                <td>@(string.IsNullOrWhiteSpace(orden.ValidadaPor) ? "—" : orden.ValidadaPor)</td>
+                                <td>
+                                    @if (orden.Estado == "VIGENTE")
+                                    {
+                                        <span class="admin__chip">Vigente</span>
+                                    }
+                                    else if (orden.Estado == "PENDIENTE_VALIDACION")
+                                    {
+                                        <span class="admin__chip admin__chip--alerta">Espera validación</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin__chip">@orden.Estado.ToLowerInvariant()</span>
+                                    }
+                                    @if (orden.Vencida)
+                                    {
+                                        <br />
+                                        <span class="admin__ayuda">Fuera de fecha</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (orden.DocumentoId is int documentoId && puedeVerDocumentos)
+                                    {
+                                        <a asp-controller="Alumnos" asp-action="DescargarDocumento"
+                                           asp-route-id="@orden.EstudianteId"
+                                           asp-route-documentoId="@documentoId"
+                                           asp-route-ver="true"
+                                           target="_blank" rel="noopener">Ver escaneo</a>
+                                        <br />
+                                    }
+                                    else if (orden.DocumentoId is null)
+                                    {
+                                        <span class="admin__ayuda">Sin escaneo</span>
+                                    }
+
+                                    @if (Model.PuedeValidar && orden.Estado == "PENDIENTE_VALIDACION" && !orden.Vencida)
+                                    {
+                                        <form method="post" asp-action="Validar" asp-route-id="@orden.Id">
+                                            <button type="submit" class="admin__boton admin__boton--primario">Validar</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @if (!Model.PuedeValidar && Model.Pendientes > 0)
+        {
+            <p class="admin__ayuda" style="margin-bottom:0;">
+                Sólo un funcionario de Dirección valida las órdenes médicas. Si una orden espera revisión, avise a Dirección.
+            </p>
+        }
+    </div>
+
+</div>

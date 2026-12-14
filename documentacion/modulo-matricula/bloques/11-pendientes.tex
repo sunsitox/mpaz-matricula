@@ -20,7 +20,7 @@
 
 \subsection{Despliegue en el servidor}
 
-Aplicar los pasos \codigo{32} a \codigo{44}, la migración
+Aplicar los pasos \codigo{32} a \codigo{45}, la migración
 \codigo{AgregarSso}, la guarda de privilegios y el release actual. Respaldos
 programados y copia externa, rotación de credenciales visibles, mover la base
 a \codigo{/srv/mpaz-data} y publicación con dominio propio y Cloudflare
@@ -39,8 +39,6 @@ La lista completa, con la pregunta concreta para el colegio, está en
 \begin{itemize}[leftmargin=*,itemsep=0.2em]
 \item Segundo factor para Administración TI y Dirección, y confirmación por
   una segunda persona al asignar roles sensibles.
-\item Separación de funciones en medicación: quién carga y valida la orden
-  médica, y si debe ser distinto de quien administra la dosis.
 \item Vencimiento y revocación de la autorización de paracetamol.
 \item Región de la base (hoy Ohio, EE. UU.) y transferencia internacional de
   datos de menores.
@@ -65,10 +63,10 @@ la carga.
 \codigo{mpaz\_matricula}, guarda RUT, direcciones y situación médica de la
 carga 2026 y no tiene auditoría. En Neon está \textbf{vacía} (cero filas). La
 pregunta es cuándo borrarla o protegerla después de la carga
-(\path{DECISIONES-PENDIENTES.md}, punto 13).
+(\path{DECISIONES-PENDIENTES.md}, punto 11).
 
 Los 12 folios sin ficha salieron de la base de desarrollo: el folio se reserva
 al abrir el paso 8 y, si la ficha no se cierra, queda usado. En Neon no hay
 folios ni fichas. La decisión de reservar el folio solo al guardar está en
-\path{DECISIONES-PENDIENTES.md}, punto 10.
+\path{DECISIONES-PENDIENTES.md}, punto 9.
 

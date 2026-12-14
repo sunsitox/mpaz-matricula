@@ -1367,10 +1367,14 @@ public class AlumnosController : Controller
         return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-documentos");
     }
 
-    /// <summary>Descarga un documento del expediente sólo si la sesión puede ver su área.</summary>
+    /// <summary>
+    /// Descarga un documento del expediente sólo si la sesión puede ver su área.
+    /// Con <paramref name="ver"/> = true, un PDF o una imagen se abren en el
+    /// navegador para revisarlos sin descargarlos.
+    /// </summary>
     [HttpGet]
     [Authorize(Policy = PermisoPolicyProvider.Prefijo + "DOCUMENTOS:LEER")]
-    public async Task<IActionResult> DescargarDocumento(int id, int documentoId)
+    public async Task<IActionResult> DescargarDocumento(int id, int documentoId, bool ver = false)
     {
         var documento = await _db.Documentos
             .AsNoTracking()
@@ -1401,15 +1405,23 @@ public class AlumnosController : Controller
             return RedirectToAction(nameof(Detalle), "Alumnos", new { id }, "panel-documentos");
         }
 
+        // Sólo PDF e imágenes se pueden mostrar dentro del navegador; cualquier
+        // otro tipo se descarga igual. La vista previa no reemplaza la descarga.
+        var vistaPrevia = ver
+            && (documento.MimeType.Equals("application/pdf", StringComparison.OrdinalIgnoreCase)
+                || documento.MimeType.StartsWith("image/", StringComparison.OrdinalIgnoreCase));
+
         await _auditoria.RegistrarAsync(
-            "DESCARGAR",
+            vistaPrevia ? "LEER" : "DESCARGAR",
             "DOCUMENTOS",
             "documento",
             detalle: $"{{\"tipo\":\"{documento.Tipo}\",\"sensibilidad\":\"{documento.Sensibilidad}\"}}",
             estudianteId: id,
             recursoId: documento.Id);
 
-        return PhysicalFile(ruta, documento.MimeType, documento.NombreOriginal);
+        return vistaPrevia
+            ? PhysicalFile(ruta, documento.MimeType)
+            : PhysicalFile(ruta, documento.MimeType, documento.NombreOriginal);
     }
 
     /// <summary>Adjunta el escaneo de la ficha firmada a la versión vigente (MAT-09).</summary>

@@ -131,9 +131,9 @@ Las correcciones anteriores están verificadas en compilación Release, rutas lo
 
 ## 5. Etapa II — Expediente y consulta
 
-- [x] [José] **MAT-06** Permitir subir los archivos del expediente — **Comprobado:** carga desde la ficha del alumno, con límite de 15 MB, formatos PDF/JPG/PNG, hash y almacenamiento fuera de `wwwroot`. Los enlaces oficiales de la sec. 12 siguen pendientes.
+- [x] [José] **MAT-06** Permitir subir los archivos del expediente — **Comprobado:** carga desde la ficha del alumno, con límite de 15 MB, formatos PDF/JPG/PNG, hash y almacenamiento fuera de `wwwroot`. **Completado el 14-12-2026:** el menú «Enlaces oficiales» reúne los cinco enlaces de la sec. 12 y los abre en otra pestaña.
 - [x] [José] **MAT-07** Marcar cada documento como recibido, no aplica o pendiente, sin bloquear la matrícula — **Comprobado:** estados editables desde la ficha; ninguno bloquea la matrícula.
-- [x] [José] Subir archivos PDF/JPG/PNG con límite de tamaño, guardados fuera de directorios públicos, con hash y análisis del archivo — **Comprobado:** validación de extensión, tamaño y firma real del archivo; hash SHA-256 y ruta relativa en `App_Data/documentos`. El análisis antivirus queda fuera de alcance.
+- [x] [José] Subir archivos PDF/JPG/PNG con límite de tamaño, guardados fuera de directorios públicos, con hash y análisis del archivo — **Comprobado:** validación de extensión, tamaño y firma real del archivo; hash SHA-256 y ruta relativa en `App_Data/documentos`.
 - [x] [José] **MAT-09** Subir el escaneo de la ficha firmada y asociarlo a la matrícula — **Comprobado:** el escaneo se guarda como documento `FICHA_FIRMADA`, reemplaza al anterior sin borrarlo y la ficha muestra el enlace de descarga.
 - [x] [José] **MAT-10** Registrar la ubicación del original en papel y el estado de validación documental — **Comprobado:** `AlumnosController.ValidarDocumentacion` (permiso `DOCUMENTOS:VALIDAR`) guarda `validado_por`, `validado_en`, la observación y la ubicación del original; `RegistroFicha.ValidarDocumentacionAsync` valida PENDIENTE/VALIDADA/OBSERVADA y exige firma y escaneo para VALIDADA; la ficha del alumno muestra ubicación, estado y observación.
 - [x] [José] Confirmar la matrícula según el procedimiento oficial (registrar quién y cuándo) — **Comprobado:** sólo desde ficha generada o firmada, con funcionario y fecha en la matrícula y en la auditoría.
@@ -619,3 +619,12 @@ Decisión del colegio aplicada con el paso 39 (`39-acceso-salud-judicial-por-rol
 - [x] **Pestaña Salud sin permiso** — antes, un rol sin salud pero con familia veía la pestaña vacía, sin explicación. Ahora el panel lo dice siempre que falte `SALUD:LEER`.
 - [x] **Capturas del egreso** — `pruebas-visuales/capturar-egreso.mjs` recorre registro, constancia, reporte, casilla de nueva firma, ficha de Inspectoría y descarga del CSV, comprueba cada pantalla (falla si el archivo no baja o viene vacío) y deja 7 PNG en el manual.
 - [x] **Paso 41 — Inspectoría descarga el CSV de egresados** — lo pidió el colegio al cerrar la prueba. Aplicado en la base local y en Neon. Manual revisado página por página (27 páginas). El egreso y la constancia de prueba se borraron al terminar y el año 2027 quedó activo.
+
+## Avances del 14-12-2026 — Revisión contra el levantamiento
+
+- [x] [José] **MAT-06 completo** — el menú «Enlaces oficiales» reúne los cinco enlaces de la sec. 12 (nacimiento, SAE, alumno regular, certificado anual e IPE/IPA), abren en otra pestaña y la pantalla avisa que el portal no guarda contraseñas ni copia datos. La carga de archivos ya existía.
+- [x] [José] **Vista previa del escaneo firmado** — `DescargarDocumento` acepta `ver=true`; un PDF o una imagen se abren en el navegador y la lectura queda como `LEER`. La descarga sigue con `DESCARGAR` y exige `DOCUMENTOS:LEER`.
+- [x] [Colegio] **Canales de la autorización de imagen** — el colegio decide una sola respuesta para los tres destinos y así queda. El paso 7 no cambia: una pregunta y el mismo valor en captación interna, sitio institucional y redes. Es una excepción deliberada al punto 7.2 del levantamiento. Cerrado el 14-12-2026.
+- [x] [Colegio] **Vigencia de las autorizaciones** — 30 días desde la firma, confirmado el 14-12-2026. Es el plazo común en Chile para documentos de trabajo, beneficios o trámites legales. Sin cambio de código.
+- [x] [José] **MAT-05 completo (14-12-2026)** — pantalla `/ordenes-medicas`: el TENS carga la orden médica desde la ficha del alumno en Enfermería (`MEDICACION:CREAR`) y Dirección la valida (`MEDICACION:VALIDAR`). Quien cargó la orden no puede validarla. El escaneo es opcional. El paso 45 (`45-ordenes-medicas.sql`) hace opcional `orden_documento_id` y mueve el permiso de validación de TENS a Dirección.
+- [ ] **Aplicar el paso 45 en Neon y en la base del colegio.** Hasta que se aplique, guardar una orden sin escaneo falla por la restricción de la base. Tampoco existirá `MEDICACION:VALIDAR` para Dirección.

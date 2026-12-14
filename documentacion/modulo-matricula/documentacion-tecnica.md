@@ -174,7 +174,7 @@ flowchart TB
 | Controlador | Rutas principales | Responsabilidad |
 | --- | --- | --- |
 | `Cuenta` | `/Cuenta/Login`, `/Cuenta/Salida`, `/Cuenta/CambiarContrasena` | Sesión de funcionarios |
-| `Home` | `/` | Panel con indicadores del año |
+| `Home` | `/`, `/Home/EnlacesOficiales` | Panel con indicadores del año y enlaces oficiales |
 | `Ficha` | `/Ficha/Buscar`, `/Ficha/Paso1..8`, `/Ficha/Comprobante`, `/Ficha/Version` | Asistente, cierre, corrección, PDF |
 | `Alumnos` | `/Alumnos`, `/Alumnos/Detalle`, documentos, retiros, dosis | Expediente por pestañas |
 | `Certificados` | `/Certificados`, `/Certificados/Emitir`, `/c/{codigo}` | Emisión y validación pública |
@@ -184,6 +184,12 @@ flowchart TB
 | `Funcionarios` | `/admin/funcionarios` | Cuentas y roles (ADMIN_TI) |
 | `Configuracion` | `/Configuracion/AnioEscolar` | Año escolar activo |
 | `Autorizacion` | `/connect/authorize` | Emisor SSO (prototipo) |
+
+La pantalla `/Home/EnlacesOficiales` reúne los cinco enlaces del levantamiento
+(certificado de nacimiento, SAE, alumno regular, certificado anual de estudios
+e IPE/IPA). Abren en otra pestaña y el portal no guarda contraseñas ni copia
+datos. La descarga de un documento del expediente tiene una vista previa
+(`ver=true`) para PDF e imágenes: se registra como `LEER`, no como `DESCARGAR`.
 
 ---
 
@@ -362,9 +368,10 @@ sequenceDiagram
     Note over DB: administracion_medicamento es solo-inserción:<br/>una corrección es una fila nueva que apunta a la anterior.
 ```
 
-**Límite conocido:** el portal no tiene pantalla para crear ni validar órdenes
-médicas; hoy se cargan por SQL. El caso de asma del mock trae una prescripción
-vigente para probar el registro.
+**Carga de la orden:** el TENS la carga desde la ficha del alumno con
+`MEDICACION:CREAR` y Dirección la valida con `MEDICACION:VALIDAR`; hasta esa
+validación la dosis queda bloqueada. El caso de asma del mock trae una
+prescripción vigente para probar el registro.
 
 ---
 
@@ -932,8 +939,9 @@ remite a las notas.
   de salud, aunque la tabla conserve la fila `PIE:LEER`.
 - **UTP y PIE:** UTP sí tiene la fila `PIE:LEER` en la base y el portal le
   muestra el apartado. La ocultación por rol afecta solo a Inspectoría.
-- **Medicación:** TENS tiene `MEDICACION:VALIDAR`, pero ninguna pantalla lo usa:
-  el portal no crea ni valida órdenes médicas.
+- **Medicación:** TENS carga la orden médica en `/ordenes-medicas/cargar` y
+  Dirección la valida con `MEDICACION:VALIDAR`. Quien cargó la orden no puede
+  validarla. El TENS ya no tiene `MEDICACION:VALIDAR`.
 - **Situación familiar:** la ven UTP, Convivencia, PIE, Inspectoría y Dirección.
   PIE e Inspectoría la ven por rol, sin fila propia en `rol_permiso`. Solo UTP y
   Convivencia la registran.
@@ -1011,20 +1019,21 @@ que sigue pendiente está en `DECISIONES-PENDIENTES.md`.
   es 52. Los comandos para recontar están en el bloque de base de datos.
 - **Folios de ficha sin fila.** El folio se reserva al cerrar el paso 8; si el
   guardado falla, el número queda usado sin documento. Son 12 casos en la base
-  de desarrollo. El colegio debe decidir si lo acepta (punto 10 de pendientes).
-- **Análisis de documentos.** `documento.estado_analisis` queda en `PENDIENTE`:
-  el portal valida extensión y firma real del archivo, pero no tiene antivirus.
+  de desarrollo. El colegio debe decidir si lo acepta (punto 9 de pendientes).
+- **Análisis de documentos.** `documento.estado_analisis` queda en `PENDIENTE`;
+  el portal valida la extensión y la firma real del archivo al subirlo.
 - **Región.** La base está en Neon, Ohio (EE. UU.). La ficha tarda 2,86 s por
   las 19 consultas y el viaje. Acercar la base o juntar consultas son las dos
-  mejoras; la decisión de región es del colegio (punto 5 de pendientes).
+  mejoras; la decisión de región es del colegio (punto 4 de pendientes).
 
 ### 11.4 Medicación
 
-- El portal **no prescribe ni valida** órdenes médicas: no hay pantalla para
-  eso y el permiso `MEDICACION:VALIDAR` de TENS no lo usa ninguna acción. Las
-  prescripciones se cargan fuera del portal.
+- El portal **no prescribe**: registra la orden que llega del médico. El TENS
+  la carga con los datos y, si la tiene, el escaneo (opcional); Dirección la
+  valida y solo entonces se habilita la dosis. Quien cargó la orden no puede
+  validarla.
 - La autorización de paracetamol es un campo de la ficha: no vence, no se
   revoca y no avisa. Cambiar ese comportamiento exige decisión del colegio
-  (punto 4).
-- El protocolo TENS no está formalizado por escrito. La habilitación de la
-  medicación es hoy una orden expresa de Dirección.
+  (punto 3).
+- El protocolo TENS se aprobó el 10-12-2026 y la medicación está habilitada por
+  configuración (`Medicacion:Habilitada=true`).

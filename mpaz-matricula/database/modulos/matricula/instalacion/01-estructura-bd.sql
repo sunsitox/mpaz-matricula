@@ -582,7 +582,7 @@ CREATE TABLE prescripcion (
     horario               VARCHAR(100),
     precauciones          TEXT,
     medico_nombre         VARCHAR(150),
-    orden_documento_id    INTEGER NOT NULL REFERENCES documento(id),   -- orden médica adjunta
+    orden_documento_id    INTEGER REFERENCES documento(id),            -- orden médica adjunta (opcional, paso 45)
     vigente_desde         DATE NOT NULL,
     vigente_hasta         DATE NOT NULL,
     estado                VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE_VALIDACION'
