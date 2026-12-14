@@ -299,17 +299,21 @@ def bloque_programacion(funcs, trg, vis, n_secuencias):
 
     lineas.append(r"\subsection{Funciones}")
     lineas.append("")
-    lineas.append(r"\begin{longtable}{@{}p{0.30\textwidth}p{0.30\textwidth}p{0.30\textwidth}@{}}")
+    # en footnotesize y con las nombres partibles: uno de 35 caracteres no
+    # cabe en la columna y se salía de la hoja.
+    lineas.append(r"\begingroup\footnotesize")
+    lineas.append(r"\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}@{}}")
     lineas.append(r"\toprule")
     lineas.append(r"\textbf{Función} & \textbf{Argumentos} & \textbf{Devuelve}\\")
     lineas.append(r"\midrule")
     comentarios = []
     for nombre, argumentos, resultado, tipo, comentario in funcs:
-        lineas.append(f"{esc(nombre)} & {esc(argumentos) or '—'} & {esc(resultado)}\\\\")
+        lineas.append(f"{cod_largo(nombre)} & {esc(argumentos) or '—'} & {esc(resultado)}\\\\")
         if comentario:
             comentarios.append((nombre, comentario))
     lineas.append(r"\bottomrule")
     lineas.append(r"\end{longtable}")
+    lineas.append(r"\endgroup")
     lineas.append("")
 
     if comentarios:
@@ -331,7 +335,9 @@ def bloque_programacion(funcs, trg, vis, n_secuencias):
     lineas.append(r"\textbf{Tabla} & \textbf{Disparador} & \textbf{Cuándo y qué ejecuta}\\")
     lineas.append(r"\midrule")
     for tabla, nombre, definicion in trg:
-        lineas.append(f"{esc(tabla)} & {esc(nombre)} & {cod_largo(definicion)}\\\\")
+        # Los nombres se parten en cada guion bajo: uno de 43 caracteres no
+        # cabe en la columna y se salía de la hoja.
+        lineas.append(f"{cod_largo(tabla)} & {cod_largo(nombre)} & {cod_largo(definicion)}\\\\")
     lineas.append(r"\bottomrule")
     lineas.append(r"\end{longtable}")
     lineas.append(r"\endgroup")

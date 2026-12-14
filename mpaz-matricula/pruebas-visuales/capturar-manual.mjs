@@ -208,10 +208,12 @@ async function main() {
   await paso(SECRETARIA, null, '09-asistente-paso1', {
     antes: async () => {
       const page = pag();
-      // En el panel «Matrícula nueva» es un botón dentro de un formulario, no
-      // un enlace. Antes no se encontraba y la figura repetía la búsqueda (08).
+      // En el panel, «Matrícula nueva» es un botón dentro de un formulario. En
+      // la búsqueda sólo aparece después de un RUN sin registro, así que se
+      // parte del panel: antes la figura repetía la búsqueda (08).
+      await irA('/', 1200);
       const nueva = page
-        .locator('button:has-text("Matrícula nueva"), a:has-text("Matrícula nueva"), a:has-text("Nueva matrícula")')
+        .locator('button:has-text("Matrícula nueva"), a:has-text("Matrícula nueva"), button:has-text("Iniciar matrícula nueva"), a:has-text("Nueva matrícula")')
         .first();
       if (await nueva.count()) {
         await nueva.click();
