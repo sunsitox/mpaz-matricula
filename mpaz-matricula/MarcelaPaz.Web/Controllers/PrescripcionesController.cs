@@ -320,7 +320,7 @@ public class PrescripcionesController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        if (prescripcion.TensResponsableId == funcionarioId)
+        if (!PuedeValidar(prescripcion.TensResponsableId, funcionarioId))
         {
             TempData["Aviso"] = "Quien cargó la orden no puede validarla. Pida la revisión a otra persona.";
             return RedirectToAction(nameof(Index));
@@ -373,6 +373,10 @@ public class PrescripcionesController : Controller
         TempData["Notificacion"] = "Orden médica validada. Desde ahora se puede registrar la dosis.";
         return RedirectToAction(nameof(Index));
     }
+
+    /// <summary>Quien cargó la orden no puede validarla.</summary>
+    public static bool PuedeValidar(int? cargadaPor, int validador) =>
+        cargadaPor != validador;
 
     // ── Apoyo ────────────────────────────────────────────────────────────────
 

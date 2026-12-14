@@ -1,3 +1,4 @@
+using MarcelaPaz.Web.Controllers;
 using MarcelaPaz.Web.Seguridad;
 using MarcelaPaz.Web.Servicios;
 using Microsoft.AspNetCore.Identity;
@@ -131,6 +132,20 @@ public class CorreccionesRondaDosTests
         FiltroFichaImprimible.Filtrar(datos, new HashSet<string>(StringComparer.Ordinal));
 
         Assert.Equal(8, datos.Count);
+    }
+
+    // ── Órdenes médicas: carga y validación ────────────────────────────────
+
+    [Fact]
+    public void OrdenMedica_QuienLaCargoNoPuedeValidarla()
+    {
+        Assert.False(PrescripcionesController.PuedeValidar(7, 7));
+    }
+
+    [Fact]
+    public void OrdenMedica_OtraPersonaPuedeValidarla()
+    {
+        Assert.True(PrescripcionesController.PuedeValidar(7, 8));
     }
 
     // ── 2.12 Panel ──────────────────────────────────────────────────────────
