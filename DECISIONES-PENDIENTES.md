@@ -169,9 +169,9 @@ registrar la dosis. Quien cargó la orden no puede validarla; el portal lo
 rechaza y lo explica en pantalla. La pantalla nueva es
 `/ordenes-medicas`, con la carga desde la ficha del alumno en Enfermería. El
 paso 45 (`45-ordenes-medicas.sql`) hace opcional el escaneo y mueve el permiso
-de validación de TENS a Dirección. **Falta aplicar el paso 45 en Neon y en la
-base del colegio**; hasta entonces, guardar una orden sin escaneo falla por la
-restricción de la base.
+de validación de TENS a Dirección. **El paso 45 ya está aplicado en Neon**
+(14-12-2026, con respaldo previo y cuatro comprobaciones) **y en la base del
+servidor del colegio** (14-12-2026).
 
 **Canales de la autorización de imagen.** El colegio decide mantener **una
 sola respuesta** para los tres destinos (`CAPTACION_INTERNA`,

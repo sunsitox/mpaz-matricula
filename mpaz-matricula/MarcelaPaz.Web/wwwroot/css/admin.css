@@ -271,6 +271,49 @@ html {
     color: var(--color-text-secondary);
 }
 
+/* Órdenes médicas: ocho columnas. Se reparten el ancho de la tarjeta con
+   anchos fijos y el texto largo se parte en varias líneas, en vez de
+   empujar la tabla fuera del panel. */
+.ordenes-medicas__tabla {
+    table-layout: fixed;
+    width: 100%;
+}
+
+.ordenes-medicas__tabla th,
+.ordenes-medicas__tabla td {
+    overflow-wrap: break-word;
+}
+
+/* Dentro de esta tabla las fechas sí se parten: si no, se montan encima de
+   la columna siguiente. */
+.ordenes-medicas__tabla .panel__fecha {
+    white-space: normal;
+}
+
+.ordenes-medicas__tabla th:nth-child(1),
+.ordenes-medicas__tabla td:nth-child(1) { width: 15%; }
+
+.ordenes-medicas__tabla th:nth-child(2),
+.ordenes-medicas__tabla td:nth-child(2) { width: 18%; }
+
+.ordenes-medicas__tabla th:nth-child(3),
+.ordenes-medicas__tabla td:nth-child(3) { width: 17%; }
+
+.ordenes-medicas__tabla th:nth-child(4),
+.ordenes-medicas__tabla td:nth-child(4) { width: 12%; }
+
+.ordenes-medicas__tabla th:nth-child(5),
+.ordenes-medicas__tabla td:nth-child(5) { width: 10%; }
+
+.ordenes-medicas__tabla th:nth-child(6),
+.ordenes-medicas__tabla td:nth-child(6) { width: 10%; }
+
+.ordenes-medicas__tabla th:nth-child(7),
+.ordenes-medicas__tabla td:nth-child(7) { width: 8%; }
+
+.ordenes-medicas__tabla th:nth-child(8),
+.ordenes-medicas__tabla td:nth-child(8) { width: 10%; }
+
 .admin__chip {
     display: inline-flex;
     align-items: center;
