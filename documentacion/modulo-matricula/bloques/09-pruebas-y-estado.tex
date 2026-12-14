@@ -53,12 +53,13 @@ plan manual con su checklist por módulo.
 MAT-01 a MAT-04, MAT-06 a MAT-14 y MAT-16 a MAT-18 están implementados y
 verificados.
 
-\textbf{MAT-05 (medicación TENS)} está implementado a medias y así se
-documenta: el portal registra la dosis con su orden vigente y la autorización
-otorgada, con disparadores en la base, pero \textbf{no} prescribe ni valida la
-orden médica (se carga por base de datos) y el protocolo escrito del colegio
-sigue sin formalizar. La habilitación de la medicación es una orden expresa de
-Dirección.
+\textbf{MAT-05 (medicación TENS)} está implementado: el TENS carga la orden
+médica desde la ficha del alumno, con el escaneo si lo tiene, y Dirección la
+valida en \codigo{/ordenes-medicas}. Sólo con la orden vigente y la
+autorización del apoderado el portal deja registrar la dosis, con disparadores
+en la base. Quien cargó la orden no puede validarla. El protocolo escrito del
+colegio sigue sin formalizar; la habilitación de la medicación es una orden
+expresa de Dirección.
 
 MAT-15 (integración Asistencia/Notas/Apoyo) tiene el esquema creado y sin
 flujo de datos. MAT-19 (egreso de 8º) está implementado. El detalle por ítem

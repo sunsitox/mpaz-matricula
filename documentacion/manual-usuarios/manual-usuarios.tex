@@ -1,113 +1,46 @@
 % Manual de usuarios — Portal de Matrícula MPAZ 2027
 % Las capturas salen del portal real con datos de ejemplo (nombres y RUN
-% sustituidos). Se regeneran con mpaz-matricula/pruebas-visuales/capturar-manual.mjs.
+% sustituidos). Se regeneran con las pruebas visuales del repositorio.
 % Estructura por segmentos: cada grupo de secciones es un archivo en
-% bloques/ e se incluye con \input, para revisar de a un segmento.
+% bloques/ y se incluye con \input, para revisar de a un segmento.
 % Compilar: pdflatex manual-usuarios.tex (2 pasadas para el índice).
 % Segmentos: 01 introduccion/acceso, 02 panel, 03 secretaria,
 % 04 direccion/inspectoria, 05 roles de consulta, 06 tens,
 % 07 admin ti, 08 certificados/reportes/alertas, 09 faq/glosario/soporte.
 \documentclass[11pt,a4paper]{article}
-\usepackage[spanish,es-tabla]{babel}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{microtype}
-\usepackage{geometry}
-\usepackage{array}
-\usepackage{longtable}
-\usepackage{booktabs}
-\usepackage{enumitem}
-\usepackage{fancyhdr}
-\usepackage{graphicx}
-% placeins: cada figura queda dentro de su sección; así no aparece una
-% captura de otra sección en medio de un paso.
+
+% Tipografía, colores, títulos, cajas y figuras comunes a la documentación.
+\def\mpazLogo{../comun/logo-mpaz-con-lema.png}
+\input{../comun/estilo-mpaz}
+
+% Sólo el manual: cada captura queda dentro de su sección, así no aparece una
+% imagen de otra sección en medio de un paso.
 \usepackage[section]{placeins}
-\usepackage{xcolor}
-\usepackage{titlesec}
-\usepackage{hyperref}
-\geometry{margin=2.5cm}
-\setlength{\headheight}{13pt}
+\graphicspath{{capturas/}{../comun/}}
 
-% Paleta institucional, la misma del portal (wwwroot/css).
-\definecolor{mpazAzul}{HTML}{0F2537}
-\definecolor{mpazDorado}{HTML}{F59E0B}
-\definecolor{mpazFondo}{HTML}{F8FAFC}
-\definecolor{mpazBorde}{HTML}{E2E5EA}
-\definecolor{mpazGris}{HTML}{5C6470}
-
-% Capturas de pantalla.
-\graphicspath{{capturas/}}
-\newcommand{\captura}[3]{%
-  \begin{figure}[!htbp]
-    \centering
-    \fcolorbox{mpazBorde}{white}{\includegraphics[width=#2\textwidth]{#1.png}}
-    \caption{#3}
-  \end{figure}}
-
+\mpazCabecera{MPAZ 2027 · Manual de Usuarios}{Portal de Matrícula}
 \hypersetup{colorlinks=true,linkcolor=mpazAzul,urlcolor=mpazAzul,citecolor=mpazAzul,
   pdftitle={Manual de Usuarios — Portal de Matrícula MPAZ 2027},
   pdfauthor={Escuela Escritora Marcela Paz}}
 
-% Encabezado y pie
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small\color{mpazGris}MPAZ 2027 · Manual de Usuarios}
-\fancyhead[R]{\small\color{mpazGris}Portal de Matrícula}
-\fancyfoot[C]{\small\color{mpazGris}\thepage}
-\renewcommand{\headrulewidth}{0.7pt}
-\renewcommand{\headrule}{{\color{mpazDorado}\hrule width\headwidth height\headrulewidth}}
-
-% Títulos
-\titleformat{\section}
-  {\Large\bfseries\color{mpazAzul}}{\thesection.}{0.6em}{}
-  [{\color{mpazDorado}\titlerule[0.8pt]}]
-\titleformat{\subsection}
-  {\large\bfseries\color{mpazAzul}}{\thesubsection}{0.6em}{}
-\titlespacing*{\section}{0pt}{1.6em}{0.8em}
-\titlespacing*{\subsection}{0pt}{1.2em}{0.4em}
-
-\setlength{\parskip}{0.5em}
-\setlength{\parindent}{0pt}
-\renewcommand{\arraystretch}{1.2}
-
-% Cajas y marcas, iguales que en la documentación técnica.
-\newcommand{\codigo}[1]{\texttt{\color{mpazAzul}#1}}
-\newcommand{\caja}[3]{%
-  \par\noindent\fcolorbox{#1}{mpazFondo}{%
-    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
-      \small\textbf{\color{#1}#2}\ #3}}\par}
-\newcommand{\nota}[1]{\caja{mpazAzul}{Nota:}{#1}}
-\newcommand{\pendiente}[1]{\caja{mpazDorado}{Pendiente colegio:}{#1}}
-
-% Marcador de maqueta: reemplazar por el texto final.
+% Marcador de maqueta: se reemplaza por el texto final.
 \newcommand{\todo}[1]{%
   \par\noindent\fcolorbox{mpazBorde}{mpazFondo}{%
     \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
       \small\textbf{\color{mpazDorado}TODO:}\ #1}}\par}
 
 \begin{document}
-\thispagestyle{empty}
-\begin{center}
-\vspace*{2cm}
-\IfFileExists{../../mpaz-matricula/MarcelaPaz.Web/wwwroot/images/logo-mpaz-con-lema.png}{%
-  \includegraphics[width=0.18\textwidth]{../../mpaz-matricula/MarcelaPaz.Web/wwwroot/images/logo-mpaz-con-lema.png}\par}{}
-\vspace{1em}
-{\Huge\bfseries\color{mpazAzul} Manual de Usuarios\par}
-\vspace{0.4em}
-{\large\color{mpazGris} Portal de Matrícula — Escuela Escritora Marcela Paz 2027\par}
-\vspace{0.6em}
-{\color{mpazDorado}\rule{0.3\textwidth}{1.2pt}}\par
-\vspace{0.8em}
-Escuela MPAZ\par
-Versión 1.1 · 14 de diciembre de 2026\par
-\vspace{1.5em}
-\fcolorbox{mpazDorado}{mpazFondo}{%
-  \parbox{0.62\textwidth}{\centering\small Las pantallas corresponden al portal en
-  funcionamiento; los nombres y los RUN son de ejemplo.}}
-\end{center}
-\newpage
-\tableofcontents
+
+\mpazPortada
+  {Portal de Matrícula}
+  {Manual de Usuarios}
+  {Cómo trabaja cada rol, paso por paso}
+  {Versión 1.1 · 14 de diciembre de 2026
+   \par\vspace{0.6em}
+   Las pantallas corresponden al portal en funcionamiento; los nombres y los
+   RUN son de ejemplo.}
+
+\mpazIndice
 \newpage
 
 \input{bloques/01-introduccion-acceso}

@@ -6,130 +6,34 @@
 % 08 despliegue y operación, 09 pruebas y estado, 10 módulos adicionales,
 % 11 pendientes, 12 anexo de matriz de permisos.
 \documentclass[11pt,a4paper]{article}
-\usepackage[spanish,es-tabla]{babel}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-% Libertinus: serif legible para el texto, sans para los títulos y mono para
-% el código. Reemplaza a Latin Modern, que se lee más apretado en pantalla.
-\usepackage[mono=true]{libertinus}
-\usepackage{microtype}
-\usepackage{geometry}
-\usepackage{array}
-\usepackage{longtable}
-\usepackage{booktabs}
-\usepackage{enumitem}
-\usepackage{fancyhdr}
-\usepackage{graphicx}
+
+% Tipografía, colores, títulos y cajas comunes a toda la documentación.
+\def\mpazLogo{../comun/logo-mpaz-con-lema.png}
+\input{../comun/estilo-mpaz}
+
+% Sólo esta documentación: consolas largas y diagramas.
 \usepackage{float}
-% Comandos de consola largos: listings los parte en vez de cortarlos.
 \usepackage{listings}
 \lstset{basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=false,
   columns=fullflexible,keepspaces=true,showstringspaces=false,frame=none,
   xleftmargin=0pt,aboveskip=0.4em,belowskip=0.4em}
-\usepackage{xcolor}
-\usepackage{titlesec}
-\usepackage{hyperref}
-\geometry{margin=2.5cm,top=2.6cm,bottom=2.6cm,headheight=14pt}
-\linespread{1.08}
+\graphicspath{{diagramas/}{../comun/}}
 
-% Paleta institucional, la misma del portal (wwwroot/css): azul #0F2537,
-% ámbar #F59E0B, gris #5C6470 y borde #E2E5EA.
-\definecolor{mpazAzul}{HTML}{0F2537}
-\definecolor{mpazDorado}{HTML}{F59E0B}
-\definecolor{mpazFondo}{HTML}{F8FAFC}
-\definecolor{mpazBorde}{HTML}{E2E5EA}
-\definecolor{mpazGris}{HTML}{5C6470}
-
+\mpazCabecera{MPAZ 2027 · Portal de Matrícula}{Documentación técnica}
 \hypersetup{colorlinks=true,linkcolor=mpazAzul,urlcolor=mpazAzul,citecolor=mpazAzul,
   pdftitle={Portal de Matrícula MPAZ 2027 — Documentación técnica},
   pdfauthor={Escuela Escritora Marcela Paz},
   pdfsubject={Documentación técnica del portal de matrícula}}
 
-% Encabezado y pie (mismo estilo que el manual de usuarios)
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small\sffamily\color{mpazGris}MPAZ 2027 · Portal de Matrícula}
-\fancyhead[R]{\small\sffamily\color{mpazGris}Documentación técnica}
-\fancyfoot[C]{\small\sffamily\color{mpazGris}\thepage}
-\renewcommand{\headrulewidth}{0.7pt}
-\renewcommand{\headrule}{{\color{mpazDorado}\hrule width\headwidth height\headrulewidth}}
-
-% Títulos en sans para separarlos del texto y guiar la lectura.
-\titleformat{\section}
-  {\Large\sffamily\bfseries\color{mpazAzul}}{\thesection.}{0.6em}{}
-  [{\color{mpazDorado}\titlerule[0.8pt]}]
-\titleformat{\subsection}
-  {\large\sffamily\bfseries\color{mpazAzul}}{\thesubsection}{0.6em}{}
-\titleformat{\subsubsection}
-  {\normalsize\sffamily\bfseries\color{mpazAzul}}{}{0pt}{}
-\titlespacing*{\section}{0pt}{1.6em}{0.9em}
-\titlespacing*{\subsection}{0pt}{1.3em}{0.5em}
-\titlespacing*{\subsubsection}{0pt}{1em}{0.3em}
-
-\setlength{\parskip}{0.6em}
-\setlength{\parindent}{0pt}
-\setlength{\emergencystretch}{2em}
-\tolerance=1000
-\sloppy
-\renewcommand{\arraystretch}{1.25}
-
-% Código en línea: monoespaciado de la misma familia, con color sobrio.
-\newcommand{\codigo}[1]{\texttt{\color{mpazAzul}#1}}
-
-% Cajas de nota y de pendiente (robustas, sin paquetes extra).
-\newcommand{\caja}[3]{%
-  \par\noindent\fcolorbox{#1}{mpazFondo}{%
-    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
-      \small\textbf{\color{#1}#2}\ #3}}\par}
-\newcommand{\nota}[1]{\caja{mpazAzul}{Nota:}{#1}}
-\newcommand{\pendiente}[1]{\caja{mpazDorado}{Pendiente colegio:}{#1}}
-
-% Diagramas: los PNG renderizados viven en diagramas/ (misma carpeta que este
-% archivo). \diagrama{archivo}{ancho relativo a \textwidth}{título}
-\graphicspath{{diagramas/}}
-\newcommand{\diagrama}[3]{%
-  \begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=#2\textwidth]{#1.png}
-    \caption{#3}
-  \end{figure}}
-
-% Diagrama ancho: se gira en la página para que los rótulos de las secuencias
-% y de los modelos se lean sin lupa (gana un 40 % de tamaño frente al ancho
-% de texto).
-\newcommand{\diagramaAncho}[3]{%
-  \begin{figure}[!htbp]
-    \centering
-    \rotatebox{90}{\includegraphics[width=0.8\textheight]{diagramas/#1.png}}
-    \par\vspace{0.6em}
-    \caption{#3}
-  \end{figure}}
-
 \begin{document}
-\thispagestyle{empty}
-\begin{center}
-\vspace*{2.2cm}
-\IfFileExists{../../mpaz-matricula/MarcelaPaz.Web/wwwroot/images/logo-mpaz-con-lema.png}{%
-  \includegraphics[width=0.18\textwidth]{../../mpaz-matricula/MarcelaPaz.Web/wwwroot/images/logo-mpaz-con-lema.png}\par}{}
-\vspace{1.2em}
-{\Huge\sffamily\bfseries\color{mpazAzul} Portal de Matrícula\par}
-\vspace{0.5em}
-{\large\sffamily\color{mpazGris} Documentación técnica\par}
-\vspace{1.2em}
-{\color{mpazDorado}\rule{0.3\textwidth}{1.2pt}}\par
-\vspace{1.2em}
-{\large Escuela Básica Escritora Marcela Paz\par}
-{\large Año escolar 2027\par}
-\vfill
-{\normalsize\color{mpazGris} Versión 2.1\par}
-{\normalsize\color{mpazGris} Actualizada el 14 de diciembre de 2026\par}
-\vspace{1.5cm}
-\end{center}
-\newpage
-\begingroup
-\setlength{\parskip}{0.25em}% índice más compacto, sin saltos de página vacíos
-\tableofcontents
-\endgroup
+
+\mpazPortada
+  {Portal de Matrícula}
+  {Documentación técnica}
+  {Arquitectura, base de datos, roles, flujos y pruebas del portal}
+  {Versión 2.1 · Actualizada el 14 de diciembre de 2026}
+
+\mpazIndice
 \newpage
 \listoffigures
 \newpage

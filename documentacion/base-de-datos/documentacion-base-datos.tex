@@ -2,90 +2,33 @@
 % Esquema mpaz_matricula. Compilar: pdflatex documentacion-base-datos.tex (2 pasadas).
 % Bloques: 01 general (a mano), 02 tablas (generado), 03 programación (generado).
 \documentclass[11pt,a4paper]{article}
-\usepackage[spanish,es-tabla]{babel}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{microtype}
-\usepackage{geometry}
-\usepackage{array}
-\usepackage{longtable}
-\usepackage{booktabs}
-\usepackage{enumitem}
-\usepackage{fancyhdr}
-\usepackage{graphicx}
-% listings parte las líneas largas del SQL de las vistas; sin eso se salen de
-% la hoja y se pierde el final.
+
+% Tipografía, colores, títulos y cajas comunes a toda la documentación.
+\def\mpazLogo{../comun/logo-mpaz-con-lema.png}
+\input{../comun/estilo-mpaz}
+
+% Sólo esta documentación: el SQL de las vistas es largo y listings lo parte
+% en vez de dejarlo salir de la hoja.
 \usepackage{listings}
 \lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,breakatwhitespace=false,
   columns=fullflexible,keepspaces=true,showstringspaces=false,frame=none,
   xleftmargin=0pt,aboveskip=0.4em,belowskip=0.4em}
-\usepackage{xcolor}
-\usepackage{titlesec}
-\usepackage{hyperref}
-\geometry{margin=2.5cm}
-\setlength{\headheight}{13pt}
+\graphicspath{{../comun/}}
 
-\definecolor{mpazAzul}{HTML}{0F2537}
-\definecolor{mpazDorado}{HTML}{F59E0B}
-\definecolor{mpazFondo}{HTML}{F8FAFC}
-\definecolor{mpazBorde}{HTML}{E2E5EA}
-\definecolor{mpazGris}{HTML}{5C6470}
-
+\mpazCabecera{MPAZ 2027 · Portal de Matrícula}{Base de datos}
 \hypersetup{colorlinks=true,linkcolor=mpazAzul,urlcolor=mpazAzul,citecolor=mpazAzul,
   pdftitle={Base de datos mpaz_matricula — Portal de Matrícula MPAZ 2027},
   pdfauthor={Escuela Escritora Marcela Paz}}
 
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small\color{mpazGris}MPAZ 2027 · Portal de Matrícula}
-\fancyhead[R]{\small\color{mpazGris}Base de datos}
-\fancyfoot[C]{\small\color{mpazGris}\thepage}
-\renewcommand{\headrulewidth}{0.7pt}
-\renewcommand{\headrule}{{\color{mpazDorado}\hrule width\headwidth height\headrulewidth}}
-
-\titleformat{\section}
-  {\Large\bfseries\color{mpazAzul}}{\thesection.}{0.6em}{}
-  [{\color{mpazDorado}\titlerule[0.8pt]}]
-\titleformat{\subsection}
-  {\large\bfseries\color{mpazAzul}}{\thesubsection}{0.6em}{}
-\titlespacing*{\section}{0pt}{1.6em}{0.8em}
-\titlespacing*{\subsection}{0pt}{1.2em}{0.4em}
-
-\setlength{\parskip}{0.5em}
-\setlength{\parindent}{0pt}
-\setlength{\emergencystretch}{2em}
-% El catálogo tiene firmas y definiciones de índice muy largas: con \sloppy
-% se reparte el espacio entre palabras en vez de cortar el texto.
-\sloppy
-\renewcommand{\arraystretch}{1.15}
-
-\newcommand{\codigo}[1]{\texttt{\color{mpazAzul}#1}}
-\newcommand{\caja}[3]{%
-  \par\noindent\fcolorbox{#1}{mpazFondo}{%
-    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
-      \small\textbf{\color{#1}#2}\ #3}}\par}
-\newcommand{\nota}[1]{\caja{mpazAzul}{Nota:}{#1}}
-
 \begin{document}
-\thispagestyle{empty}
-\begin{center}
-\vspace*{2.5cm}
-\IfFileExists{../../mpaz-matricula/MarcelaPaz.Web/wwwroot/images/logo-mpaz-con-lema.png}{%
-  \includegraphics[width=0.18\textwidth]{../../mpaz-matricula/MarcelaPaz.Web/wwwroot/images/logo-mpaz-con-lema.png}\par}{}
-\vspace{1em}
-{\Huge\bfseries\color{mpazAzul} Base de datos\par}
-\vspace{0.4em}
-{\large\color{mpazGris} Esquema \texttt{mpaz\_matricula} — Portal de Matrícula\par}
-{\large\color{mpazGris} Escuela Escritora Marcela Paz 2027\par}
-\vspace{0.6em}
-{\color{mpazDorado}\rule{0.3\textwidth}{1.2pt}}\par
-\vspace{0.8em}
-Escuela MPAZ\par
-Versión 2.0 · 14 de diciembre de 2026\par
-\end{center}
-\newpage
-\tableofcontents
+
+\mpazPortada
+  {Portal de Matrícula}
+  {Base de datos}
+  {Esquema \texttt{mpaz\_matricula}, objeto por objeto}
+  {Versión 2.0 · 14 de diciembre de 2026}
+
+\mpazIndice
 \newpage
 
 \input{bloques/01-general}

@@ -5,21 +5,22 @@ sobre el portal: los documentos que se entregan al colegio, los del proyecto y
 los de puesta en marcha.
 
 Los documentos largos están divididos en bloques (`bloques/`) para revisarlos
-de a poco.
+de a poco. Todos comparten la misma tipografía, los mismos colores y el mismo
+estilo de títulos, que viven en `comun/`.
 
 ## Documentos que se entregan al colegio
 
 | Carpeta | Documento | Para qué sirve |
 |---|---|---|
-| `modulo-matricula/` | Documentación técnica (37 páginas) | Cómo está construido el portal: arquitectura, base de datos, roles, flujos, seguridad y pruebas. |
-| `manual-usuarios/` | Manual de uso (29 páginas) | Cómo trabaja cada rol, paso por paso, con capturas. |
-| `base-de-datos/` | Documentación de la base (38 páginas) | Cada tabla, vista y función del esquema `mpaz_matricula`. |
+| `modulo-matricula/` | Documentación técnica (40 páginas) | Cómo está construido el portal: arquitectura, base de datos, roles, flujos, seguridad y pruebas. |
+| `manual-usuarios/` | Manual de uso (33 páginas) | Cómo trabaja cada rol, paso por paso, con capturas. |
+| `base-de-datos/` | Documentación de la base (43 páginas) | Cada tabla, vista y función del esquema `mpaz_matricula`. |
 
-En la raíz de esta carpeta hay tres documentos de reunión:
+En la raíz de esta carpeta hay dos documentos de reunión:
 
 - `presentacion-colegio.md`: estado por módulo, decisiones que faltan y datos que
   debe entregar el colegio. Es el documento de la reunión con Dirección.
-- `pendientes-colegio.tex` y `.pdf` (5 páginas): la lista de pendientes en
+- `pendientes-colegio.tex` y `.pdf` (6 páginas): la lista de pendientes en
   formato imprimible. Se genera con `generar_pendientes_colegio.py`.
 
 ## `proyecto/` — Documentos del proyecto
@@ -53,6 +54,14 @@ Describen el sistema o el trato con el colegio.
 - `migracion-base-local-preparacion.md`: paso de Neon a PostgreSQL local.
 - `respuesta-ti-cloudflare.md`: respuestas al equipo TI del colegio.
 
+## `comun/` — Estilo compartido
+
+- `comun/estilo-mpaz.tex`: tipografía, colores, encabezados, portada y cajas de
+  nota. Los cuatro documentos lo cargan con `\input{../comun/estilo-mpaz}`, así
+  que un cambio de estilo se hace una vez.
+- `comun/logo-mpaz-con-lema.png`: el logo de la portada. Vive aquí para que cada
+  documento se compile sin depender de carpetas del código.
+
 ## Cómo se compila un PDF
 
 Cada documento es un `.tex` con un `bloques/` al lado. Compile dos veces desde
@@ -69,8 +78,8 @@ generados por `base-de-datos/generar.py`: no se editan a mano. El script lee el
 catálogo de PostgreSQL y los reescribe.
 
 `modulo-matricula/documentacion-tecnica.md` es la fuente de la arquitectura y de
-los diagramas. Los diagramas se extraen con `extraer_diagramas.py` y quedan en
-`modulo-matricula/diagramas/`.
+los diagramas. Los diagramas se extraen con
+`modulo-matricula/extraer_diagramas.py` y quedan en `modulo-matricula/diagramas/`.
 
 ## Reglas de esta carpeta
 

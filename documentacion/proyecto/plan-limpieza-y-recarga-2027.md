@@ -114,7 +114,8 @@ huérfanos. Hay que respaldar y vaciar esa carpeta.
 **Cuentas:** ya limpias el 12-12-2026. Se eliminaron las 10 cuentas que no
 estaban en `credenciales.txt` (6 sin funcionario y 4 de demostración) y los 4
 funcionarios de demostración quedaron inactivos para que el portal no les cree
-cuenta otra vez al arrancar. Quedan las 9 cuentas genéricas.
+cuenta otra vez al arrancar. Queda la cuenta de Administración TI y se cargan
+las cuentas reales del colegio.
 
 ---
 

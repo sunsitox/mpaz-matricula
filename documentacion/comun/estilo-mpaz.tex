@@ -1,0 +1,131 @@
+% Estilo común de la documentación del Portal de Matrícula MPAZ.
+% Se carga con \input{../comun/estilo-mpaz} antes de \begin{document}.
+% Cada documento define antes su ruta al logo (\mpazLogo) y, si tiene capturas
+% o diagramas, su \graphicspath.
+%
+% Tipografía: Libertinus. La serif es humanista y abierta: se lee bien en
+% pantalla y en papel, y no tiene la dureza de una Times. Los títulos van en
+% la sans de la misma familia, para separarlos del texto sin cambiar de tono.
+
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[mono=true]{libertinus}
+\usepackage{microtype}
+\usepackage{geometry}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+\geometry{margin=2.5cm,top=2.6cm,bottom=2.6cm,headheight=14pt}
+\linespread{1.1}
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\tolerance=1000
+\sloppy
+\renewcommand{\arraystretch}{1.22}
+
+% Paleta institucional, la misma del portal: azul #0F2537, dorado #F59E0B,
+% gris #5C6470, fondo #F8FAFC y borde #E2E5EA.
+\definecolor{mpazAzul}{HTML}{0F2537}
+\definecolor{mpazDorado}{HTML}{F59E0B}
+\definecolor{mpazFondo}{HTML}{F8FAFC}
+\definecolor{mpazBorde}{HTML}{E2E5EA}
+\definecolor{mpazGris}{HTML}{5C6470}
+
+% Encabezado y pie. \mpazCabecera{izquierda}{derecha}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\small\sffamily\color{mpazGris}\thepage}
+\renewcommand{\headrulewidth}{0.7pt}
+\renewcommand{\headrule}{{\color{mpazDorado}\hrule width\headwidth height\headrulewidth}}
+\newcommand{\mpazCabecera}[2]{%
+  \fancyhead[L]{\small\sffamily\color{mpazGris}#1}%
+  \fancyhead[R]{\small\sffamily\color{mpazGris}#2}}
+
+% Títulos: sans en azul, numeración en dorado y filete corto bajo la sección.
+\titleformat{\section}
+  {\Large\sffamily\bfseries\color{mpazAzul}}{\textcolor{mpazDorado}{\thesection.}}{0.6em}{}
+  [{\color{mpazDorado}\titlerule[0.8pt]}]
+\titleformat{\subsection}
+  {\large\sffamily\bfseries\color{mpazAzul}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+  {\normalsize\sffamily\bfseries\color{mpazAzul}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.7em}{0.9em}
+\titlespacing*{\subsection}{0pt}{1.3em}{0.5em}
+\titlespacing*{\subsubsection}{0pt}{1em}{0.3em}
+
+% Índice: compacto y sin páginas en blanco de más.
+\newcommand{\mpazIndice}{%
+  \begingroup
+  \setlength{\parskip}{0.25em}%
+  \tableofcontents
+  \endgroup}
+
+% Portada. \mpazPortada{antetítulo}{título}{subtítulo}{pie}
+% El logo se busca en \mpazLogo; si no está, la portada se arma igual.
+\newcommand{\mpazPortada}[4]{%
+  \begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  \vspace*{1.4cm}
+  {\color{mpazAzul}\rule{0.16\textwidth}{1.4pt}}\par
+  \vspace{1.4em}
+  \IfFileExists{\mpazLogo}{\includegraphics[width=0.17\textwidth]{\mpazLogo}\par}{\relax}
+  \vspace{1.6em}
+  {\sffamily\bfseries\color{mpazDorado}\large #1\par}
+  \vspace{0.9em}
+  {\sffamily\bfseries\color{mpazAzul}\fontsize{33}{39}\selectfont #2\par}
+  \vspace{0.9em}
+  {\sffamily\large\color{mpazGris}#3\par}
+  \vspace{1.2em}
+  {\color{mpazDorado}\rule{0.3\textwidth}{1.2pt}}\par
+  \vspace{1.2em}
+  {\large Escuela Básica «Escritora Marcela Paz»\par}
+  {\large Año escolar 2027\par}
+  \vfill
+  {\small\sffamily\color{mpazGris}#4\par}
+  \vspace{1.2cm}
+  \end{titlepage}}
+
+% Cajas de nota y de pendiente: sobrias, sin paquetes extra.
+\newcommand{\mpazCaja}[3]{%
+  \par\noindent\fcolorbox{#1}{mpazFondo}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \small\textbf{\color{#1}#2}\ #3}}\par}
+\newcommand{\nota}[1]{\mpazCaja{mpazAzul}{Nota:}{#1}}
+\newcommand{\pendiente}[1]{\mpazCaja{mpazDorado}{Pendiente colegio:}{#1}}
+
+% Código en línea: monoespaciado de la misma familia, en azul.
+\newcommand{\codigo}[1]{\texttt{\color{mpazAzul}#1}}
+
+% Figuras con borde suave: capturas y diagramas.
+% \captura{archivo}{ancho relativo}{título}
+\newcommand{\captura}[3]{%
+  \begin{figure}[!htbp]
+    \centering
+    \fcolorbox{mpazBorde}{white}{\includegraphics[width=#2\textwidth]{#1.png}}
+    \caption{#3}
+  \end{figure}}
+% \diagrama{archivo}{ancho relativo}{título}
+\newcommand{\diagrama}[3]{%
+  \begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=#2\textwidth]{#1.png}
+    \caption{#3}
+  \end{figure}}
+% Diagrama ancho: gira la página de la figura para que los rótulos se lean.
+\newcommand{\diagramaAncho}[3]{%
+  \begin{figure}[!htbp]
+    \centering
+    \rotatebox{90}{\includegraphics[width=0.8\textheight]{#1.png}}
+    \par\vspace{0.6em}
+    \caption{#3}
+  \end{figure}}

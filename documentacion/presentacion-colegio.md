@@ -1,7 +1,7 @@
 # Portal de Matrícula MPAZ — Documento de presentación
 
 **Escuela Básica «Escritora Marcela Paz» · Dirección**
-Versión 1.2 · 12-12-2026 (revisado contra el código y la base)
+Versión 1.3 · 14-12-2026 (revisado contra el código y la base)
 
 ---
 
@@ -29,7 +29,7 @@ dominio público**: se publica en cuanto se habilite el hostname del túnel y qu
 protegido con Cloudflare Access (sección 8.1).
 
 Lo que falta para cerrarlo no es desarrollo: son **5 decisiones pendientes del colegio**
-(de las 10 de la sección 6, cinco ya están acordadas ✅) y **5 documentos o datos** que
+(de las 10 de la sección 6, cinco ya están acordadas ✅) y **6 documentos o datos** que
 solo Dirección puede aprobar o entregar. Con eso resuelto quedan cuatro entregables
 nuestros: documentación de base de datos, despliegue con respaldo programado y
 carga de alumnos reales (sección 8.1); el manual de uso ya está entregado y la
@@ -61,9 +61,9 @@ trazabilidad: quién inscribió, quién corrigió, quién firmó, quién validó
 
 **Evidencia disponible para mostrar en la reunión:**
 
-- 261 pruebas automatizadas en verde (10-12-2026) y un script que las corre y
+- 297 pruebas automatizadas en verde (14-12-2026) y un script que las corre y
   muestra el checklist por módulo (`scripts/pruebas-automatizadas.bat`).
-- Documentación técnica de 37 páginas con 15 diagramas (arquitectura 4+1, modelo
+- Documentación técnica de 40 páginas con 15 diagramas (arquitectura 4+1, modelo
   de datos, estados, seguridad y operación).
 - Plan de pruebas con 89 casos: 75 ejecutados y 14 pendientes, de medicación TENS
   y de la firma tras corregir una ficha.
@@ -92,7 +92,7 @@ Para no repetir acuerdos ya tomados:
    HOY                      DECISIONES           ENTREGA FINAL
     │                            │                     │
     ▼                            ▼                     ▼
- Portal funcionando  ──►  5 decisiones + 5 datos ──► Manual, BD y despliegue
+ Portal funcionando  ──►  5 decisiones + 6 datos ──► Manual, BD y despliegue
  (11 módulos)               (sección 6 y 7)          (sección 8)
 ```
 
@@ -118,6 +118,14 @@ colegio no responde, se queda esa propuesta; si responde otra cosa, se cambia.
 | 8 | **Login único (SSO)**: ¿la web del colegio pasa a ser el login principal? | El portal queda como está y se integra después | Cada sistema mantiene su propia clave (ver sección 8.3) |
 | 9 | **Registro público de matrícula** | ✅ **ACORDADO: no se habilita**; el registro lo hace el colegio, no los apoderados | — |
 | 10 | **Esquema `mpaz_web`** (web antigua, fuera del proyecto) | ✅ **ACORDADO: no se toca**; solo `mpaz_matricula` es parte del proyecto | — |
+
+Aparte de estas diez, el archivo `DECISIONES-PENDIENTES.md` de la raíz del
+repositorio reúne las preguntas técnicas que también esperan respuesta: segundo
+factor, confirmación de una segunda persona, vencimiento de la autorización de
+paracetamol, región de la base, retención y poda, versión de PostgreSQL, cifrado
+de la ficha de salud del personal, folios sin ficha, revisión jurídica del texto
+legal y destino de la tabla de la carga 2026. Ninguna bloquea la operación de
+hoy; todas cambian el sistema cuando se respondan.
 
 ### Tabla de accesos por rol (decisión 1, matriz vigente en `documentacion/proyecto/roles-permisos-actuales.md`)
 
@@ -158,13 +166,13 @@ Cada funcionario ve sólo lo que su rol permite; todo acceso queda registrado.
 |---|---|---|
 | Manual de uso (Secretaría y Dirección) | **Listo** | `documentacion/manual-usuarios/manual-usuarios.pdf` |
 | Documentación técnica | **Listo** | `documentacion/modulo-matricula/documentacion-tecnica.pdf` |
-| Documentación de base de datos | Parcial | Esquema, restricciones e índices explicados |
+| Documentación de base de datos | **Listo** | `documentacion/base-de-datos/documentacion-base-de-datos.pdf` |
 | Despliegue y respaldo | Parcial | Prueba de restauración desde cero |
 | Carga de alumnos reales | Pendiente | Ejecutar la limpieza y cargar el listado del colegio |
 
 ### 8.2 Cobertura de pruebas
 
-- 261 pruebas automatizadas cubren los módulos 02, 03, 05, 06, 08 y 10.
+- 297 pruebas automatizadas cubren los módulos 02, 03, 05, 06, 08 y 10.
 - **Sin prueba automatizada:** 01 (Identity), 04 (triggers PL/pgSQL), 07
   (`UserManager`) y 09 (SQL crudo). Se probaron a mano; falta automatizarlos.
 - **Plan manual:** 14 casos pendientes, de medicación TENS y de la firma tras
@@ -178,22 +186,22 @@ Revisión hecha el 27-11-2026 sobre la base de Neon, **sin modificar nada**:
 |---|---|---|
 | `mpaz_web` | Web del colegio (Django): `core_usuario` con 23 usuarios y `auth_user` con 6 | Dos padrones que solo coinciden en 3 correos |
 | `mpaz_auth` | Servidor OpenID Connect (OpenIddict) | Solo el cliente de prueba del prototipo |
-| `mpaz_matricula` | Portal de matrícula | 10 funcionarios, todos con `sso_sujeto` (UUID) |
+| `mpaz_matricula` | Portal de matrícula | Hoy queda 1 funcionario: la cuenta de Administración TI. Las 7 cuentas de prueba se borraron el 14-12-2026 |
 
 Hallazgos que condicionan la integración:
 
 - **10 de 23** contraseñas de `core_usuario` están en texto plano o son muy
   cortas: hay que sanearlas antes de un login único.
-- De nuestros 10 funcionarios, **8 existen en `core_usuario`** por correo y
-  **ninguno** en `auth_user`.
+- De los 10 funcionarios que había en la revisión, **8 existían en
+  `core_usuario`** por correo y **ninguno** en `auth_user`.
 - El portal ya emite tokens OIDC (`EmisorSso`), así que la pieza existe; falta
   invertir el sentido: que la web autentique y el portal consuma.
 - **Falta decidir:** ¿`core_usuario` o `auth_user` es el padrón oficial?
 
 **Propuesta:** login único por OpenID Connect, con la web como fuente de
 identidad y el portal como cliente; los permisos del portal siguen siendo
-locales. Antes hay que definir el padrón, sanear las claves y crear los 2
-funcionarios que faltan.
+locales. Antes hay que definir el padrón, sanear las claves y cargar los
+funcionarios reales del colegio.
 
 ---
 

@@ -1,6 +1,6 @@
 # Documentación técnica — Portal de Matrícula MPAZ 2027
 
-**Escuela Básica Escritora Marcela Paz** · Versión 2.0 · 12-12-2026
+**Escuela Básica Escritora Marcela Paz** · Versión 2.1 · 14-12-2026
 
 Este documento describe la arquitectura del portal con el modelo **4+1**
 (escenarios, lógica, procesos, desarrollo y física) y agrega las vistas que el

@@ -48,44 +48,27 @@ def main() -> None:
     )
 
     tex = r"""\documentclass[11pt,a4paper]{article}
-\usepackage[spanish,es-tabla]{babel}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{microtype}
-\usepackage{geometry}
-\usepackage{array}
-\usepackage{longtable}
-\usepackage{booktabs}
-\usepackage{enumitem}
-\usepackage{fancyhdr}
-\usepackage{xcolor}
+% Tipografía y colores comunes a toda la documentación.
+\def\mpazLogo{comun/logo-mpaz-con-lema.png}
+\input{comun/estilo-mpaz}
 \usepackage{amssymb}
-\usepackage{hyperref}
 \geometry{margin=2.2cm}
-
-\definecolor{mpazAzul}{HTML}{0F2537}
-\definecolor{mpazDorado}{HTML}{F59E0B}
-\definecolor{mpazGris}{HTML}{5C6470}
 
 \hypersetup{colorlinks=true,linkcolor=mpazAzul,urlcolor=mpazAzul,
   pdftitle={Portal de Matrícula MPAZ — Pendientes con el colegio},
   pdfauthor={Escuela Escritora Marcela Paz}}
 
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small\color{mpazGris}MPAZ · Portal de Matrícula}
-\fancyhead[R]{\small\color{mpazGris}Pendientes con el colegio}
-\fancyfoot[C]{\small\color{mpazGris}\thepage}
-\renewcommand{\headrulewidth}{0.7pt}
+\mpazCabecera{MPAZ · Portal de Matrícula}{Pendientes con el colegio}
 \setlist[itemize]{leftmargin=1.1em,itemsep=0.35em}
 
 \begin{document}
 
 \begin{center}
-{\Large\bfseries\color{mpazAzul}Portal de Matrícula MPAZ}\\[0.4em]
-{\large Lo pendiente con el colegio}\\[0.6em]
-{\small Escuela Escritora Marcela Paz · 3 de diciembre de 2026}
+{\sffamily\color{mpazDorado}\large Portal de Matrícula MPAZ}\par
+\vspace{0.35em}
+{\sffamily\bfseries\color{mpazAzul}\LARGE Lo pendiente con el colegio}\par
+\vspace{0.5em}
+{\small\color{mpazGris} Escuela Escritora Marcela Paz · 14 de diciembre de 2026}
 \end{center}
 
 El sistema ya carga, valida e imputa los datos que vienen correctos en la
@@ -117,7 +100,7 @@ marcarlo en la reunión.
     curso y matrícula?
   \item Quién corrige la lista de cuarentena y en qué plazo.
   \item Fuente de verdad: ¿el Excel manda y el Access sólo se consulta?
-  \item Reemplazar las 9 cuentas de prueba por las reales y definir quién
+  \item Reemplazar las cuentas de prueba por las reales y definir quién
     conserva la administración.
   \item Membrete del certificado: dato identificatorio del colegio más
     visible; campos definitivos de la ficha médica del personal.
