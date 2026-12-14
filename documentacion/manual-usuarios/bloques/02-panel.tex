@@ -7,7 +7,9 @@ proceso de matrícula y no cambia datos: solo muestra cifras.
 
 \begin{itemize}[leftmargin=*,itemsep=0.2em]
 \item \textbf{Matrículas del año}: cuántas hay, cuántas están cerradas y
-  cuántas quedan por cerrar.
+  cuántas quedan por cerrar. Las cerradas más las que quedan por cerrar dan
+  el total del año; las matrículas anuladas no se cuentan en ninguna de las
+  tres cifras.
 \item \textbf{Pendientes documentales}: expedientes con documentos por
   entregar o por validar.
 \item \textbf{Avance por curso}: total de estudiantes y porcentaje de
@@ -24,9 +26,10 @@ el colegio.
 
 \section{Actividad del portal}\label{sec:actividad}
 
-El menú muestra \textbf{Actividad}, pero su contenido exige el permiso de
-auditoría (Administración TI): sin ese permiso, la pantalla lo indica y el
-intento queda registrado.
+El menú muestra \textbf{Actividad} a Secretaría, Dirección y Administración TI,
+que son los roles con permiso de auditoría. A los demás roles el enlace no les
+aparece; si escriben la dirección a mano, el portal rechaza la pantalla y
+registra el intento.
 
 \captura{03-actividad}{0.95}{Actividad reciente: cada consulta, descarga y acceso denegado queda registrado.}
 

@@ -1,41 +1,61 @@
 \section{Roles y permisos}
 
-Nueve roles definidos en el DDL y en \codigo{Domain/Entidades/Seguridad.cs}.
-Los permisos se guardan en \codigo{rol\_permiso} como pares
-\codigo{AREA:ACCION} (leer, crear, editar, validar, administrar, exportar) y
-se entregan como claims \codigo{permiso} vía
-\codigo{PermisoPolicyProvider}; el menú solo muestra lo autorizado y el
-servidor deniega y registra (\codigo{DENEGADO}) lo no autorizado.
+Nueve roles (\codigo{rol}) y trece áreas de permiso. La matriz real de la base
+tiene 107 filas en \codigo{rol\_permiso}, como pares \codigo{AREA:ACCION}
+(leer, crear, editar, validar, administrar, exportar). Se entregan como claims
+\codigo{permiso} vía \codigo{PermisoPolicyProvider}: el menú solo muestra lo
+autorizado y el servidor deniega y registra (\codigo{DENEGADO}) lo que no lo
+está.
 
-\begin{longtable}{@{}p{0.22\textwidth}p{0.70\textwidth}@{}}
+Las trece áreas son: General, Familia, Retiro, Salud, PIE, Judicial,
+Autorizaciones, Medicación, Documentos, Situación familiar, Auditoría,
+Administración y Egreso.
+
+Los números de esta sección no se escriben a mano: salen de la base. Para
+volver a contarlos:
+
+\begin{quote}\small
+\codigo{select count(distinct area) from rol\_permiso;}\\
+\codigo{select r.codigo, p.area, p.accion from rol\_permiso p}\\
+\codigo{join rol r on r.id = p.rol\_id order by 1, 2, 3;}
+\end{quote}
+
+\subsection{Qué puede hacer cada rol}
+
+Esta tabla es la que está cargada hoy en la base (revisada el 14-12-2026).
+L = leer, C = crear, E = editar, V = validar, X = exportar,
+A = administrar.
+
+\begin{longtable}{@{}p{0.24\textwidth}p{0.68\textwidth}@{}}
 \toprule
-\textbf{Rol} & \textbf{Permisos vigentes (pasos 03, 14, 15, 24, 34, 38, 39, 40 y 41)}\\
+\textbf{Rol} & \textbf{Áreas y acciones}\\
 \midrule
-SECRETARIA & Crea, edita y formaliza en GENERAL/FAMILIA/RETIRO/
-  AUTORIZACIONES/DOCUMENTOS/SALUD/JUDICIAL; exporta. Maneja el egreso
-  (CREAR/EDITAR/EXPORTAR). No valida.\\
-DIRECCION & Lee todas las áreas; valida y exporta. \textbf{Maneja el egreso
-  igual que Secretaría (CREAR/EDITAR/EXPORTAR) desde el paso 38} y puede
-  emitir la constancia de egreso. No crea ni edita matrículas.\\
-INSPECTORIA & Lee GENERAL/FAMILIA/PIE/AUTORIZACIONES/DOCUMENTOS y edita
-  GENERAL/FAMILIA/RETIRO. Lee notas de retiro. \textbf{No ve SALUD,
-  JUDICIAL ni MEDICACION desde el paso 39.} Maneja el egreso y descarga su
-  CSV (paso 41).\\
-EQUIPO\_PIE & Lee GENERAL/FAMILIA/PIE/DOCUMENTOS y, desde el paso 39,
-  \textbf{SALUD}. No ve judicial ni medicación.\\
-TENS & Lee GENERAL/FAMILIA/SALUD/MEDICACION/DOCUMENTOS; crea dosis
-  (\codigo{MEDICACION:CREAR}).\\
-UTP & Lee todas las áreas, incluidos salud, medicación y judicial; exporta.
-  Sin escritura salvo notas de retiro y situación familiar.\\
-CONVIVENCIA & Solo lee GENERAL/\allowbreak FAMILIA/\allowbreak RETIRO/
-  AUTORIZACIONES/\allowbreak DOCUMENTOS (sin salud, PIE, judicial ni
-  medicación).\\
-DOCENTE & Solo \codigo{GENERAL:LEER}: datos mínimos (identificación, curso,
-  estado).\\
-ADMIN\_TI & \codigo{ADMIN:ADMINISTRAR/LEER} y \codigo{AUDITORIA:LEER};
-  sin acceso al expediente.\\
+SECRETARIA & General L C E X; Familia L C E; Retiro L; Salud L C E;
+  Judicial L C E; Autorizaciones L C E; Documentos L C E X; Auditoría L;
+  Egreso L C E X.\\
+DIRECCION & General L V X; Familia L; Retiro L; Salud L C E; PIE L;
+  Judicial L; Autorizaciones L V; Medicación L; Documentos L V X;
+  Situación familiar L; Auditoría L; Egreso L C E X.\\
+INSPECTORIA & General L E; Familia L E; Retiro L; PIE L; Autorizaciones L;
+  Documentos L; Egreso L C E X.\\
+EQUIPO\_PIE & General L; Familia L; Salud L; PIE L; Documentos L.\\
+UTP & General L X; Familia L; Retiro L C E; Salud L C E; Judicial L;
+  Autorizaciones L; Medicación L; Documentos L X; Situación familiar
+  L C E.\\
+CONVIVENCIA & General L; Familia L; Retiro L C E; Autorizaciones L;
+  Documentos L; Situación familiar L C E.\\
+TENS & General L; Familia L; Salud L V; Medicación L C V A;
+  Documentos L.\\
+DOCENTE & General L.\\
+ADMIN\_TI & Administración L A; Auditoría L.\\
 \bottomrule
 \end{longtable}
+
+\nota{Inspectoría tiene cargada la fila \codigo{PIE:LEER}, pero el portal le
+oculta esa sección por regla de rol (\codigo{AccesoSecciones}). Lo mismo pasa
+con \codigo{AUDITORIA:LEER}: Inspectoría, UTP y Convivencia tienen la fila,
+pero la sección Actividad se oculta a esos tres roles. La tabla de permisos
+no reemplaza esas reglas: se aplican las dos cosas.}
 
 \subsection{Quién ve el apartado médico y el judicial}
 
@@ -46,15 +66,22 @@ Decisión del colegio del 10-12-2026, aplicada con los pasos 39 y 40:
 \textbf{Rol} & \textbf{Salud} & \textbf{Medicación} & \textbf{Judicial}\\
 \midrule
 SECRETARIA & leer, crear, editar & — & leer, crear, editar\\
-DIRECCION & leer & leer & leer\\
+DIRECCION & leer, crear, editar & leer & leer\\
 UTP & leer, crear, editar & leer & leer\\
 INSPECTORIA & — & — & —\\
 EQUIPO\_PIE & leer & — & —\\
-TENS & leer, validar & leer, validar, administrar & —\\
+TENS & leer, validar & leer, crear, validar, administrar & —\\
 CONVIVENCIA & — & — & —\\
 DOCENTE & — & — & —\\
 \bottomrule
 \end{longtable}
+
+\nota{Dos filas de esta tabla todavía no se reflejan en la base:
+\codigo{PIE:LEER} para UTP (hoy UTP no tiene esa fila, aunque el manual diga
+que lee todo) y \codigo{MEDICACION:VALIDAR} para TENS, que existe como
+permiso pero no tiene ninguna pantalla que lo use: el portal no valida
+prescripciones. Las dos cosas están en
+\path{DECISIONES-PENDIENTES.md} para que el colegio las resuelva.}
 
 \nota{El colegio confirmó la matriz del área de matrícula el 26-11-2026 y el
 reparto de salud, medicación y judicial el 10-12-2026. Falta cargar esa

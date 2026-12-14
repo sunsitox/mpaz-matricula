@@ -16,6 +16,7 @@ fn\_ficha\_proteger & — & trigger\\
 fn\_solo\_insercion & — & trigger\\
 fn\_validar\_administracion & — & trigger\\
 fn\_validar\_atencion\_tens & — & trigger\\
+fn\_validar\_correccion\_atencion\_tens & — & trigger\\
 normalizar\_rut & p text & text\\
 rut\_valido & p text & boolean\\
 siguiente\_folio & p\_anio smallint & text\\
@@ -36,6 +37,7 @@ antecedente\_salud & trg\_antecedente\_salud\_auditoria & \codigo{CREATE TRIGGER
 antecedente\_salud & trg\_antecedente\_salud\_version & \codigo{CREATE TRIGGER trg\_antecedente\_salud\_version BEFORE UPDATE ON mpaz\_matricula.antecedente\_salud FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}\\
 atencion\_tens & trg\_atencion\_tens\_solo\_insercion & \codigo{CREATE TRIGGER trg\_atencion\_tens\_solo\_insercion BEFORE DELETE OR UPDATE ON mpaz\_matricula.atencion\_tens FOR EACH ROW EXECUTE FUNCTION fn\_solo\_insercion()}\\
 atencion\_tens & trg\_atencion\_tens\_validar & \codigo{CREATE TRIGGER trg\_atencion\_tens\_validar BEFORE INSERT ON mpaz\_matricula.atencion\_tens FOR EACH ROW EXECUTE FUNCTION fn\_validar\_atencion\_tens()}\\
+atencion\_tens & trg\_atencion\_tens\_validar\_correccion & \codigo{CREATE TRIGGER trg\_atencion\_tens\_validar\_correccion BEFORE INSERT ON mpaz\_matricula.atencion\_tens FOR EACH ROW WHEN ((new.corrige\_id IS NOT NULL)) EXECUTE FUNCTION fn\_validar\_correccion\_atencion\_tens()}\\
 autorizacion & trg\_autorizacion\_auditoria & \codigo{CREATE TRIGGER trg\_autorizacion\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.autorizacion FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
 autorizacion & trg\_autorizacion\_no\_delete & \codigo{CREATE TRIGGER trg\_autorizacion\_no\_delete BEFORE DELETE ON mpaz\_matricula.autorizacion FOR EACH ROW EXECUTE FUNCTION fn\_bloquear\_delete()}\\
 autorizacion & trg\_autorizacion\_version & \codigo{CREATE TRIGGER trg\_autorizacion\_version BEFORE UPDATE ON mpaz\_matricula.autorizacion FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}\\
@@ -61,6 +63,7 @@ funcionario\_rol & trg\_funcionario\_rol\_auditoria & \codigo{CREATE TRIGGER trg
 historial\_cambios & trg\_historial\_solo\_insercion & \codigo{CREATE TRIGGER trg\_historial\_solo\_insercion BEFORE DELETE OR UPDATE ON mpaz\_matricula.historial\_cambios FOR EACH ROW EXECUTE FUNCTION fn\_solo\_insercion()}\\
 matricula\_anual & trg\_matricula\_anual\_auditoria & \codigo{CREATE TRIGGER trg\_matricula\_anual\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.matricula\_anual FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
 matricula\_anual & trg\_matricula\_anual\_version & \codigo{CREATE TRIGGER trg\_matricula\_anual\_version BEFORE UPDATE ON mpaz\_matricula.matricula\_anual FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}\\
+matricula\_anual & trg\_sync\_matricula\_estudiante & \codigo{CREATE TRIGGER trg\_sync\_matricula\_estudiante AFTER INSERT OR UPDATE OF curso\_id, estudiante\_id ON mpaz\_matricula.matricula\_anual FOR EACH ROW EXECUTE FUNCTION mpaz\_web.fn\_sync\_matricula\_estudiante()}\\
 nota\_retiro & trg\_nota\_retiro\_auditoria & \codigo{CREATE TRIGGER trg\_nota\_retiro\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.nota\_retiro FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
 observacion\_situacion\_familiar & trg\_observacion\_situacion\_familiar\_auditoria & \codigo{CREATE TRIGGER trg\_observacion\_situacion\_familiar\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.observacion\_situacion\_familiar FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
 persona & trg\_persona\_auditoria & \codigo{CREATE TRIGGER trg\_persona\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.persona FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}\\
@@ -89,7 +92,7 @@ SELECT 'PRESCRIPCION'::text AS origen,
     p.vigente_hasta AS vence_el,
     p.vigente_hasta < CURRENT_DATE AS vencida
    FROM prescripcion p
-  WHERE (p.estado::text = ANY (ARRAY['VIGENTE'::character varying, 'PENDIENTE_VALIDACION'::character varying]::text[])) AND p.vigente_hasta >= (CURRENT_DATE - 90) AND p.vigente_hasta <= (CURRENT_DATE + 30)
+  WHERE (p.estado::text = ANY (ARRAY['VIGENTE'::character varying::text, 'PENDIENTE_VALIDACION'::character varying::text])) AND p.vigente_hasta >= (CURRENT_DATE - 90) AND p.vigente_hasta <= (CURRENT_DATE + 30)
 UNION ALL
  SELECT 'AUTORIZACION'::text AS origen,
     a.id AS registro_id,
@@ -97,7 +100,7 @@ UNION ALL
     a.vigente_hasta AS vence_el,
     a.vigente_hasta < CURRENT_DATE AS vencida
    FROM autorizacion a
-  WHERE (a.estado::text = ANY (ARRAY['OTORGADA'::character varying, 'VENCIDA'::character varying]::text[])) AND a.revocada_en IS NULL AND a.vigente_hasta >= (CURRENT_DATE - 90) AND a.vigente_hasta <= (CURRENT_DATE + 30) AND (a.tipo::text = 'MEDICACION'::text OR NOT (EXISTS ( SELECT 1
+  WHERE (a.estado::text = ANY (ARRAY['OTORGADA'::character varying::text, 'VENCIDA'::character varying::text])) AND a.revocada_en IS NULL AND a.vigente_hasta >= (CURRENT_DATE - 90) AND a.vigente_hasta <= (CURRENT_DATE + 30) AND (a.tipo::text = 'MEDICACION'::text OR NOT (EXISTS ( SELECT 1
            FROM autorizacion n
           WHERE n.estudiante_id = a.estudiante_id AND n.tipo::text = a.tipo::text AND n.id <> a.id AND n.estado::text = 'OTORGADA'::text AND n.revocada_en IS NULL AND ((ROW(COALESCE(n.vigente_desde, n.fecha_firma, '0001-01-01'::date), n.id) > ROW(COALESCE(a.vigente_desde, a.fecha_firma, '0001-01-01'::date), a.id))))));
 \end{verbatim}
@@ -139,5 +142,5 @@ SELECT m.anio,
 
 \subsection{Secuencias}
 
-El esquema tiene 35 secuencias. La del folio de la ficha la entrega la función \codigo{siguiente\_folio}, que reserva el número dentro de \codigo{folio\_secuencia}.
+El esquema tiene 36 secuencias. La del folio de la ficha la entrega la función \codigo{siguiente\_folio}, que reserva el número dentro de \codigo{folio\_secuencia}.
 

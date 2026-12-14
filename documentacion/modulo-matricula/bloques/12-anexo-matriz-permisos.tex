@@ -2,8 +2,8 @@
 \section*{Anexo A. Matriz de permisos}
 \addcontentsline{toc}{section}{Anexo A. Matriz de permisos}
 
-Esta matriz muestra el acceso efectivo del portal al 12-12-2026. Las filas son
-las áreas de permiso guardadas en \codigo{rol\_permiso} y las columnas, los
+Esta matriz muestra el acceso del portal al 14-12-2026. Las filas son las
+trece áreas de permiso guardadas en \codigo{rol\_permiso} y las columnas, los
 nueve roles. Las secciones que no son un área propia (certificados, alertas,
 enfermería, actividad, fichas médicas del personal y descarga de la ficha de
 matrícula) están en la segunda tabla.
@@ -31,15 +31,15 @@ códigos acumula esas acciones. Un asterisco remite a las notas del final.
 General          & L C E X & L V X & L E   & L     & L X   & L     & L  & L & ---\\
 Familia          & L C E   & L     & L E   & L     & L     & L     & L  & --- & ---\\
 Retiro           & L       & L     & L     & ---   & L C E & L C E & --- & --- & ---\\
-Salud            & L C E   & L     & ---   & L     & L C E & ---   & L  & --- & ---\\
-PIE              & ---     & L     & ---*  & L     & L     & ---   & --- & --- & ---\\
+Salud            & L C E   & L C E & ---   & L     & L C E & ---   & L V & --- & ---\\
+PIE              & ---     & L     & ---*  & L     & ---   & ---   & --- & --- & ---\\
 Judicial         & L C E   & L     & ---   & ---   & L     & ---   & --- & --- & ---\\
-Autorizaciones   & L C E   & L V   & L     & ---   & L E   & L E   & --- & --- & ---\\
-Medicación       & ---     & L     & ---   & ---   & L     & ---   & L C & --- & ---\\
+Autorizaciones   & L C E   & L V   & L     & ---   & L     & L     & --- & --- & ---\\
+Medicación       & ---     & L     & ---   & ---   & L     & ---   & L C V A & --- & ---\\
 Documentos       & L C E X & L V X & L     & L     & L X   & L     & L  & --- & ---\\
 Situación familiar & ---   & L     & L*    & L*    & L C E & L C E & --- & --- & ---\\
 Auditoría        & L       & L     & ---*  & ---   & ---*  & ---*  & --- & --- & L\\
-Administración   & ---     & ---   & ---   & ---   & ---   & ---   & --- & --- & A\\
+Administración   & ---     & ---   & ---   & ---   & ---   & ---   & --- & --- & L A\\
 Egreso de 8º     & L C E X & L C E X & L C E X & --- & --- & --- & --- & --- & ---\\
 \bottomrule
 \end{longtable}
@@ -74,8 +74,11 @@ Descarga de la ficha de matrícula & SEC, DIR, INS, UTP, CONV\\
 \item \textbf{PIE e Inspectoría:} el portal oculta a Inspectoría el apartado de
   PIE y el de salud, aunque la tabla de permisos conserve la fila
   \codigo{PIE:LEER}.
+\item \textbf{UTP y PIE:} en la base, UTP \textbf{no} tiene la fila
+  \codigo{PIE:LEER}. Si el colegio confirma que UTP debe leer el programa de
+  integración, hay que cargarla; mientras tanto, el manual no debe prometerlo.
 \item \textbf{Situación familiar:} la ven UTP, Convivencia, PIE, Inspectoría y
-  Dirección. PIE e Inspectoría la ven por rol, sin fila propia en
+  Dirección. PIE e Inspectoría la ven por regla de rol, sin fila propia en
   \codigo{rol\_permiso}. Solo UTP y Convivencia la registran.
 \item \textbf{Auditoría:} la tabla conserva \codigo{AUDITORIA:LEER} para
   Inspectoría, UTP y Convivencia; el portal oculta la sección Actividad a esos
@@ -83,8 +86,9 @@ Descarga de la ficha de matrícula & SEC, DIR, INS, UTP, CONV\\
 \item \textbf{Alertas:} TENS, Inspectoría, Convivencia y UTP no ven el apartado,
   aunque tengan el permiso del área.
 \item \textbf{Medicación:} TENS registra dosis solo con
-  \codigo{Medicacion:Habilitada=true}, orden vigente validada y autorización
-  otorgada.
+  \codigo{Medicacion:Habilitada=true}, orden vigente y autorización otorgada.
+  Tiene además \codigo{MEDICACION:VALIDAR}, pero ninguna pantalla lo usa: la
+  orden médica no se valida en el portal.
 \item \textbf{Reglas por rol:} las restricciones marcadas con asterisco viven en
   \codigo{Seguridad/\allowbreak AccesoSecciones.cs} y se aplican junto con la tabla de
   permisos, no en su reemplazo.

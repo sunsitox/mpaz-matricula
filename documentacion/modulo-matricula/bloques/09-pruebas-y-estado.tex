@@ -6,8 +6,9 @@ Proyecto \codigo{mpaz-matricula/tests} (xUnit): RUN/IPE/IPA y duplicados,
 validaciones del formulario, cierre de ficha y transiciones de estado,
 formatos y firma real de archivos, alertas MAT-17, reportes CSV, anulación,
 niveles de curso, conexión viva, egreso de 8º, constancia y la firma tras
-corregir una ficha. Última corrida registrada: \textbf{261 de 261 casos
-superados} (10-12-2026), sin fallos ni omitidos, con compilación Release sin
+corregir una ficha, las iniciales de la validación pública y la frase de la
+pantalla Actividad. Última corrida registrada: \textbf{275 de 275 casos
+superados} (14-12-2026), sin fallos ni omitidos, con compilación Release sin
 errores ni advertencias. El script
 \codigo{scripts/pruebas-automatizadas.bat} corre además el JavaScript y el
 plan manual con su checklist por módulo.
@@ -47,12 +48,23 @@ plan manual con su checklist por módulo.
 
 \subsection{Estado por requisito (MAT)}
 
-MAT-01 a MAT-05, MAT-06 a MAT-14 y MAT-16 a MAT-18 están implementados y
-verificados. MAT-05 (medicación TENS) incluye prescripción, registro de dosis
-y disparadores, habilitado por orden expresa, y su protocolo está aprobado.
+MAT-01 a MAT-04, MAT-06 a MAT-14 y MAT-16 a MAT-18 están implementados y
+verificados.
+
+\textbf{MAT-05 (medicación TENS)} está implementado a medias y así se
+documenta: el portal registra la dosis con su orden vigente y la autorización
+otorgada, con disparadores en la base, pero \textbf{no} prescribe ni valida la
+orden médica (se carga por base de datos) y el protocolo escrito del colegio
+sigue sin formalizar. La habilitación de la medicación es una orden expresa de
+Dirección.
+
 MAT-15 (integración Asistencia/Notas/Apoyo) tiene el esquema creado y sin
 flujo de datos. MAT-19 (egreso de 8º) está implementado. El detalle por ítem
 está en \codigo{documentacion/proyecto/checklist-portal-matricula-modulo-3.md}.
+
+\nota{La salida al baño es un campo de la ficha y pertenece a MAT-03, no a
+MAT-05. Antes el paso 16 del esquema la atribuía a MAT-05, que es medicación;
+la etiqueta ya está corregida en este documento.}
 
 \subsection{Rendimiento medido}
 

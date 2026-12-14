@@ -47,6 +47,86 @@ runtime ASP.NET 10), compose con app + PostgreSQL 16, scripts
 \codigo{ALLOWED\_HOSTS} es obligatorio (no se acepta \codigo{*}). La imagen
 todavía no se construyó.
 
+\subsection{Actualizar el runtime del servidor (10.0.14 $\rightarrow$ 10.0.16)}
+
+Los paquetes del portal están en 10.0.16 y el servidor del colegio tiene el
+runtime 10.0.14. La aplicación corre igual, porque el runtime es compatible
+hacia atrás dentro de la misma versión mayor, pero conviene actualizarlo: el
+10.0.16 incluye las correcciones de los avisos GHSA-47j5-f64q-w7xc y
+GHSA-jhxf-6qff-p2jg.
+
+Procedimiento, en el servidor, con ventana de mantenimiento:
+
+\begin{enumerate}[leftmargin=*,itemsep=0.2em]
+\item Anote la versión instalada: \codigo{dotnet --list-runtimes} y
+  \codigo{dpkg -l | grep aspnetcore}.
+\item Guarde el paquete actual para poder volver:
+  \codigo{sudo dpkg -i /var/cache/apt/archives/aspnetcore-runtime-10.0.14*.deb}
+  (o descárguelo antes de actualizar).
+\item Instale la versión nueva desde el repositorio de Microsoft:
+  \codigo{sudo apt update \&\& sudo apt install --only-upgrade aspnetcore-runtime-10.0}.
+  No instale el SDK en el servidor: no se compila ahí.
+\item Compruebe: \codigo{dotnet --list-runtimes} debe mostrar
+  \codigo{Microsoft.AspNetCore.App 10.0.16}.
+\item Reinicie el servicio: \codigo{sudo systemctl restart mpaz-matriculas} y
+  revise \codigo{journalctl -u mpaz-matriculas -n 50}.
+\item Abra el portal y pruebe el acceso con una cuenta de prueba y la ficha
+  de un alumno.
+\item Si algo falla, vuelva atrás con el paquete guardado
+  (\codigo{sudo dpkg -i aspnetcore-runtime-10.0.14*.deb}) y reinicie.
+\end{enumerate}
+
+El cambio de runtime no toca la base ni los datos. Hacerlo fuera del horario
+de matrícula.
+
+\subsection{Rotar las credenciales que estuvieron en texto plano}
+
+En desarrollo se usaron contraseñas en texto plano (la de PostgreSQL, la de
+Neon y la clave inicial compartida). El repositorio no contiene la clave de
+Neon: se buscó en el historial completo
+(\codigo{git log -{}-all -S"npg\_"}) y no aparece. Sí aparecía la clave
+inicial compartida en tres scripts de capturas; ya no está: ahora esos
+script piden la clave por la variable de entorno \codigo{CLAVE}.
+
+Procedimiento para rotar, cuando el colegio fije la fecha:
+
+\begin{enumerate}[leftmargin=*,itemsep=0.2em]
+\item Cambie la contraseña en Neon (panel del proyecto $\rightarrow$
+  \textsf{Roles y contraseñas}).
+\item Actualice \codigo{ConnectionStrings\_\_Default} y
+  \codigo{ConnectionStrings\_\_Directa} en el archivo de entorno del servidor
+  y en los user-secrets de desarrollo.
+\item Cambie la contraseña del rol \codigo{mpaz\_app} en la base local
+  (\codigo{ALTER ROLE mpaz\_app PASSWORD '...';}) y en el archivo de entorno.
+\item Reinicie el servicio y compruebe el acceso al portal.
+\item Compruebe que las claves viejas ya no sirven con \codigo{psql}.
+\item Anote en el registro de cambios la fecha y quién hizo la rotación.
+\end{enumerate}
+
+La clave inicial compartida no se puede rotar sin repartir una nueva a los
+funcionarios: el portal obliga a cambiarla en el primer ingreso, así que la
+rotación consiste en cambiar el valor de \codigo{Seguridad\_\_ContrasenaInicial}
+antes de crear cuentas nuevas.
+
+\subsection{Versiones de PostgreSQL}
+
+Hoy conviven tres versiones: 18 en desarrollo, 16 en el servidor del colegio y
+16 en el ambiente de pruebas. La recomendación es \textbf{estandarizar en 16}
+(la que ya tiene el servidor), porque actualizar el servidor es una ventana de
+mantenimiento con riesgo y la 18 no aporta nada que el portal use.
+
+El problema de restauración tiene una causa concreta: un respaldo hecho con
+\codigo{pg\_dump} de la versión 18 incluye sentencias que la 16 no conoce
+(las de \codigo{pg\_attver}, la versión del formato de atributos), y la
+restauración se detiene. La regla para evitarlo: \textbf{el respaldo se genera
+con la misma versión que la base de destino}, o se restaura con la versión
+mayor y después se vuelve a respaldar. Si el destino es 16, el
+\codigo{pg\_dump} debe ser el de 16.
+
+Si el colegio prefiere actualizar a 18, el orden es: respaldar, instalar 18,
+restaurar con \codigo{pg\_upgrade}, probar el portal y recién entonces retirar
+la 16.
+
 \subsection{Respaldos}
 
 Respaldo y restauración probados el 17-11-2026 en copia local

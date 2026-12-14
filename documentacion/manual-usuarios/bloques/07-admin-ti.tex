@@ -14,7 +14,8 @@ tiene acceso al expediente de los estudiantes.
 \item \textbf{Desactivar}: deja la cuenta sin acceso; no se borra.
 \item \textbf{Cerrar rol}: termina un rol con fecha y conserva el historial.
 \item \textbf{Restablecer contraseña}: genera una clave temporal de un solo
-  uso y cierra las sesiones abiertas de esa persona.
+  uso y cierra las sesiones abiertas de esa persona. El cambio queda en
+  \textbf{Actividad}.
 \item \textbf{Desbloquear}: libera una cuenta bloqueada por intentos fallidos.
 \end{itemize}
 
@@ -40,6 +41,10 @@ matrícula.
 
 \subsection{Actividad y auditoría}\label{sec:admin-actividad}
 
-\textbf{Actividad} exige el permiso de auditoría, que tiene Administración
-TI: muestra consultas, descargas, exportaciones e intentos denegados, con
-fecha y funcionario (sección~\ref{sec:actividad}).
+\textbf{Actividad} exige el permiso de auditoría. Lo tienen Administración
+TI, Secretaría y Dirección: muestra consultas, descargas, exportaciones e
+intentos denegados, con fecha y funcionario (sección~\ref{sec:actividad}).
+
+También muestra los cambios de cuenta, con una frase que dice qué pasó:
+«Restableció una contraseña», «Cerró un rol de una cuenta» o «Desbloqueó una
+cuenta». Así queda registrado quién dio acceso a quién.

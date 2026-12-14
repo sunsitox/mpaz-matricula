@@ -11,8 +11,14 @@ comprobación \codigo{SELECT 1} al arrancar (\codigo{ConexionBaseDatos.cs}).
 Todos los objetos del portal viven en el esquema \codigo{mpaz\_matricula}
 con \codigo{Search Path=\allowbreak mpaz\_matricula,\allowbreak public}; la extensión
 \codigo{pg\_trgm} es compartida en \codigo{public}. El esquema
-\codigo{mpaz\_auth} concentra Identity y OpenIddict; \codigo{mpaz\_asistencia}
-reserva el módulo de asistencia (MAT-15, sin flujo de datos aún).
+Las tablas de Identity (\codigo{AspNetUsers}, \codigo{AspNetRoles} y sus seis
+tablas asociadas) viven en \codigo{mpaz\_matricula}, junto a
+\codigo{funcionario}: es lo que hace posible enlazar la cuenta con la persona
+(ver el bloque de módulos adicionales). El esquema \codigo{mpaz\_auth} guarda
+solo el emisor de inicio de sesión único (cuatro tablas \codigo{OpenIddict*})
+ y la tabla \codigo{persona}, que es el contrato de identidad neutral para los
+demás sistemas. \codigo{mpaz\_asistencia} reserva el módulo de asistencia
+(MAT-15, sin flujo de datos aún).
 
 \subsection{Instalación}
 
@@ -40,7 +46,7 @@ el aplicador \codigo{database/aplicar.sh} con los pasos numerados de
 \codigo{09} & Auditoría de \codigo{funcionario}\\
 \codigo{10--11} & Cursos de parvularia y letras A/B (pre-kínder a 8º básico)\\
 \codigo{12--13} & Vista de alertas de vencimiento y tabla \codigo{alerta\_revision}\\
-\codigo{14} & Roles SECRETARIA/DIRECCION/INSPECTORIA/PIE (Johan 18-11-2026)\\
+\codigo{14} & Roles SECRETARIA/DIRECCION/INSPECTORIA/PIE (decisión del colegio del 18-11-2026)\\
 \codigo{15} & Roles UTP/CONVIVENCIA y TENS completo\\
 \codigo{16} & Salida al baño con columna propia (MAT-05)\\
 \codigo{17} & Notas de retiro y fichas médicas del personal\\
@@ -65,6 +71,7 @@ el aplicador \codigo{database/aplicar.sh} con los pasos numerados de
 \codigo{41} & Inspectoría descarga el CSV de egresados (\codigo{EGRESO:EXPORTAR})\\
 \codigo{42} & Corrección de atenciones TENS: se conserva la versión previa\\
 \codigo{43} & 346 comunas de Chile en la tabla \codigo{comuna}, para enlazar la comuna del estudiante\\
+\codigo{44} & Auditoría de las tablas de configuración: \codigo{rol}, \codigo{rol\_permiso} y \codigo{anio\_escolar}\\
 \bottomrule
 \end{longtable}
 \endgroup
@@ -72,10 +79,20 @@ el aplicador \codigo{database/aplicar.sh} con los pasos numerados de
 \subsection{Revisión del esquema}
 
 El esquema en uso tiene 46 tablas, ninguna sin clave primaria, 81 llaves
-foráneas, 73 reglas de negocio y 45 disparadores. El paso 36 agregó 47
+foráneas, 73 reglas de negocio y 49 disparadores. El paso 36 agregó 47
 índices a llaves foráneas y el paso 37 auditó cuatro tablas sensibles
 (ficha médica del personal, nota de retiro, situación familiar y certificado
-emitido).
+emitido). El paso 44 auditó las tres tablas de configuración que faltaban
+(roles, matriz de permisos y año escolar).
+
+Estos números no se escriben a mano. Para volver a contarlos:
+
+\begin{quote}\small
+\codigo{select count(*) from pg\_tables where schemaname = 'mpaz\_matricula';}\\
+\codigo{select count(*) from pg\_trigger t join pg\_class c on c.oid = t.tgrelid}\\
+\codigo{join pg\_namespace n on n.oid = c.relnamespace}\\
+\codigo{where n.nspname = 'mpaz\_matricula' and not t.tgisinternal;}
+\end{quote}
 
 \nota{El rol \codigo{mpaz\_app} no puede UPDATE/DELETE en las tablas de solo
 inserción (\codigo{historial\_cambios}, \codigo{registros\_acceso},
@@ -100,16 +117,17 @@ columnas, restricciones, índices y disparadores— está en
   estados OTORGADA/\allowbreak RECHAZADA/\allowbreak REVOCADA/\allowbreak
   VENCIDA/\allowbreak REEMPLAZADA.
 \item \textbf{Salud y medicación}: antecedentes, situaciones médicas,
-  prescripciones, dosis y libro TENS. El protocolo está aprobado desde el
-  10-12-2026.
+  prescripciones, dosis y libro TENS. El protocolo TENS no está formalizado
+  por escrito: hoy la habilitación de la medicación es una orden expresa de
+  Dirección, y así se muestra en el manual y en el portal.
 \item \textbf{Egreso y constancia}: \codigo{egreso\_estudiante} (un egreso
   vigente por alumno) y \codigo{constancia\_egreso} (folio único, firmante
   y marca de provisional). Ver el bloque de egreso.
 \item \textbf{Seguridad y auditoría}: \codigo{funcionario}, \codigo{rol} y
   \codigo{rol\_permiso}; \codigo{historial\_cambios} y
   \codigo{registros\_acceso}.
-\item \textbf{Operación}: \codigo{anios\_escolares}, certificados,
-  \codigo{alerta\_revision} y tablas de Identity en \codigo{mpaz\_auth}.
+\item \textbf{Operación}: \codigo{anio\_escolar}, certificados,
+  \codigo{alerta\_revision} y \codigo{folio\_secuencia}.
 \end{itemize}
 
 

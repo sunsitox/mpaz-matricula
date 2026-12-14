@@ -25,9 +25,9 @@ presentaciones) y las fuentes sueltas en `diagramas/fuentes/*.mmd`.
 | Tipo | Aplicación web MVC renderizada en servidor (ASP.NET Core 10) |
 | Usuarios | Funcionarios del colegio con 9 roles; el apoderado no tiene cuenta |
 | Módulos | Matrícula, expediente, documentos, salud/PIE, autorizaciones, medicación TENS, certificados, reportes, alertas, funcionarios, configuración |
-| Base de datos | PostgreSQL, un esquema `mpaz_matricula` con 46 tablas + tablas de Identity |
+| Base de datos | PostgreSQL, un esquema `mpaz_matricula` con 46 tablas, incluidas las de Identity (`AspNet*`) |
 | Documentos | PDF generados en el servidor (QuestPDF) con folio y QR |
-| Pruebas | 261 pruebas xUnit y un plan manual con checklist por módulo |
+| Pruebas | 275 pruebas xUnit y un plan manual con checklist por módulo |
 | Despliegue | Servicio systemd detrás de Cloudflare Tunnel; alternativa Docker Compose |
 
 Tres decisiones explican casi todo el diseño:
@@ -165,7 +165,7 @@ flowchart TB
 | `MarcelaPaz.Web` | Controladores, vistas, servicios de aplicación, seguridad, PDF de presentación | SQL directo ni reglas de persistencia |
 | `MarcelaPaz.Domain` | Entidades, enums, identificadores chilenos, validadores puros | Dependencias de EF o ASP.NET |
 | `MarcelaPaz.Infrastructure` | DbContext, Identity, OpenIddict, QuestPDF, elección de conexión | Lógica de pantalla |
-| `MarcelaPaz.Tests` | 261 pruebas xUnit | Código de producción |
+| `MarcelaPaz.Tests` | 275 pruebas xUnit | Código de producción |
 
 **Controladores y su responsabilidad:**
 
@@ -198,7 +198,7 @@ sequenceDiagram
     autonumber
     actor F as Funcionario
     participant N as Navegador
-    participant RL as Rate limiter<br/>(20 POST / 5 min por IP)
+    participant RL as Rate limiter<br/>(100 POST / 5 min por IP)
     participant C as CuentaController
     participant ID as Identity<br/>(lockout 5 / 15 min)
     participant CP as ClaimsPrincipalFactory
@@ -312,7 +312,7 @@ sequenceDiagram
     T->>PUB: GET /c/{codigo} o folio + código
     PUB->>DB: buscar por hash del código
     alt vigente
-        PUB-->>T: folio, alumno, curso y vigencia
+        PUB-->>T: folio, iniciales del alumno, curso y vigencia
     else vencido
         PUB-->>T: folio y hasta cuándo valió
     else no existe
@@ -373,7 +373,7 @@ Responde **cómo se organiza el trabajo y qué se puede cambiar sin romper**.
 <!-- diagrama: 07-desarrollo -->
 ```mermaid
 flowchart TB
-    TST["MarcelaPaz.Tests<br/>261 pruebas xUnit"] -.->|"referencia"| WEB
+    TST["MarcelaPaz.Tests<br/>275 pruebas xUnit"] -.->|"referencia"| WEB
     WEB["MarcelaPaz.Web<br/>MVC + Razor"] --> INF["MarcelaPaz.Infrastructure<br/>EF Core, Identity, OpenIddict, PDF"]
     INF --> DOM["MarcelaPaz.Domain<br/>entidades, RUN/IPE/IPA, reglas"]
     INF --> PKG["Paquetes: Npgsql, QuestPDF,<br/>QRCoder, OpenIddict, Serilog"]
@@ -724,7 +724,7 @@ situación judicial— y datos de salud de funcionarios. Eso lo pone dentro del
 | Hito | Fecha |
 | --- | --- |
 | Publicación de la Ley 21.719 | 13-12-2024 |
-| Vigencia original (24 meses) | 01-12-2026 |
+| Vigencia original (01-12-2026) | Postergada al 15-10-2027 por la Ley 21.855 (publicada el 23-11-2026) |
 | **Vigencia actual: 15-10-2027** | Fijada por la **Ley 21.855**, promulgada el 19-11-2026 y publicada el 23-11-2026 |
 | Hasta esa fecha | Rige la Ley 19.628 |
 
@@ -738,7 +738,7 @@ la ley que va a regir el próximo, y no sólo contra la 19.628.
 | Exigencia | Cómo se cumple |
 | --- | --- |
 | Acceso sólo con cuenta de funcionario | `Seguridad:ExigirInicioSesion=true`; no hay registro público |
-| Mínimo necesario por rol y área | Matriz `rol_permiso` (11 áreas × 6 acciones); sin permiso el bloque ni se consulta |
+| Mínimo necesario por rol y área | Matriz `rol_permiso` (13 áreas × 6 acciones); sin permiso el bloque ni se consulta |
 | Trazabilidad de lecturas y cambios | `registros_acceso` e `historial_cambios`, ambos sólo-inserción |
 | Datos sensibles separados | Salud, PIE, judicial y medicación son áreas propias; los archivos viven fuera de `wwwroot` |
 | Sin cesión a terceros | No hay correo ni analítica de terceros; el web service externo no recibe la contraseña por defecto (`WebService:EnviarContrasena=false`, 3-12-2026) |
@@ -791,7 +791,7 @@ Cuando el colegio apruebe los puntos 1 a 4, en el portal quedaría:
 ```mermaid
 flowchart TB
     DEV["Cambio en el código"] --> BUILD["dotnet build -c Release"]
-    BUILD --> TEST["dotnet test<br/>261 pruebas"]
+    BUILD --> TEST["dotnet test<br/>275 pruebas"]
     TEST -->|"falla"| DEV
     TEST -->|"pasa"| REL["Publicación<br/>deploy/build-release.sh"]
     REL --> SVC["systemd: reiniciar servicio"]
@@ -902,15 +902,15 @@ remite a las notas.
 | General | L C E X | L V X | L E | L | L X | L | L | L | — |
 | Familia | L C E | L | L E | L | L | L | L | — | — |
 | Retiro | L | L | L | — | L C E | L C E | — | — | — |
-| Salud | L C E | L | — | L | L C E | — | L | — | — |
-| PIE | — | L | —* | L | L | — | — | — | — |
+| Salud | L C E | L C E | — | L | L C E | — | L V | — | — |
+| PIE | — | L | —* | L | — | — | — | — | — |
 | Judicial | L C E | L | — | — | L | — | — | — | — |
-| Autorizaciones | L C E | L V | L | — | L E | L E | — | — | — |
-| Medicación | — | L | — | — | L | — | L C | — | — |
+| Autorizaciones | L C E | L V | L | — | L | L | — | — | — |
+| Medicación | — | L | — | — | L | — | L C V A | — | — |
 | Documentos | L C E X | L V X | L | L | L X | L | L | — | — |
 | Situación familiar | — | L | L* | L* | L C E | L C E | — | — | — |
 | Auditoría | L | L | —* | — | —* | —* | — | — | L |
-| Administración | — | — | — | — | — | — | — | — | A |
+| Administración | — | — | — | — | — | — | — | — | L A |
 | Egreso de 8º | L C E X | L C E X | L C E X | — | — | — | — | — | — |
 
 ### A.2 Secciones del portal por rol
@@ -928,6 +928,11 @@ remite a las notas.
 
 - **PIE e Inspectoría:** el portal oculta a Inspectoría el apartado de PIE y el
   de salud, aunque la tabla conserve la fila `PIE:LEER`.
+- **UTP y PIE:** en la base, UTP no tiene la fila `PIE:LEER`; el manual ya no
+  promete que UTP lea el programa de integración. Si el colegio lo confirma,
+  hay que cargar el permiso.
+- **Medicación:** TENS tiene `MEDICACION:VALIDAR`, pero ninguna pantalla lo usa:
+  el portal no crea ni valida órdenes médicas.
 - **Situación familiar:** la ven UTP, Convivencia, PIE, Inspectoría y Dirección.
   PIE e Inspectoría la ven por rol, sin fila propia en `rol_permiso`. Solo UTP y
   Convivencia la registran.
@@ -943,3 +948,78 @@ remite a las notas.
 > La matriz de la base del colegio debe cargarse desde los pasos 03, 14, 15,
 > 17, 19, 21, 24, 25, 30, 34, 38, 39, 40 y 41, con respaldo previo de
 > `rol_permiso`. El detalle rol por rol está en `documentacion/proyecto/roles-permisos-actuales.md`.
+
+---
+
+## 11. Cambios de la revisión del 14-12-2026
+
+Esta sección resume qué se corrigió al comparar los tres documentos con el
+código y con la base. Lo que sigue pendiente está en
+`DECISIONES-PENDIENTES.md`.
+
+### 11.1 Seguridad y cuentas
+
+- **Cambios de cuenta en Actividad.** Crear una cuenta, cambiar nombre o
+  roles, cerrar un rol, restablecer la contraseña y desbloquear ya quedaban en
+  `registros_acceso`; ahora la pantalla Actividad los muestra con una frase en
+  palabras («Restableció una contraseña», «Cerró un rol de una cuenta») en la
+  columna Detalle.
+- **Auditoría de la configuración.** Nuevo paso 44: disparadores de auditoría
+  en `rol`, `rol_permiso` y `anio_escolar`. Sin él, un cambio de permisos no
+  dejaba rastro.
+- **Validación pública del certificado.** `/c/{código}` y
+  `/Certificados/Validar` tienen límite de 30 consultas cada 5 minutos por IP
+  (antes el limitador solo cubría el acceso). La página muestra iniciales y
+  curso, no el nombre completo del menor.
+- **Vigencia del certificado.** Se calcula como emisión + 30 días
+  (`EmisionCertificado.DiasVigencia`); la tabla no guarda una columna de
+  vigencia porque no hace falta. El papel y la validación pública dicen la
+  misma fecha.
+- **Segundo factor y doble confirmación de roles.** No están implementados:
+  quedan como decisión del colegio (puntos 1 y 2 del archivo de pendientes).
+- **Texto legal.** La fecha de la Ley 21.719 (15-10-2027) es correcta: la Ley
+  21.855 postergó la vigencia original del 01-12-2026. El texto necesita
+  revisión jurídica igual.
+
+### 11.2 Estados y validación
+
+- **La base no impide saltos de estado.** Solo limita los valores posibles y
+  exige responsable y fecha en `CONFIRMADA`; el orden lo controla la
+  aplicación. La frase anterior del documento era falsa.
+- **Matrícula «validada».** La fuente de verdad es
+  `matricula_anual.validada_en` (con `validada_por`). `ficha_version.estado_validacion`
+  describe la revisión de esa versión de la ficha. El certificado se emite con
+  matrícula firmada, confirmada o con `validada_en` no nulo.
+- **Egreso.** Se registra desde la ficha y también desde la renovación: si el
+  alumno terminó 8º, la renovación muestra la pantalla de confirmación y esa
+  confirmación registra el egreso. Las dos rutas dejan el mismo registro.
+
+### 11.3 Base de datos
+
+- **Cuentas y personas.** `AspNetUsers` está en `mpaz_matricula` y se enlaza
+  con `funcionario.sso_sujeto` (y por correo como respaldo). Si cambia el
+  correo, `funcionario.correo` se actualiza; la cuenta de Identity se busca
+  primero por `sso_sujeto`, así que el enlace no se rompe. El esquema
+  `mpaz_auth` guarda solo el emisor SSO (OpenIddict) y la tabla `persona`.
+- **Conteos.** 46 tablas y 49 disparadores en `mpaz_matricula` (el documento
+  decía 45 disparadores), 13 áreas de permiso y 107 filas en `rol_permiso`.
+  Los comandos para recontar están en el bloque de base de datos.
+- **Folios de ficha sin fila.** El folio se reserva al cerrar el paso 8; si el
+  guardado falla, el número queda usado sin documento. Son 12 casos. El
+  colegio debe decidir si lo acepta (punto 10 de pendientes).
+- **Análisis de documentos.** `documento.estado_analisis` queda en `PENDIENTE`:
+  el portal valida extensión y firma real del archivo, pero no tiene antivirus.
+- **Región.** La base está en Neon, Ohio (EE. UU.). La ficha tarda 2,86 s por
+  las 19 consultas y el viaje. Acercar la base o juntar consultas son las dos
+  mejoras; la decisión de región es del colegio (punto 5 de pendientes).
+
+### 11.4 Medicación
+
+- El portal **no prescribe ni valida** órdenes médicas: no hay pantalla para
+  eso y el permiso `MEDICACION:VALIDAR` de TENS no lo usa ninguna acción. Las
+  prescripciones se cargan fuera del portal.
+- La autorización de paracetamol es un campo de la ficha: no vence, no se
+  revoca y no avisa. El manual ya lo dice así; cambiarlo exige decisión del
+  colegio (punto 4).
+- El protocolo TENS no está formalizado por escrito. La versión anterior de
+  este documento decía que estaba aprobado el 10-12-2026; se corrigió.

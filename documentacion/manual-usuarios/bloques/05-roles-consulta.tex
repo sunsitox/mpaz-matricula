@@ -3,18 +3,56 @@
 UTP, Convivencia, PIE y Docente trabajan en modo consulta. El menú cambia
 según el rol: si una pantalla no aparece, el rol no la incluye.
 
-\captura{18-docente-panel}{0.95}{El rol Docente ve un menú reducido: panel, estudiantes y actividad.}
+\captura{18-docente-panel}{0.95}{El rol Docente ve un menú reducido: panel y estudiantes.}
 
 \begin{longtable}{@{}p{0.2\textwidth}p{0.7\textwidth}@{}}
 \toprule
 \textbf{Rol} & \textbf{Qué puede ver}\\
 \midrule
-UTP & Todas las áreas, exportar y la ficha de salud del personal. Escribe notas de retiro y observaciones de situación familiar.\\
+UTP & General, familia, retiro, salud, medicación (solo lectura), judicial, autorizaciones, documentos y situación familiar; exporta y mantiene la ficha de salud del personal. Escribe notas de retiro y observaciones de situación familiar.\\
 CONVIVENCIA & Familia, retiro, autorizaciones, documentos y situación familiar. Escribe notas de retiro y observaciones; sin salud, PIE, judicial ni medicación.\\
 EQUIPO\_PIE & General, familia, PIE, documentos y \textbf{salud}. Sin libro de medicación ni datos judiciales.\\
 DOCENTE & Solo identificación, curso y estado del estudiante.\\
 \bottomrule
 \end{longtable}
+
+\subsection{Anotar una situación de retiro}\label{sec:nota-retiro}
+
+Lo hacen UTP y Convivencia, desde la ficha del estudiante.
+
+\begin{enumerate}[leftmargin=*,itemsep=0.2em]
+\item Abra la ficha del estudiante y entre a la pestaña \textbf{Retiro}.
+\item Si ya hay una situación vigente, aparece destacada arriba, con la fecha
+  y quién la registró.
+\item En \textbf{Agregar nota de retiro} elija la \textbf{Situación}: orden de
+  alejamiento, retiro autorizado o retiro no autorizado.
+\item Escriba la \textbf{Nota} con lo que debe saber quien atiende al
+  estudiante.
+\item Si corresponde, indique \textbf{Vigente hasta}. Sin fecha, la nota no
+  vence sola.
+\item Pulse \textbf{Guardar nota}. Queda en el historial con su nombre y la
+  fecha.
+\end{enumerate}
+
+Para terminar una nota antes de su fecha, pulse \textbf{Levantar nota}: se
+cierra con la fecha de hoy y sigue en el historial. No se borra.
+
+\subsection{Anotar una observación de situación familiar}\label{sec:situacion-familiar}
+
+También la registran UTP y Convivencia, en la ficha del estudiante.
+
+\begin{enumerate}[leftmargin=*,itemsep=0.2em]
+\item Abra la ficha y busque \textbf{Observaciones de situación familiar}.
+\item En \textbf{Agregar observación de situación familiar} escriba la
+  \textbf{Observación}, por ejemplo un cambio de domicilio informado por el
+  apoderado.
+\item Si la observación deja de correr en una fecha, indique
+  \textbf{Vigente hasta}. Es opcional.
+\item Pulse \textbf{Guardar observación}.
+\end{enumerate}
+
+La observación se ve también en las sesiones de Dirección, Inspectoría y
+Equipo PIE, que la leen pero no la escriben.
 
 \subsection{Ficha de salud del personal}\label{sec:fichas-personal}
 

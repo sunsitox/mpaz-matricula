@@ -8,6 +8,13 @@ cookie de 8 horas sin renovación deslizante, cookie
 ingreso y tras restablecimiento, antiforgery global y rate limiter de login
 (100 intentos/5 min por IP, con mensaje único para cuenta, clave y bloqueo;
 la ventana es amplia porque todo el colegio comparte la misma IP pública).
+El bloqueo de la cuenta es de 15 minutos tras 5 fallos, y cada intento
+fallido nuevo vuelve a fijarlo: quien insiste sigue bloqueado.
+
+\textbf{Texto legal del acceso.} La pantalla menciona la Ley 21.719 desde el
+15-10-2027. La fecha es correcta: la Ley 21.855 (publicada el 23-11-2026)
+postergó la entrada en vigencia desde el 01-12-2026. El texto igual necesita
+revisión jurídica antes de esa fecha.
 El interruptor \codigo{Seguridad:ExigirInicioSesion} (propiedad
 \codigo{ModoRevision} en \codigo{AutorizacionPorPermiso}) solo puede apagarse
 en Development: en producción el arranque falla si se intenta. Las páginas
@@ -37,19 +44,57 @@ Emisor OpenIddict propio (\codigo{Seguridad/\allowbreak EmisorSso.cs},
 \codigo{scripts/probar-sso.py}. El secreto SSO vive en user-secrets, fuera
 del repositorio.
 
+\subsection{Cuentas privilegiadas}
+
+ADMIN\_TI puede crear cuentas con cualquier rol y restablecer contraseñas: en
+la práctica puede entrar como Secretaría o Dirección. Para que eso deje
+rastro, el portal ya registra en \codigo{registros\_acceso} la creación de una
+cuenta, el cambio de nombre o de roles, el cierre de un rol, el
+restablecimiento de contraseña y el desbloqueo. La pantalla \textbf{Actividad}
+los muestra con una frase en palabras («Restableció una contraseña», «Cerró un
+rol de una cuenta»), además de la fecha y el funcionario.
+
+Dos cosas siguen pendientes y están en \path{DECISIONES-PENDIENTES.md}: el
+segundo factor para Administración TI y Dirección (Identity lo soporta, el
+portal todavía no lo pide) y la confirmación por una segunda persona al
+asignar roles sensibles.
+
+\subsection{Auditoría de la configuración}
+
+La matriz de permisos no tenía disparador de auditoría: un cambio en
+\codigo{rol\_permiso} no dejaba rastro. El paso 44 audita \codigo{rol},
+\codigo{rol\_permiso} y \codigo{anio\_escolar}. Quedan sin auditar, a
+propósito: los catálogos que cargan los scripts (\codigo{curso},
+\codigo{comuna}), el contador de folios, la tabla derivada de alertas, la
+tabla de la carga 2026 y las tablas de Identity.
+
+\subsection{Validación pública del certificado}
+
+La página \codigo{/c/\{código\}} no tiene sesión. Tiene un límite de 30
+consultas cada 5 minutos por dirección, muestra solo las iniciales del alumno
+y su curso, y no entrega dato alguno cuando el código no existe. La vigencia
+se calcula como emisión más 30 días (ver el bloque de flujos).
+
 \subsection{Retención y conservación}
 
 La política \path{documentacion/proyecto/politica-retencion-datos.md} tiene 12 reglas (R1 a R12),
 poda manual una vez al año y sin borrado automático. Solo se poda el resumen
-técnico de alertas (\codigo{alerta\_revision}, 24 meses); el expediente y la
-auditoría no se borran. Falta la firma de conocimiento del sostenedor y la
-designación de quién hace la poda.
+técnico de alertas (\codigo{alerta\_revision}, 12 meses, paso 22); el
+expediente y la auditoría no se borran. Falta la firma de conocimiento del
+sostenedor y la designación de quién hace la poda.
 
-\subsection{Medidas parciales}
+\subsection{Medidas parciales (estado al 14-12-2026)}
 
-Cookies/HSTS configurados en producción, pero TLS en tránsito, archivos y
-respaldos protegidos y publicación con Cloudflare Access aún no desplegados
-ni comprobados (ver el bloque de despliegue).
+\textbf{Ya en el código:} cookies seguras y HSTS en producción, antiforgery
+global, cabeceras de seguridad, límite de intentos en el acceso, límite nuevo
+en la validación pública, auditoría de accesos y de la configuración, y
+bloqueo de arranque con contraseñas conocidas.
+
+\textbf{Todavía no desplegado ni comprobado:} TLS de extremo a extremo,
+protección de archivos y respaldos, publicación con Cloudflare Access y
+cifrado en reposo de la ficha de salud del personal. El segundo factor y la
+rotación de credenciales también están pendientes (ver el bloque de
+despliegue).
 
 \clearpage
 \subsection{Diagrama de defensas}

@@ -88,7 +88,7 @@ accion & character varying(15) & sí & \\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((accion)::text = ANY ((ARRAY['LEER'::character varying, 'CREAR'::character varying, 'EDITAR'::character varying, 'EXPORTAR'::character varying, 'VALIDAR'::character varying, 'ADMINISTRAR'::character varying])::text[])))}
+\item \textbf{Regla}: \codigo{CHECK (((accion)::text = ANY (ARRAY[('LEER'::character varying)::text, ('CREAR'::character varying)::text, ('EDITAR'::character varying)::text, ('EXPORTAR'::character varying)::text, ('VALIDAR'::character varying)::text, ('ADMINISTRAR'::character varying)::text])))}
 \item \textbf{Regla}: \codigo{CHECK (((area)::text = ANY ((ARRAY['GENERAL'::character varying, 'FAMILIA'::character varying, 'RETIRO'::character varying, 'SALUD'::character varying, 'PIE'::character varying, 'JUDICIAL'::character varying, 'AUTORIZACIONES'::character varying, 'MEDICACION'::character varying, 'DOCUMENTOS'::character varying, 'AUDITORIA'::character varying, 'ADMIN'::character varying, 'SITUACION\_FAMILIAR'::character varying, 'EGRESO'::character varying])::text[])))}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (rol\_id) REFERENCES rol(id)}
 \item \textbf{Clave primaria}: \codigo{PRIMARY KEY (rol\_id, area, accion)}
@@ -113,7 +113,7 @@ cambiado\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((accion)::text = ANY ((ARRAY['INSERT'::character varying, 'UPDATE'::character varying, 'DELETE'::character varying])::text[])))}
+\item \textbf{Regla}: \codigo{CHECK (((accion)::text = ANY (ARRAY[('INSERT'::character varying)::text, ('UPDATE'::character varying)::text, ('DELETE'::character varying)::text])))}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (funcionario\_id) REFERENCES funcionario(id)}
 \item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
 \end{itemize}
@@ -363,7 +363,7 @@ version & integer & sí & por omisión \codigo{1}\\
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
 \item \textbf{Regla}: \codigo{CHECK ((((tipo\_identificador)::text <> 'RUN'::text) OR rut\_valido((identificador)::text)))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo\_identificador)::text = ANY ((ARRAY['RUN'::character varying, 'IPE'::character varying, 'IPA'::character varying, 'OTRO'::character varying])::text[])))}
+\item \textbf{Regla}: \codigo{CHECK (((tipo\_identificador)::text = ANY (ARRAY[('RUN'::character varying)::text, ('IPE'::character varying)::text, ('IPA'::character varying)::text, ('OTRO'::character varying)::text])))}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (comuna\_id) REFERENCES comuna(id)}
 \item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
 \item \textbf{Único}: \codigo{UNIQUE (tipo\_identificador, identificador)}
@@ -403,7 +403,7 @@ version & integer & sí & por omisión \codigo{1}\\
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
 \item \textbf{Regla}: \codigo{CHECK ((((tipo\_identificador)::text <> 'RUN'::text) OR rut\_valido((identificador)::text)))}
 \item \textbf{Regla}: \codigo{CHECK (((correo IS NULL) OR ((correo)::text \textasciitilde{}* '\textasciicircum{}[\textasciicircum{}@\textbackslash{}s]+@[\textasciicircum{}@\textbackslash{}s]+\textbackslash{}.[\textasciicircum{}@\textbackslash{}s]+\$'::text)))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo\_identificador)::text = ANY ((ARRAY['RUN'::character varying, 'IPE'::character varying, 'IPA'::character varying, 'OTRO'::character varying])::text[])))}
+\item \textbf{Regla}: \codigo{CHECK (((tipo\_identificador)::text = ANY (ARRAY[('RUN'::character varying)::text, ('IPE'::character varying)::text, ('IPA'::character varying)::text, ('OTRO'::character varying)::text])))}
 \item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
 \item \textbf{Único}: \codigo{UNIQUE (tipo\_identificador, identificador)}
 \end{itemize}
@@ -440,8 +440,8 @@ version & integer & sí & por omisión \codigo{1}\\
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
 \item \textbf{Regla}: \codigo{CHECK (((vigente\_hasta IS NULL) OR (vigente\_hasta >= vigente\_desde)))}
 \item \textbf{Regla}: \codigo{CHECK ((((parentesco)::text <> 'OTRO'::text) OR (vinculo IS NOT NULL)))}
-\item \textbf{Regla}: \codigo{CHECK (((parentesco)::text = ANY ((ARRAY['MADRE'::character varying, 'PADRE'::character varying, 'OTRO'::character varying])::text[])))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo\_apoderado)::text = ANY ((ARRAY['PRINCIPAL'::character varying, 'SECUNDARIO'::character varying])::text[])))}
+\item \textbf{Regla}: \codigo{CHECK (((parentesco)::text = ANY (ARRAY[('MADRE'::character varying)::text, ('PADRE'::character varying)::text, ('OTRO'::character varying)::text])))}
+\item \textbf{Regla}: \codigo{CHECK (((tipo\_apoderado)::text = ANY (ARRAY[('PRINCIPAL'::character varying)::text, ('SECUNDARIO'::character varying)::text])))}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (persona\_id) REFERENCES persona(id)}
 \item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
@@ -449,7 +449,7 @@ version & integer & sí & por omisión \codigo{1}\\
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
 \item \textbf{Índice} idx\_ep\_estudiante: \codigo{CREATE INDEX idx\_ep\_estudiante ON mpaz\_matricula.estudiante\_persona USING btree (estudiante\_id)}
 \item \textbf{Índice} idx\_ep\_persona: \codigo{CREATE INDEX idx\_ep\_persona ON mpaz\_matricula.estudiante\_persona USING btree (persona\_id)}
-\item \textbf{Índice} uk\_ep\_madre\_padre\_vigente: \codigo{CREATE UNIQUE INDEX uk\_ep\_madre\_padre\_vigente ON mpaz\_matricula.estudiante\_persona USING btree (estudiante\_id, parentesco) WHERE ((vigente\_hasta IS NULL) AND ((parentesco)::text = ANY ((ARRAY['MADRE'::character varying, 'PADRE'::character varying])::text[])))}
+\item \textbf{Índice} uk\_ep\_madre\_padre\_vigente: \codigo{CREATE UNIQUE INDEX uk\_ep\_madre\_padre\_vigente ON mpaz\_matricula.estudiante\_persona USING btree (estudiante\_id, parentesco) WHERE ((vigente\_hasta IS NULL) AND ((parentesco)::text = ANY (ARRAY[('MADRE'::character varying)::text, ('PADRE'::character varying)::text])))}
 \item \textbf{Índice} uk\_ep\_persona\_vigente: \codigo{CREATE UNIQUE INDEX uk\_ep\_persona\_vigente ON mpaz\_matricula.estudiante\_persona USING btree (estudiante\_id, persona\_id) WHERE (vigente\_hasta IS NULL)}
 \item \textbf{Índice} uk\_ep\_principal\_vigente: \codigo{CREATE UNIQUE INDEX uk\_ep\_principal\_vigente ON mpaz\_matricula.estudiante\_persona USING btree (estudiante\_id) WHERE ((vigente\_hasta IS NULL) AND ((tipo\_apoderado)::text = 'PRINCIPAL'::text))}
 \item \textbf{Índice} uk\_ep\_secundario\_vigente: \codigo{CREATE UNIQUE INDEX uk\_ep\_secundario\_vigente ON mpaz\_matricula.estudiante\_persona USING btree (estudiante\_id) WHERE ((vigente\_hasta IS NULL) AND ((tipo\_apoderado)::text = 'SECUNDARIO'::text))}
@@ -529,7 +529,7 @@ vigente\_hasta & date & no & \\
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
 \item \textbf{Regla}: \codigo{CHECK ((((tipo\_identificador)::text <> 'RUN'::text) OR rut\_valido((identificador)::text)))}
 \item \textbf{Regla}: \codigo{CHECK (((vigente\_hasta IS NULL) OR (vigente\_hasta >= vigente\_desde)))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo\_identificador)::text = ANY ((ARRAY['RUN'::character varying, 'IPE'::character varying, 'IPA'::character varying, 'OTRO'::character varying])::text[])))}
+\item \textbf{Regla}: \codigo{CHECK (((tipo\_identificador)::text = ANY (ARRAY[('RUN'::character varying)::text, ('IPE'::character varying)::text, ('IPA'::character varying)::text, ('OTRO'::character varying)::text])))}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
 \item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
 \end{itemize}
@@ -561,7 +561,7 @@ registrada\_por & integer & no & \\
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
 \item \textbf{Regla}: \codigo{CHECK (((vigente\_hasta IS NULL) OR (vigente\_hasta >= vigente\_desde)))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo)::text = ANY ((ARRAY['JUDICIAL'::character varying, 'FAMILIAR'::character varying])::text[])))}
+\item \textbf{Regla}: \codigo{CHECK (((tipo)::text = ANY (ARRAY[('JUDICIAL'::character varying)::text, ('FAMILIAR'::character varying)::text])))}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (documento\_id) REFERENCES documento(id)}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_persona\_id) REFERENCES estudiante\_persona(id)}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (registrada\_por) REFERENCES funcionario(id)}
@@ -650,8 +650,8 @@ validada\_por & integer & no & \\
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
 \item \textbf{Regla}: \codigo{CHECK ((((estado)::text <> 'CONFIRMADA'::text) OR ((confirmada\_en IS NOT NULL) AND (confirmada\_por IS NOT NULL))))}
 \item \textbf{Regla}: \codigo{CHECK (((anio >= 2024) AND (anio <= 2100)))}
-\item \textbf{Regla}: \codigo{CHECK (((estado)::text = ANY ((ARRAY['BORRADOR'::character varying, 'FICHA\_GENERADA'::character varying, 'FIRMADA'::character varying, 'CONFIRMADA'::character varying, 'ANULADA'::character varying])::text[])))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo)::text = ANY ((ARRAY['NUEVA'::character varying, 'RENOVACION'::character varying])::text[])))}
+\item \textbf{Regla}: \codigo{CHECK (((estado)::text = ANY (ARRAY[('BORRADOR'::character varying)::text, ('FICHA\_GENERADA'::character varying)::text, ('FIRMADA'::character varying)::text, ('CONFIRMADA'::character varying)::text, ('ANULADA'::character varying)::text])))}
+\item \textbf{Regla}: \codigo{CHECK (((tipo)::text = ANY (ARRAY[('NUEVA'::character varying)::text, ('RENOVACION'::character varying)::text])))}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (confirmada\_por) REFERENCES funcionario(id)}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (creada\_por) REFERENCES funcionario(id)}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (curso\_id) REFERENCES curso(id)}
@@ -671,6 +671,7 @@ validada\_por & integer & no & \\
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
 \item \textbf{Disparador} trg\_matricula\_anual\_auditoria: \codigo{CREATE TRIGGER trg\_matricula\_anual\_auditoria AFTER INSERT OR DELETE OR UPDATE ON mpaz\_matricula.matricula\_anual FOR EACH ROW EXECUTE FUNCTION fn\_auditar\_cambio()}
 \item \textbf{Disparador} trg\_matricula\_anual\_version: \codigo{CREATE TRIGGER trg\_matricula\_anual\_version BEFORE UPDATE ON mpaz\_matricula.matricula\_anual FOR EACH ROW EXECUTE FUNCTION fn\_actualizar\_version()}
+\item \textbf{Disparador} trg\_sync\_matricula\_estudiante: \codigo{CREATE TRIGGER trg\_sync\_matricula\_estudiante AFTER INSERT OR UPDATE OF curso\_id, estudiante\_id ON mpaz\_matricula.matricula\_anual FOR EACH ROW EXECUTE FUNCTION mpaz\_web.fn\_sync\_matricula\_estudiante()}
 \end{itemize}
 \endgroup
 
@@ -706,8 +707,8 @@ observacion\_validacion & text & no & \\
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
 \item \textbf{Regla}: \codigo{CHECK (((numero\_version = 1) OR (motivo\_correccion IS NOT NULL)))}
 \item \textbf{Regla}: \codigo{CHECK ((((estado\_validacion)::text <> 'VALIDADA'::text) OR ((escaneo\_documento\_id IS NOT NULL) AND (fecha\_firma IS NOT NULL) AND (validado\_por IS NOT NULL) AND (validado\_en IS NOT NULL))))}
-\item \textbf{Regla}: \codigo{CHECK (((estado)::text = ANY ((ARRAY['VIGENTE'::character varying, 'REEMPLAZADA'::character varying])::text[])))}
-\item \textbf{Regla}: \codigo{CHECK (((estado\_validacion)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'VALIDADA'::character varying, 'OBSERVADA'::character varying])::text[])))}
+\item \textbf{Regla}: \codigo{CHECK (((estado)::text = ANY (ARRAY[('VIGENTE'::character varying)::text, ('REEMPLAZADA'::character varying)::text])))}
+\item \textbf{Regla}: \codigo{CHECK (((estado\_validacion)::text = ANY (ARRAY[('PENDIENTE'::character varying)::text, ('VALIDADA'::character varying)::text, ('OBSERVADA'::character varying)::text])))}
 \item \textbf{Regla}: \codigo{CHECK ((numero\_version >= 1))}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (escaneo\_documento\_id) REFERENCES documento(id)}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (escaneo\_subido\_por) REFERENCES funcionario(id)}
@@ -781,13 +782,13 @@ subido\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK ( CASE tipo     WHEN 'ORDEN\_MEDICA'::text THEN ((sensibilidad)::text = 'SALUD'::text)     WHEN 'RESPALDO\_SALUD'::text THEN ((sensibilidad)::text = 'SALUD'::text)     WHEN 'CONSENTIMIENTO\_SALUD'::text THEN ((sensibilidad)::text = 'SALUD'::text)     WHEN 'CERTIFICADO\_PIE'::text THEN ((sensibilidad)::text = 'PIE'::text)     WHEN 'DOCUMENTO\_JUDICIAL'::text THEN ((sensibilidad)::text = 'JUDICIAL'::text)     ELSE true END)}
+\item \textbf{Regla}: \codigo{CHECK ( CASE tipo     WHEN 'ORDEN\_MEDICA'::text THEN ((sensibilidad)::text = 'SALUD'::text)     WHEN 'RESPALDO\_SALUD'::text THEN ((sensibilidad)::text = 'SALUD'::text)     WHEN 'CERTIFICADO\_PIE'::text THEN ((sensibilidad)::text = 'PIE'::text)     WHEN 'DOCUMENTO\_JUDICIAL'::text THEN ((sensibilidad)::text = 'JUDICIAL'::text)     ELSE true END)}
 \item \textbf{Regla}: \codigo{CHECK (((tamano\_bytes >= 1) AND (tamano\_bytes <= 15728640)))}
-\item \textbf{Regla}: \codigo{CHECK (((estado\_analisis)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'LIMPIO'::character varying, 'RECHAZADO'::character varying])::text[])))}
+\item \textbf{Regla}: \codigo{CHECK (((estado\_analisis)::text = ANY (ARRAY[('PENDIENTE'::character varying)::text, ('LIMPIO'::character varying)::text, ('RECHAZADO'::character varying)::text])))}
 \item \textbf{Regla}: \codigo{CHECK ((hash\_sha256 \textasciitilde{} '\textasciicircum{}[0-9a-f]\{64\}\$'::text))}
-\item \textbf{Regla}: \codigo{CHECK (((mime\_type)::text = ANY ((ARRAY['application/pdf'::character varying, 'image/jpeg'::character varying, 'image/png'::character varying])::text[])))}
-\item \textbf{Regla}: \codigo{CHECK (((sensibilidad)::text = ANY ((ARRAY['GENERAL'::character varying, 'SALUD'::character varying, 'PIE'::character varying, 'JUDICIAL'::character varying])::text[])))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo)::text = ANY ((ARRAY['FICHA\_PDF'::character varying, 'FICHA\_FIRMADA'::character varying, 'ANEXO\_FIRMADO'::character varying, 'CEDULA\_IDENTIDAD'::character varying, 'CERTIFICADO\_NACIMIENTO'::character varying, 'PODER\_TERCERO'::character varying, 'ORDEN\_MEDICA'::character varying, 'RESPALDO\_SALUD'::character varying, 'CONSENTIMIENTO\_SALUD'::character varying, 'CERTIFICADO\_PIE'::character varying, 'DOCUMENTO\_JUDICIAL'::character varying, 'OTRO'::character varying])::text[])))}
+\item \textbf{Regla}: \codigo{CHECK (((mime\_type)::text = ANY (ARRAY[('application/pdf'::character varying)::text, ('image/jpeg'::character varying)::text, ('image/png'::character varying)::text])))}
+\item \textbf{Regla}: \codigo{CHECK (((sensibilidad)::text = ANY (ARRAY[('GENERAL'::character varying)::text, ('SALUD'::character varying)::text, ('PIE'::character varying)::text, ('JUDICIAL'::character varying)::text])))}
+\item \textbf{Regla}: \codigo{CHECK (((tipo)::text = ANY (ARRAY[('FICHA\_PDF'::character varying)::text, ('FICHA\_FIRMADA'::character varying)::text, ('ANEXO\_FIRMADO'::character varying)::text, ('CEDULA\_IDENTIDAD'::character varying)::text, ('CERTIFICADO\_NACIMIENTO'::character varying)::text, ('PODER\_TERCERO'::character varying)::text, ('ORDEN\_MEDICA'::character varying)::text, ('RESPALDO\_SALUD'::character varying)::text, ('CERTIFICADO\_PIE'::character varying)::text, ('DOCUMENTO\_JUDICIAL'::character varying)::text, ('OTRO'::character varying)::text])))}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (matricula\_id) REFERENCES matricula\_anual(id)}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (reemplaza\_id) REFERENCES documento(id)}
@@ -828,8 +829,8 @@ version & integer & sí & por omisión \codigo{1}\\
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
 \item \textbf{Regla}: \codigo{CHECK ((((estado)::text <> 'RECIBIDO'::text) OR (documento\_id IS NOT NULL)))}
-\item \textbf{Regla}: \codigo{CHECK (((estado)::text = ANY ((ARRAY['RECIBIDO'::character varying, 'NO\_APLICA'::character varying, 'PENDIENTE'::character varying])::text[])))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo\_documento)::text = ANY ((ARRAY['CEDULA\_IDENTIDAD'::character varying, 'CERTIFICADO\_NACIMIENTO'::character varying, 'PODER\_TERCERO'::character varying, 'ORDEN\_MEDICA'::character varying, 'RESPALDO\_SALUD'::character varying, 'CONSENTIMIENTO\_SALUD'::character varying, 'CERTIFICADO\_PIE'::character varying, 'DOCUMENTO\_JUDICIAL'::character varying, 'OTRO'::character varying])::text[])))}
+\item \textbf{Regla}: \codigo{CHECK (((estado)::text = ANY (ARRAY[('RECIBIDO'::character varying)::text, ('NO\_APLICA'::character varying)::text, ('PENDIENTE'::character varying)::text])))}
+\item \textbf{Regla}: \codigo{CHECK (((tipo\_documento)::text = ANY (ARRAY[('CEDULA\_IDENTIDAD'::character varying)::text, ('CERTIFICADO\_NACIMIENTO'::character varying)::text, ('PODER\_TERCERO'::character varying)::text, ('ORDEN\_MEDICA'::character varying)::text, ('RESPALDO\_SALUD'::character varying)::text, ('CERTIFICADO\_PIE'::character varying)::text, ('DOCUMENTO\_JUDICIAL'::character varying)::text, ('OTRO'::character varying)::text])))}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (documento\_id) REFERENCES documento(id)}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (matricula\_id) REFERENCES matricula\_anual(id)}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (registrado\_por) REFERENCES funcionario(id)}
@@ -903,7 +904,7 @@ version & integer & sí & por omisión \codigo{1}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'OTORGADA'::character varying, 'RECHAZADA'::character varying, 'REVOCADA'::character varying, 'VENCIDA'::character varying, 'REEMPLAZADA'::character varying])::text[])))}
+\item \textbf{Regla}: \codigo{CHECK (((estado)::text = ANY (ARRAY[('PENDIENTE'::character varying)::text, ('OTORGADA'::character varying)::text, ('RECHAZADA'::character varying)::text, ('REVOCADA'::character varying)::text, ('VENCIDA'::character varying)::text, ('REEMPLAZADA'::character varying)::text])))}
 \item \textbf{Regla}: \codigo{CHECK (((tipo)::text = ANY ((ARRAY['IMAGEN'::character varying, 'CONVIVENCIA'::character varying, 'MEDICACION'::character varying, 'PIE'::character varying])::text[])))}
 \item \textbf{Regla}: \codigo{CHECK ((((estado)::text <> 'OTORGADA'::text) OR ((firmante\_persona\_id IS NOT NULL) AND (fecha\_firma IS NOT NULL))))}
 \item \textbf{Regla}: \codigo{CHECK ((((estado)::text <> 'REVOCADA'::text) OR (revocada\_en IS NOT NULL)))}
@@ -924,7 +925,7 @@ version & integer & sí & por omisión \codigo{1}\\
 \item \textbf{Índice} ix\_autorizacion\_firmante\_persona\_id: \codigo{CREATE INDEX ix\_autorizacion\_firmante\_persona\_id ON mpaz\_matricula.autorizacion USING btree (firmante\_persona\_id)}
 \item \textbf{Índice} ix\_autorizacion\_plantilla\_id\_tipo: \codigo{CREATE INDEX ix\_autorizacion\_plantilla\_id\_tipo ON mpaz\_matricula.autorizacion USING btree (plantilla\_id, tipo)}
 \item \textbf{Índice} ix\_autorizacion\_revocada\_registrada\_por: \codigo{CREATE INDEX ix\_autorizacion\_revocada\_registrada\_por ON mpaz\_matricula.autorizacion USING btree (revocada\_registrada\_por)}
-\item \textbf{Índice} uk\_autorizacion\_otorgada: \codigo{CREATE UNIQUE INDEX uk\_autorizacion\_otorgada ON mpaz\_matricula.autorizacion USING btree (estudiante\_id, tipo) WHERE (((estado)::text = 'OTORGADA'::text) AND ((tipo)::text = ANY ((ARRAY['IMAGEN'::character varying, 'CONVIVENCIA'::character varying])::text[])))}
+\item \textbf{Índice} uk\_autorizacion\_otorgada: \codigo{CREATE UNIQUE INDEX uk\_autorizacion\_otorgada ON mpaz\_matricula.autorizacion USING btree (estudiante\_id, tipo) WHERE (((estado)::text = 'OTORGADA'::text) AND ((tipo)::text = ANY (ARRAY[('IMAGEN'::character varying)::text, ('CONVIVENCIA'::character varying)::text])))}
 \item \textbf{Índice} uk\_autorizacion\_pie\_otorgada: \codigo{CREATE UNIQUE INDEX uk\_autorizacion\_pie\_otorgada ON mpaz\_matricula.autorizacion USING btree (estudiante\_id, tipo) WHERE (((estado)::text = 'OTORGADA'::text) AND ((tipo)::text = 'PIE'::text))}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
@@ -1187,12 +1188,12 @@ id & integer & sí & \\
 estudiante\_id & integer & sí & \\
 tiene\_situacion\_medica & boolean & no & \\
 necesidades\_atencion & text & no & \\
-sale\_al\_bano & boolean & no & ¿Requiere salir al baño durante la jornada? (ficha, MAT-05)\\
 contacto\_sanitario\_nombre & character varying(150) & no & \\
 contacto\_sanitario\_telefono & character varying(20) & no & \\
 created\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
 updated\_at & timestamp with time zone & sí & por omisión \codigo{now()}\\
 version & integer & sí & por omisión \codigo{1}\\
+sale\_al\_bano & boolean & no & ¿Requiere salir al baño durante la jornada? (ficha, MAT-05)\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
@@ -1225,7 +1226,7 @@ vigente\_hasta & date & no & \\
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
 \item \textbf{Regla}: \codigo{CHECK (((vigente\_hasta IS NULL) OR (vigente\_hasta >= vigente\_desde)))}
-\item \textbf{Regla}: \codigo{CHECK (((tipo)::text = ANY ((ARRAY['ALERGIA'::character varying, 'CONDICION'::character varying, 'OTRO'::character varying])::text[])))}
+\item \textbf{Regla}: \codigo{CHECK (((tipo)::text = ANY (ARRAY[('ALERGIA'::character varying)::text, ('CONDICION'::character varying)::text, ('OTRO'::character varying)::text])))}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (respaldo\_documento\_id) REFERENCES documento(id)}
 \item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
@@ -1258,7 +1259,7 @@ version & integer & sí & por omisión \codigo{1}\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
-\item \textbf{Regla}: \codigo{CHECK (((participa\_pie)::text = ANY ((ARRAY['SI'::character varying, 'NO'::character varying, 'PENDIENTE'::character varying])::text[])))}
+\item \textbf{Regla}: \codigo{CHECK (((participa\_pie)::text = ANY (ARRAY[('SI'::character varying)::text, ('NO'::character varying)::text, ('PENDIENTE'::character varying)::text])))}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (documento\_id) REFERENCES documento(id)}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
 \item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
@@ -1395,7 +1396,7 @@ version & integer & sí & por omisión \codigo{1}\\
 \item \textbf{Regla}: \codigo{CHECK ((((estado)::text <> 'VIGENTE'::text) OR ((validada\_por IS NOT NULL) AND (validada\_en IS NOT NULL))))}
 \item \textbf{Regla}: \codigo{CHECK ((vigente\_hasta >= vigente\_desde))}
 \item \textbf{Regla}: \codigo{CHECK ((dosis\_cantidad > (0)::numeric))}
-\item \textbf{Regla}: \codigo{CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE\_VALIDACION'::character varying, 'VIGENTE'::character varying, 'SUSPENDIDA'::character varying, 'VENCIDA'::character varying])::text[])))}
+\item \textbf{Regla}: \codigo{CHECK (((estado)::text = ANY (ARRAY[('PENDIENTE\_VALIDACION'::character varying)::text, ('VIGENTE'::character varying)::text, ('SUSPENDIDA'::character varying)::text, ('VENCIDA'::character varying)::text])))}
 \item \textbf{Regla}: \codigo{CHECK (((tipo\_autorizacion)::text = 'MEDICACION'::text))}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (autorizacion\_id, estudiante\_id, tipo\_autorizacion) REFERENCES autorizacion(id, estudiante\_id, tipo)}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
@@ -1470,11 +1471,13 @@ motivo & text & sí & \\
 tratamiento & text & sí & \\
 tens\_id & integer & sí & \\
 registrado\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
+corrige\_id & integer & no & Versión anterior de una atención corregida; NULL para el registro original.\\
 \bottomrule
 \end{longtable}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
 \item \textbf{Regla}: \codigo{CHECK ((char\_length(btrim(motivo)) > 0))}
 \item \textbf{Regla}: \codigo{CHECK ((char\_length(btrim(tratamiento)) > 0))}
+\item \textbf{Llave foránea}: \codigo{FOREIGN KEY (corrige\_id) REFERENCES atencion\_tens(id)}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (estudiante\_id) REFERENCES estudiante(id)}
 \item \textbf{Llave foránea}: \codigo{FOREIGN KEY (tens\_id) REFERENCES funcionario(id)}
 \item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
@@ -1482,10 +1485,91 @@ registrado\_en & timestamp with time zone & sí & por omisión \codigo{now()}\\
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
 \item \textbf{Índice} ix\_atencion\_tens\_estudiante: \codigo{CREATE INDEX ix\_atencion\_tens\_estudiante ON mpaz\_matricula.atencion\_tens USING btree (estudiante\_id, atendido\_en DESC)}
 \item \textbf{Índice} ix\_atencion\_tens\_tens\_id: \codigo{CREATE INDEX ix\_atencion\_tens\_tens\_id ON mpaz\_matricula.atencion\_tens USING btree (tens\_id)}
+\item \textbf{Índice} ux\_atencion\_tens\_corrige: \codigo{CREATE UNIQUE INDEX ux\_atencion\_tens\_corrige ON mpaz\_matricula.atencion\_tens USING btree (corrige\_id) WHERE (corrige\_id IS NOT NULL)}
 \end{itemize}
 \begin{itemize}[leftmargin=*,itemsep=0.15em]
 \item \textbf{Disparador} trg\_atencion\_tens\_solo\_insercion: \codigo{CREATE TRIGGER trg\_atencion\_tens\_solo\_insercion BEFORE DELETE OR UPDATE ON mpaz\_matricula.atencion\_tens FOR EACH ROW EXECUTE FUNCTION fn\_solo\_insercion()}
 \item \textbf{Disparador} trg\_atencion\_tens\_validar: \codigo{CREATE TRIGGER trg\_atencion\_tens\_validar BEFORE INSERT ON mpaz\_matricula.atencion\_tens FOR EACH ROW EXECUTE FUNCTION fn\_validar\_atencion\_tens()}
+\item \textbf{Disparador} trg\_atencion\_tens\_validar\_correccion: \codigo{CREATE TRIGGER trg\_atencion\_tens\_validar\_correccion BEFORE INSERT ON mpaz\_matricula.atencion\_tens FOR EACH ROW WHEN ((new.corrige\_id IS NOT NULL)) EXECUTE FUNCTION fn\_validar\_correccion\_atencion\_tens()}
+\end{itemize}
+\endgroup
+
+\subsection*{Otras tablas}
+\addcontentsline{toc}{subsection}{Otras tablas}
+\subsection{import\_carga\_2026}
+
+\begingroup\footnotesize
+\begin{longtable}{@{}p{0.26\textwidth}p{0.24\textwidth}p{0.07\textwidth}p{0.33\textwidth}@{}}
+\toprule
+\textbf{Columna} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Por omisión / comentario}\\
+\midrule
+id & integer & sí & \\
+EST\_ORD & integer & no & \\
+EST\_CURSO & character varying(300) & no & \\
+EST\_NOMBRES & character varying(300) & no & \\
+EST\_APELLIDOS & character varying(300) & no & \\
+EST\_RUT & character varying(300) & no & \\
+EST\_NACIMIENTO & date & no & \\
+EST\_PAIS & character varying(300) & no & \\
+EST\_DIRECCION & character varying(300) & no & \\
+EST\_COMUNA & character varying(300) & no & \\
+MAD\_NOM & character varying(300) & no & \\
+MAD\_RUT & character varying(300) & no & \\
+MAD\_CEL & character varying(300) & no & \\
+MAD\_EST & character varying(300) & no & \\
+MAD\_DIR & character varying(300) & no & \\
+MAD\_COR & character varying(300) & no & \\
+MAD\_REST & character varying(300) & no & \\
+PAD\_NOM & character varying(300) & no & \\
+PAD\_RUT & character varying(300) & no & \\
+PAD\_CEL & character varying(300) & no & \\
+PAD\_EST & character varying(300) & no & \\
+PAD\_DIR & character varying(300) & no & \\
+PAD\_COR & character varying(300) & no & \\
+PAD\_REST & character varying(300) & no & \\
+AP1\_NOM & character varying(300) & no & \\
+AP1\_RUT & character varying(300) & no & \\
+AP1\_CEL & character varying(300) & no & \\
+AP1\_VIN & character varying(300) & no & \\
+AP1\_COR & character varying(300) & no & \\
+AP2\_NOM & character varying(300) & no & \\
+AP2\_RUT & character varying(300) & no & \\
+AP2\_CEL & character varying(300) & no & \\
+AP2\_VIN & character varying(300) & no & \\
+AP2\_COR & character varying(300) & no & \\
+EME1\_NOM & character varying(300) & no & \\
+EME1\_CEL & character varying(300) & no & \\
+EME1\_VIN & character varying(300) & no & \\
+EME2\_NOM & character varying(300) & no & \\
+EME2\_CEL & character varying(300) & no & \\
+EME2\_VIN & character varying(300) & no & \\
+RET\_SOLO & character varying(300) & no & \\
+RET1\_NOM & character varying(300) & no & \\
+RET1\_RUT & character varying(300) & no & \\
+RET1\_VIN & character varying(300) & no & \\
+RET2\_NOM & character varying(300) & no & \\
+RET2\_RUT & character varying(300) & no & \\
+RET2\_VIN & character varying(300) & no & \\
+RET3\_NOM & character varying(300) & no & \\
+RET3\_RUT & character varying(300) & no & \\
+RET3\_VIN & character varying(300) & no & \\
+SMED\_SITU & character varying(300) & no & \\
+SMED1\_NOM & character varying(300) & no & \\
+SMED1\_TRAT & character varying(300) & no & \\
+SMED2\_NOM & character varying(300) & no & \\
+SMED2\_TRAT & character varying(300) & no & \\
+SMED3\_NOM & character varying(300) & no & \\
+SMED3\_TRAT & character varying(300) & no & \\
+USO\_BANO & character varying(300) & no & \\
+USO\_PCTAMOL & character varying(300) & no & \\
+ORDEN\_CURSO & integer & no & \\
+tipo\_identificador\_est & character varying(10) & sí & por omisión \codigo{'RUN'::character varying}\\
+estado\_fila & character varying(12) & sí & \\
+motivos & text & sí & por omisión \codigo{''::text}\\
+\bottomrule
+\end{longtable}
+\begin{itemize}[leftmargin=*,itemsep=0.15em]
+\item \textbf{Clave primaria}: \codigo{PRIMARY KEY (id)}
 \end{itemize}
 \endgroup
 

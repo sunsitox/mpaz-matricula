@@ -5,8 +5,10 @@
 Buscar por nombre o RUN/IPE/IPA $\rightarrow$ Nueva o Renovar $\rightarrow$
 wizard de 8 pasos $\rightarrow$ documentos $\rightarrow$ firma $\rightarrow$
 confirmación. La renovación precarga estudiante, familia, apoderados,
-contactos, retiro, salud, PIE y autorizaciones; si el estudiante terminó
-8º básico pide confirmar egreso o repetición.
+contactos, retiro, salud, PIE y autorizaciones. Si el estudiante terminó 8º
+básico, la renovación no abre el asistente: muestra una pantalla para
+confirmar el egreso o la repetición. El egreso también se registra desde la
+ficha del alumno (ver el bloque de egreso).
 
 Bloques del wizard: A estudiante, B familia y apoderados, C emergencia y
 retiro, D salud, E PIE y apoyos, F autorizaciones de imagen, G convivencia,
@@ -14,9 +16,15 @@ paso 8 revisión con PDF embebido y confirmación expresa del funcionario.
 
 Estados: \codigo{BORRADOR} $\rightarrow$ \codigo{FICHA\_GENERADA} $\rightarrow$
 \codigo{FIRMADA} $\rightarrow$ \codigo{CONFIRMADA} (o \codigo{ANULADA} con
-motivo). La base impide saltos; la anulación permite iniciar una matrícula
-nueva. La columna \codigo{version} actúa como token de concurrencia: si otro
-funcionario guardó primero, EF lanza excepción en vez de sobrescribir.
+motivo). La anulación permite iniciar una matrícula nueva.
+
+\textbf{El orden lo controla la aplicación, no la base.} En la base hay dos
+restricciones: la columna \codigo{estado} admite solo esos cinco valores, y
+\codigo{CONFIRMADA} exige responsable y fecha. Nada impide, desde SQL, pasar
+de \codigo{BORRADOR} a \codigo{CONFIRMADA}. El orden de los pasos vive en
+\codigo{RegistroFicha} y en \codigo{RegistroFicha.EstadoTrasCorreccion}, y se
+prueba con las pruebas automatizadas. Antes este documento decía que «la base
+impide saltos»: no es cierto y el texto ya está corregido.
 
 \subsection{Ficha y PDF}
 
@@ -46,10 +54,20 @@ original, validador y observación.
 \subsection{Autorizaciones, certificados y alertas}
 
 Las autorizaciones conservan firma y fecha; la revocación exige motivo y
-bloquea el uso posterior, y las vencidas pasan a \codigo{VENCIDA}. El
-certificado de alumno regular se emite desde los datos confirmados, con
+bloquea el uso posterior, y las vencidas pasan a \codigo{VENCIDA}. El certificado de alumno regular se emite desde los datos confirmados, con
 folio y código, historial y validación pública por folio más código
-(\codigo{/c/\{código\}}); la anulación le quita validez. \codigo{/Alertas} lista
+(\codigo{/c/\{código\}}); la anulación le quita validez.
+
+\textbf{Vigencia.} La tabla \codigo{certificado\_emitido} no tiene columna de
+vigencia, y no hace falta: la vigencia se calcula al vuelo como fecha de
+emisión más 30 días (\codigo{EmisionCertificado.DiasVigencia}), y se imprime
+en el papel y en la validación pública. Al cumplirse el día 30 el documento
+pasa a «vencido»: la página dice que es auténtico pero que el plazo terminó.
+Para cambiar el plazo hay que cambiar esa constante y volver a emitir; los
+certificados ya impresos conservan la fecha que decían.
+
+La página pública muestra las iniciales del alumno y su curso, no el nombre
+completo, y tiene un límite de 30 consultas cada 5 minutos por dirección. \codigo{/Alertas} lista
 vencidas y las que vencen en 30 días, filtradas por año y por área
 (\codigo{AUTORIZACIONES:LEER} / \codigo{MEDICACION:LEER}); la revisión
 programada corre cada 15 minutos. Los reportes (\codigo{ReportesController})
@@ -58,10 +76,16 @@ auditada.
 
 \subsection{Medicación}
 
-El módulo registra prescripción, dosis y libro TENS con disparadores en la
-base. TENS registra la dosis con \codigo{MEDICACION:CREAR}, solo si
+El módulo registra dosis y libro TENS con disparadores en la base. TENS
+registra la dosis con \codigo{MEDICACION:CREAR}, solo si
 \codigo{Medicacion:Habilitada} está activo, la orden médica está vigente y la
-autorización de medicación está otorgada. La columna
+autorización de medicación está otorgada.
+
+\textbf{El portal no prescribe ni valida órdenes médicas.} No existe pantalla
+para crear ni para validar una prescripción: las órdenes se cargan por base de
+datos y el portal solo las lee para saber si hay una vigente. El permiso
+\codigo{MEDICACION:VALIDAR} existe en la matriz de TENS, pero ninguna acción
+lo usa. La columna
 \codigo{autoriza\_paracetamol} salió del DDL: el dato vive en la ficha como
 campo \codigo{AutorizaParacetamol} (paso 6 del asistente) y en
 \codigo{datos\_snapshot}; la orden médica real va en la prescripción.
@@ -72,9 +96,9 @@ registro original (paso 42).
 
 \subsection{Notas de retiro y situación familiar}
 
-Las notas de retiro las escriben Secretaría, UTP y Convivencia
-(\codigo{RETIRO:CREAR} o \codigo{RETIRO:EDITAR}) y las lee quien tenga
-\codigo{RETIRO:LEER}. Las observaciones de situación familiar están separadas
+Las notas de retiro las escriben UTP y Convivencia (\codigo{RETIRO:CREAR} o
+\codigo{RETIRO:EDITAR}); Secretaría, Dirección e Inspectoría solo las leen
+(\codigo{RETIRO:LEER}). Las observaciones de situación familiar están separadas
 del área de salud: las registran UTP y Convivencia y las ven además PIE,
 Inspectoría y Dirección, por regla de rol.
 
