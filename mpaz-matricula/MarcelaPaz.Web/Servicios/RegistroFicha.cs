@@ -33,8 +33,21 @@ public readonly record struct ResultadoGuardado(bool Guardado, string? Aviso)
 public class RegistroFicha
 {
     private readonly MatriculaDbContext _db;
+    private readonly ILogger<RegistroFicha>? _logger;
 
-    public RegistroFicha(MatriculaDbContext db) => _db = db;
+    public RegistroFicha(MatriculaDbContext db, ILogger<RegistroFicha>? logger = null)
+    {
+        _db = db;
+        _logger = logger;
+    }
+
+    /// <summary>
+    /// Texto único para pantalla cuando la base rechaza la escritura. El detalle
+    /// de PostgreSQL trae la fila con datos del alumno (nombre, RUN, salud): va
+    /// al registro del servidor y no se muestra a quien digita la ficha.
+    /// </summary>
+    private const string MensajeErrorBase =
+        "No se pudo guardar en la base de datos. Revise los datos e intente de nuevo; si el error sigue, avise a Administración TI.";
 
     /// <summary>
     /// Escribe todos los bloques de la ficha (pasos 1 a 7) en una sola pasada y transacción.
@@ -71,9 +84,10 @@ public class RegistroFicha
         catch (DbUpdateException ex)
         {
             _db.ChangeTracker.Clear();
+            _logger?.LogError(ex, "Falló el guardado de la ficha en la base de datos: {Detalle}",
+                ex.InnerException?.Message ?? ex.Message);
 
-            return ResultadoGuardado.Fallido(
-                $"No se pudo guardar en la base de datos: {ex.InnerException?.Message ?? ex.Message}");
+            return ResultadoGuardado.Fallido(MensajeErrorBase);
         }
 
         return ResultadoGuardado.Ok(avisos.Count == 0 ? null : string.Join(" ", avisos));
@@ -132,9 +146,10 @@ public class RegistroFicha
         catch (DbUpdateException ex)
         {
             _db.ChangeTracker.Clear();
+            _logger?.LogError(ex, "Falló el guardado de la ficha en la base de datos: {Detalle}",
+                ex.InnerException?.Message ?? ex.Message);
 
-            return ResultadoGuardado.Fallido(
-                $"No se pudo guardar en la base de datos: {ex.InnerException?.Message ?? ex.Message}");
+            return ResultadoGuardado.Fallido(MensajeErrorBase);
         }
 
         return ResultadoGuardado.Ok(avisos.Count == 0 ? null : string.Join(" ", avisos));

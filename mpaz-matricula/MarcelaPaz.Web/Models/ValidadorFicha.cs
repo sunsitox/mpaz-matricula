@@ -523,7 +523,8 @@ public static class ValidadorFicha
         }
         else if (!DocumentoAdultoAttribute.EsValido(rut))
         {
-            errores.Add(new ErrorValidacion(campoRut, $"El RUN o IPA de la persona autorizada {numero} no es válido."));
+            errores.Add(new ErrorValidacion(campoRut,
+                $"El RUN o IPA de la persona autorizada {numero} no es válido. El RUN debe tener 7 u 8 dígitos con su dígito verificador; el IPA es el número provisorio del adulto."));
         }
 
         if (string.IsNullOrWhiteSpace(vinculo))

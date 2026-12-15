@@ -28,6 +28,10 @@ public class FichaEtapa1Tests
     [InlineData("0-0")]
     [InlineData("abc")]
     [InlineData("")]
+    // El módulo 11 da 5, pero el cuerpo tiene 6 dígitos: la base sólo acepta 7 u 8
+    // (ck_ra_run / ck_persona_run). Debe rechazarlo el formulario, no PostgreSQL.
+    [InlineData("532.187-5")]
+    [InlineData("5.321-K")]
     public void RunInvalido_SeRechaza(string run)
     {
         Assert.False(RutChileno.EsValido(run));

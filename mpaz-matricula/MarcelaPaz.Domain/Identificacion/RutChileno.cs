@@ -44,7 +44,11 @@ public static class RutChileno
         return $"{conPuntos}-{digito}";
     }
 
-    /// <summary>Valida el dígito verificador con el módulo 11.</summary>
+    /// <summary>
+    /// Valida el dígito verificador con el módulo 11. El cuerpo debe tener 7 u 8
+    /// dígitos, igual que rut_valido() en la base: un RUN que la base rechaza no
+    /// debe pasar el formulario.
+    /// </summary>
     public static bool EsValido(string? rut)
     {
         if (string.IsNullOrWhiteSpace(rut))
@@ -54,7 +58,7 @@ public static class RutChileno
 
         var partes = Limpiar(rut).Split('-');
 
-        if (partes.Length != 2 || partes[0].Length == 0 || !partes[0].All(char.IsDigit))
+        if (partes.Length != 2 || partes[0].Length is not (7 or 8) || !partes[0].All(char.IsDigit))
         {
             return false;
         }

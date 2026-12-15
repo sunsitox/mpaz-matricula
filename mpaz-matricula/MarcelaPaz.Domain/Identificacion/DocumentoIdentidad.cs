@@ -23,8 +23,10 @@ public static class DocumentoIdentidad
 
         var limpio = documento.Trim();
 
-        // Un RUN con forma de RUN pero DV inválido no se rescata como IPA.
-        if (TieneFormaRun(limpio))
+        // Un RUN con forma de RUN pero DV inválido no se rescata como IPA. El
+        // largo distingue un RUN chileno (7 u 8 dígitos) de un documento
+        // extranjero (por ejemplo 200209921-K o 264923435-8), que sí es IPA.
+        if (PareceRunConDvInvalido(limpio))
         {
             return false;
         }
@@ -108,13 +110,18 @@ public static class DocumentoIdentidad
         limpio.Length is >= 3 and <= 20
         && limpio.All(c => char.IsLetterOrDigit(c) || c is '-' or '.');
 
-    private static bool TieneFormaRun(string texto)
+    /// <summary>
+    /// Documento con la forma de un RUN chileno (7 u 8 dígitos, guion y un
+    /// carácter) cuyo dígito verificador no calza. Se rechaza para no guardar
+    /// un error de tipeo como si fuera un IPA.
+    /// </summary>
+    private static bool PareceRunConDvInvalido(string texto)
     {
         var sinPuntos = texto.Replace(".", string.Empty).Trim();
         var partes = sinPuntos.Split('-');
 
         return partes.Length == 2
-            && partes[0].Length > 0 && partes[0].All(char.IsDigit)
+            && partes[0].Length is 7 or 8 && partes[0].All(char.IsDigit)
             && partes[1].Length == 1 && char.IsLetterOrDigit(partes[1][0]);
     }
 }

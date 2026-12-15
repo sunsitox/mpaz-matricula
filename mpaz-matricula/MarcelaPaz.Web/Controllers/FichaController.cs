@@ -1477,6 +1477,9 @@ public class FichaController : Controller
     {
         if (string.IsNullOrWhiteSpace(valor))
         {
+            // Un campo vaciado se quita del borrador. Antes se conservaba el
+            // valor anterior y el dato borrado en pantalla volvía a aparecer.
+            datos.Remove(clave);
             return;
         }
 

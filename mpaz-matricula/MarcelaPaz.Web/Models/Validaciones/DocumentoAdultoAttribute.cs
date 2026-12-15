@@ -35,5 +35,5 @@ public sealed class DocumentoAdultoAttribute : ValidationAttribute
         DocumentoIdentidad.EsDocumentoAdulto(documento);
 
     public override string FormatErrorMessage(string name) =>
-        "El documento no es válido: revise el RUN (módulo 11) o el número IPA del apoderado. El IPE es del estudiante y no corresponde aquí.";
+        "El documento no es válido: revise el RUN (7 u 8 dígitos con su dígito verificador) o el número IPA del apoderado. El IPE es del estudiante y no corresponde aquí.";
 }

@@ -14,9 +14,21 @@ public class DocumentoAdultoTests
     [InlineData("6.532.187-4")]
     [InlineData("IPA-2026-001")]
     [InlineData("IPA-15")]
+    // IPA numéricos reales de apoderados extranjeros: 9 dígitos con guion o sin él.
+    [InlineData("200209921-K")]
+    [InlineData("264923435-8")]
+    [InlineData("918593617")]
     public void Adulto_AceptaRunOipa(string documento)
     {
         Assert.True(DocumentoAdultoAttribute.EsValido(documento));
+    }
+
+    [Fact]
+    public void Adulto_IpaNumerico_SeGuardaComoTipoIpa()
+    {
+        Assert.Equal("IPA", MarcelaPaz.Domain.Identificacion.DocumentoIdentidad.TipoAdulto("200209921-K"));
+        Assert.Equal("IPA", MarcelaPaz.Domain.Identificacion.DocumentoIdentidad.TipoAdulto("264923435-8"));
+        Assert.Equal("RUN", MarcelaPaz.Domain.Identificacion.DocumentoIdentidad.TipoAdulto("12.345.678-5"));
     }
 
     [Theory]
