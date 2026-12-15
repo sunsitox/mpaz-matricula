@@ -921,18 +921,30 @@ public class RegistroFicha
             ? relaciones.FirstOrDefault(r => r.Parentesco == parentesco)
             : relaciones.FirstOrDefault(r => r.TipoApoderado == tipoApoderado && r.Parentesco == "OTRO");
 
-        if (relacion is null)
+        if (tipoApoderado is not null)
         {
-            // Sólo puede haber un apoderado principal y uno secundario: se libera
-            // el tipo de apoderado de cualquier otro vínculo antes de asignarlo.
-            if (tipoApoderado is not null)
+            // Sólo puede haber un apoderado principal y uno secundario: se libera el
+            // tipo de cualquier otro vínculo y se guarda ese relevo antes de asignarlo.
+            // Si el traspaso (por ejemplo, cambiar principal por secundario) queda en
+            // el mismo SaveChanges, EF puede escribir el rol nuevo antes de soltar el
+            // anterior y los índices únicos de la base rechazan las dos filas vigentes.
+            var relevados = relaciones
+                .Where(r => (relacion is null || !ReferenceEquals(r, relacion)) && r.TipoApoderado == tipoApoderado)
+                .ToList();
+
+            if (relevados.Count > 0)
             {
-                foreach (var otro in relaciones.Where(r => r.TipoApoderado == tipoApoderado))
+                foreach (var otro in relevados)
                 {
                     otro.TipoApoderado = null;
                 }
-            }
 
+                await _db.SaveChangesAsync(ct);
+            }
+        }
+
+        if (relacion is null)
+        {
             relacion = new EstudiantePersona
             {
                 EstudianteId = estudianteId,
@@ -944,6 +956,12 @@ public class RegistroFicha
             };
 
             _db.EstudiantesPersonas.Add(relacion);
+
+            if (tipoApoderado is not null)
+            {
+                await _db.SaveChangesAsync(ct);
+            }
+
             return relacion;
         }
 
@@ -952,12 +970,14 @@ public class RegistroFicha
 
         if (tipoApoderado is not null)
         {
-            foreach (var otro in relaciones.Where(r => r != relacion && r.TipoApoderado == tipoApoderado))
-            {
-                otro.TipoApoderado = null;
-            }
-
+            var cambiaRol = relacion.TipoApoderado != tipoApoderado;
             relacion.TipoApoderado = tipoApoderado;
+
+            if (cambiaRol)
+            {
+                // El rol anterior queda libre en la base antes de que otro vínculo lo tome.
+                await _db.SaveChangesAsync(ct);
+            }
         }
         else if (relacion.TipoApoderado is null)
         {

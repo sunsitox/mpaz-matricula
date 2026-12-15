@@ -3,6 +3,19 @@ using Microsoft.EntityFrameworkCore;
 namespace MarcelaPaz.Infrastructure.Persistence;
 
 /// <summary>
+/// Señal para revertir la transacción cuando la lógica del llamador decide no
+/// confirmar (por ejemplo, un guardado que devolvió un error de validación de
+/// la base). Evita que queden escrituras parciales ya guardadas dentro de la
+/// misma transacción.
+/// </summary>
+public class EscrituraRechazadaException : Exception
+{
+    public EscrituraRechazadaException() : base("La escritura se rechazó y la transacción se revirtió.")
+    {
+    }
+}
+
+/// <summary>
 /// Ejecuta una escritura dentro de una transacción y publica el funcionario
 /// responsable en la sesión de PostgreSQL, para que los triggers del DDL
 /// (<c>historial_cambios</c>) registren quién hizo el cambio.

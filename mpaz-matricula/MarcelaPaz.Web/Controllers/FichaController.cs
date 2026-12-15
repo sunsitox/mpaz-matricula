@@ -464,12 +464,20 @@ public class FichaController : Controller
                         avisoGuardado = guardado.Aviso;
 
                         // Si la escritura falló no se cierra la ficha: el folio no
-                        // puede emitirse sobre un expediente incompleto.
-                        if (guardado.Guardado)
+                        // puede emitirse sobre un expediente incompleto. Se revierte la
+                        // transacción para no dejar, por ejemplo, un estudiante creado
+                        // en el paso 1 sin su matrícula del año.
+                        if (!guardado.Guardado)
                         {
-                            cierre = await _registro.CerrarFichaAsync(datos, anioCierre, funcionarioId.Value, ct);
+                            throw new EscrituraRechazadaException();
                         }
+
+                        cierre = await _registro.CerrarFichaAsync(datos, anioCierre, funcionarioId.Value, ct);
                     }, HttpContext.RequestAborted);
+                }
+                catch (EscrituraRechazadaException)
+                {
+                    // avisoGuardado ya trae el mensaje para pantalla; la transacción se revirtió.
                 }
                 catch (DbUpdateException)
                 {

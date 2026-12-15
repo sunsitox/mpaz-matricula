@@ -223,6 +223,68 @@ public class CorreccionesAuditoriaTests
         Assert.Equal("OTORGADA", db.Autorizaciones.Single(a => a.EstudianteId == 2).Estado);
     }
 
+    [Fact]
+    public async Task CambiarApoderadoPrincipalYSecundario_DejaUnSoloRolPorVinculo()
+    {
+        // La base tiene un índice único por apoderado vigente. Al intercambiar los
+        // roles entre dos vínculos existentes, el rol nuevo debe guardarse después
+        // de soltar el anterior para no chocar con ese índice.
+        var (db, registro) = NuevoRegistro();
+
+        var estudiante = new Estudiante
+        {
+            TipoIdentificador = "RUN",
+            Identificador = "12345678-5",
+            Nombres = "Prueba",
+            ApellidoPaterno = "Apoderados",
+            Nacionalidad = "Chilena",
+            Domicilio = "Calle 1",
+        };
+        var madre = new Persona { TipoIdentificador = "RUN", Identificador = "11111111-1", Nombres = "Madre", Apellidos = string.Empty };
+        var padre = new Persona { TipoIdentificador = "RUN", Identificador = "6532187-4", Nombres = "Padre", Apellidos = string.Empty };
+        db.Estudiantes.Add(estudiante);
+        db.Personas.AddRange(madre, padre);
+        await db.SaveChangesAsync();
+
+        db.EstudiantesPersonas.AddRange(
+            new EstudiantePersona
+            {
+                EstudianteId = estudiante.Id,
+                PersonaId = madre.Id,
+                Parentesco = "MADRE",
+                TipoApoderado = "PRINCIPAL",
+                VigenteDesde = new DateOnly(2026, 1, 1),
+            },
+            new EstudiantePersona
+            {
+                EstudianteId = estudiante.Id,
+                PersonaId = padre.Id,
+                Parentesco = "PADRE",
+                TipoApoderado = "SECUNDARIO",
+                VigenteDesde = new DateOnly(2026, 1, 1),
+            });
+        await db.SaveChangesAsync();
+
+        var resultado = await registro.AplicarAsync(3, new Dictionary<string, string>
+        {
+            ["cédula de identidad"] = "12345678-5",
+            ["apoderado principal: nombre apellido"] = "Padre Prueba",
+            ["apoderado principal: cédula identidad"] = "6.532.187-4",
+            ["apoderado principal: vínculo"] = "Padre",
+            ["apoderado secundario: nombre apellido"] = "Madre Prueba",
+            ["apoderado secundario: cédula identidad"] = "11.111.111-1",
+            ["apoderado secundario: vínculo"] = "Madre",
+        }, 2027);
+
+        Assert.True(resultado.Guardado, resultado.Aviso);
+
+        db.ChangeTracker.Clear();
+        var vinculos = db.EstudiantesPersonas.Where(v => v.EstudianteId == estudiante.Id).ToList();
+
+        Assert.Equal("PRINCIPAL", vinculos.Single(v => v.PersonaId == padre.Id).TipoApoderado);
+        Assert.Equal("SECUNDARIO", vinculos.Single(v => v.PersonaId == madre.Id).TipoApoderado);
+    }
+
     private static (MatriculaDbContext db, RegistroFicha registro) NuevoRegistro()
     {
         var opciones = new DbContextOptionsBuilder<MatriculaDbContext>()
