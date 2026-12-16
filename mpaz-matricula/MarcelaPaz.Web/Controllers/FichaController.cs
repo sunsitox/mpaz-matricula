@@ -367,12 +367,20 @@ public class FichaController : Controller
 
             case 5:
                 GuardarCampo(datos, "salida solo al finalizar jornada (SI/NO)", form.SalidaSolo);
-                GuardarCampo(datos, "retiro autorizado 01: rut", form.Retiro1_Rut);
+                GuardarCampo(datos, "retiro autorizado 01: nombre", form.Retiro1_Nombre);
                 GuardarCampo(datos, "retiro autorizado 01: vínculo", form.Retiro1_Vinculo);
-                GuardarCampo(datos, "retiro autorizado 02: rut", form.Retiro2_Rut);
+                GuardarCampo(datos, "retiro autorizado 02: nombre", form.Retiro2_Nombre);
                 GuardarCampo(datos, "retiro autorizado 02: vínculo", form.Retiro2_Vinculo);
-                GuardarCampo(datos, "retiro autorizado 03: rut", form.Retiro3_Rut);
+                GuardarCampo(datos, "retiro autorizado 03: nombre", form.Retiro3_Nombre);
                 GuardarCampo(datos, "retiro autorizado 03: vínculo", form.Retiro3_Vinculo);
+
+                // Los borradores anteriores pedían el RUN: se reemplaza por el nombre
+                // para que la ficha nueva no imprima los dos campos.
+                foreach (var numero in new[] { "01", "02", "03" })
+                {
+                    datos.Remove($"retiro autorizado {numero}: rut");
+                }
+
                 break;
 
             case 6:
@@ -1348,9 +1356,9 @@ public class FichaController : Controller
         },
         [5] = new[]
         {
-            nameof(FichaForm.SalidaSolo), nameof(FichaForm.Retiro1_Rut), nameof(FichaForm.Retiro1_Vinculo),
-            nameof(FichaForm.Retiro2_Rut), nameof(FichaForm.Retiro2_Vinculo),
-            nameof(FichaForm.Retiro3_Rut), nameof(FichaForm.Retiro3_Vinculo),
+            nameof(FichaForm.SalidaSolo), nameof(FichaForm.Retiro1_Nombre), nameof(FichaForm.Retiro1_Vinculo),
+            nameof(FichaForm.Retiro2_Nombre), nameof(FichaForm.Retiro2_Vinculo),
+            nameof(FichaForm.Retiro3_Nombre), nameof(FichaForm.Retiro3_Vinculo),
         },
         [6] = new[]
         {
@@ -1721,7 +1729,7 @@ public class FichaController : Controller
         var numeroRetiro = 1;
         foreach (var retiro in retiros)
         {
-            agregados += PonerSiFalta(datos, $"retiro autorizado {numeroRetiro:00}: rut", retiro.Identificador);
+            agregados += PonerSiFalta(datos, $"retiro autorizado {numeroRetiro:00}: nombre", retiro.Nombre);
             agregados += PonerSiFalta(datos, $"retiro autorizado {numeroRetiro:00}: vínculo", retiro.Vinculo);
             numeroRetiro++;
         }
@@ -1872,6 +1880,19 @@ public class FichaController : Controller
             : (descripcion[..corte], descripcion[(corte + 2)..]);
     }
 
+    /// <summary>
+    /// Nombre de la persona autorizada a retirar. Si el borrador es anterior al
+    /// cambio (clave «rut»), se muestra su valor formateado para no perderlo.
+    /// </summary>
+    private static string? NombreRetiroDesdeBorrador(IReadOnlyDictionary<string, string> datos, string numero)
+    {
+        var nombre = datos.GetValueOrDefault($"retiro autorizado {numero}: nombre");
+
+        return !string.IsNullOrWhiteSpace(nombre)
+            ? nombre
+            : FormatearDocumento(datos.GetValueOrDefault($"retiro autorizado {numero}: rut"));
+    }
+
     /// <summary>Vuelve a llenar el formulario con lo que ya estaba en el borrador.</summary>
     private static FichaForm FormularioDesdeBorrador(Dictionary<string, string> datos, int anio) => new()
     {
@@ -1931,13 +1952,13 @@ public class FichaController : Controller
 
         SalidaSolo = datos.GetValueOrDefault("salida solo al finalizar jornada (SI/NO)"),
 
-        Retiro1_Rut = FormatearDocumento(datos.GetValueOrDefault("retiro autorizado 01: rut")),
+        Retiro1_Nombre = NombreRetiroDesdeBorrador(datos, "01"),
         Retiro1_Vinculo = datos.GetValueOrDefault("retiro autorizado 01: vínculo"),
 
-        Retiro2_Rut = FormatearDocumento(datos.GetValueOrDefault("retiro autorizado 02: rut")),
+        Retiro2_Nombre = NombreRetiroDesdeBorrador(datos, "02"),
         Retiro2_Vinculo = datos.GetValueOrDefault("retiro autorizado 02: vínculo"),
 
-        Retiro3_Rut = FormatearDocumento(datos.GetValueOrDefault("retiro autorizado 03: rut")),
+        Retiro3_Nombre = NombreRetiroDesdeBorrador(datos, "03"),
         Retiro3_Vinculo = datos.GetValueOrDefault("retiro autorizado 03: vínculo"),
 
         TieneSituacionMedica = datos.GetValueOrDefault("situación médica (SI/NO)"),

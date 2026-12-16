@@ -81,7 +81,7 @@ async function wizardCompleto(run) {
   // Paso 5 · personas autorizadas a retirar
   await abrirDetalles();
   await radio('SalidaSolo', 'No');
-  await llenar('#Retiro1_Rut', runUnico(3));
+  await llenar('#Retiro1_Nombre', 'Rosa SIMULACIÓN');
   await llenar('#Retiro1_Vinculo', 'Tía');
   await guardarYSiguiente(6);
 

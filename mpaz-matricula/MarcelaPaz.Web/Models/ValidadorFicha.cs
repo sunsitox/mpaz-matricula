@@ -227,53 +227,54 @@ public static class ValidadorFicha
                         "Responda «Si» o «No» sobre la salida solo del estudiante."));
                 }
                 else if (EsNo(form.SalidaSolo)
-                         && !ConDatos(form.Retiro1_Rut, form.Retiro2_Rut, form.Retiro3_Rut))
+                         && !ConDatos(form.Retiro1_Nombre, form.Retiro2_Nombre, form.Retiro3_Nombre))
                 {
                     errores.Add(new ErrorValidacion(null,
                         "Si el estudiante no sale solo, registre al menos una persona autorizada para retirarlo."));
                 }
 
-                ExigirRetiro(errores, "1", form.Retiro1_Rut, form.Retiro1_Vinculo,
-                    nameof(FichaForm.Retiro1_Rut), nameof(FichaForm.Retiro1_Vinculo));
-                ExigirRetiro(errores, "2", form.Retiro2_Rut, form.Retiro2_Vinculo,
-                    nameof(FichaForm.Retiro2_Rut), nameof(FichaForm.Retiro2_Vinculo));
-                ExigirRetiro(errores, "3", form.Retiro3_Rut, form.Retiro3_Vinculo,
-                    nameof(FichaForm.Retiro3_Rut), nameof(FichaForm.Retiro3_Vinculo));
+                ExigirRetiro(errores, "1", form.Retiro1_Nombre, form.Retiro1_Vinculo,
+                    nameof(FichaForm.Retiro1_Nombre), nameof(FichaForm.Retiro1_Vinculo));
+                ExigirRetiro(errores, "2", form.Retiro2_Nombre, form.Retiro2_Vinculo,
+                    nameof(FichaForm.Retiro2_Nombre), nameof(FichaForm.Retiro2_Vinculo));
+                ExigirRetiro(errores, "3", form.Retiro3_Nombre, form.Retiro3_Vinculo,
+                    nameof(FichaForm.Retiro3_Nombre), nameof(FichaForm.Retiro3_Vinculo));
 
-                // Cada persona autorizada es distinta: repetir el RUN anula el
+                // Cada persona autorizada es distinta: repetir el nombre anula el
                 // sentido de tener tres cupos.
-                if (MismoRut(form.Retiro1_Rut, form.Retiro2_Rut))
+                if (MismoNombre(form.Retiro1_Nombre, form.Retiro2_Nombre))
                 {
-                    errores.Add(new ErrorValidacion(nameof(FichaForm.Retiro2_Rut),
-                        "La persona autorizada 2 tiene el mismo documento que la 1: registre personas distintas."));
+                    errores.Add(new ErrorValidacion(nameof(FichaForm.Retiro2_Nombre),
+                        "La persona autorizada 2 tiene el mismo nombre que la 1: registre personas distintas."));
                 }
 
-                if (MismoRut(form.Retiro1_Rut, form.Retiro3_Rut) || MismoRut(form.Retiro2_Rut, form.Retiro3_Rut))
+                if (MismoNombre(form.Retiro1_Nombre, form.Retiro3_Nombre)
+                    || MismoNombre(form.Retiro2_Nombre, form.Retiro3_Nombre))
                 {
-                    errores.Add(new ErrorValidacion(nameof(FichaForm.Retiro3_Rut),
-                        "La persona autorizada 3 repite el documento de otra autorizada: registre personas distintas."));
+                    errores.Add(new ErrorValidacion(nameof(FichaForm.Retiro3_Nombre),
+                        "La persona autorizada 3 repite el nombre de otra autorizada: registre personas distintas."));
                 }
 
                 // El propio estudiante no puede autorizarse para retirarse solo.
-                var documentoEstudiante = RutDelEstudiante(form);
+                var nombreEstudiante = NombreDelEstudiante(form);
 
-                if (!string.IsNullOrEmpty(documentoEstudiante))
+                if (!string.IsNullOrEmpty(nombreEstudiante))
                 {
-                    if (MismoRut(documentoEstudiante, form.Retiro1_Rut))
+                    if (MismoNombre(nombreEstudiante, form.Retiro1_Nombre))
                     {
-                        errores.Add(new ErrorValidacion(nameof(FichaForm.Retiro1_Rut),
+                        errores.Add(new ErrorValidacion(nameof(FichaForm.Retiro1_Nombre),
                             "La persona autorizada 1 no puede ser el propio estudiante."));
                     }
 
-                    if (MismoRut(documentoEstudiante, form.Retiro2_Rut))
+                    if (MismoNombre(nombreEstudiante, form.Retiro2_Nombre))
                     {
-                        errores.Add(new ErrorValidacion(nameof(FichaForm.Retiro2_Rut),
+                        errores.Add(new ErrorValidacion(nameof(FichaForm.Retiro2_Nombre),
                             "La persona autorizada 2 no puede ser el propio estudiante."));
                     }
 
-                    if (MismoRut(documentoEstudiante, form.Retiro3_Rut))
+                    if (MismoNombre(nombreEstudiante, form.Retiro3_Nombre))
                     {
-                        errores.Add(new ErrorValidacion(nameof(FichaForm.Retiro3_Rut),
+                        errores.Add(new ErrorValidacion(nameof(FichaForm.Retiro3_Nombre),
                             "La persona autorizada 3 no puede ser el propio estudiante."));
                     }
                 }
@@ -500,31 +501,29 @@ public static class ValidadorFicha
         }
     }
 
+    private const int LargoMaximoNombreRetiro = 150;
+
     private static void ExigirRetiro(
         List<ErrorValidacion> errores,
         string numero,
-        string? rut,
+        string? nombre,
         string? vinculo,
-        string campoRut,
+        string campoNombre,
         string campoVinculo)
     {
-        if (string.IsNullOrWhiteSpace(rut) && string.IsNullOrWhiteSpace(vinculo))
+        if (string.IsNullOrWhiteSpace(nombre) && string.IsNullOrWhiteSpace(vinculo))
         {
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(rut))
+        if (string.IsNullOrWhiteSpace(nombre))
         {
-            errores.Add(new ErrorValidacion(campoRut, $"Indique el RUN o IPA de la persona autorizada {numero}."));
+            errores.Add(new ErrorValidacion(campoNombre, $"Indique el nombre de la persona autorizada {numero}."));
         }
-        else if (EsIpe(rut))
+        else if (nombre.Trim().Length > LargoMaximoNombreRetiro)
         {
-            errores.Add(new ErrorValidacion(campoRut, $"El IPE es del estudiante y no corresponde como retiro {numero}: use RUN o IPA."));
-        }
-        else if (!DocumentoAdultoAttribute.EsValido(rut))
-        {
-            errores.Add(new ErrorValidacion(campoRut,
-                $"El RUN o IPA de la persona autorizada {numero} no es válido. El RUN debe tener 7 u 8 dígitos con su dígito verificador; el IPA es el número provisorio del adulto."));
+            errores.Add(new ErrorValidacion(campoNombre,
+                $"El nombre de la persona autorizada {numero} no puede superar los {LargoMaximoNombreRetiro} caracteres."));
         }
 
         if (string.IsNullOrWhiteSpace(vinculo))
@@ -564,20 +563,33 @@ public static class ValidadorFicha
         }
     }
 
-    /// <summary>Documento del estudiante del paso 1 (RUN normalizado o IPE en mayúsculas).</summary>
-    private static string? RutDelEstudiante(FichaForm form)
+    /// <summary>Nombre completo del estudiante del paso 1, sin espacios sobrantes.</summary>
+    private static string? NombreDelEstudiante(FichaForm form)
     {
-        if (string.IsNullOrWhiteSpace(form.Cedula_Identidad))
-        {
-            return null;
-        }
+        var partes = new[] { form.Nombres, form.Apellido_Paterno, form.Apellido_Materno }
+            .Where(parte => !string.IsNullOrWhiteSpace(parte))
+            .Select(parte => parte!.Trim());
 
-        var tipo = (form.Tipo_Identificador ?? "RUN").Trim().ToUpperInvariant();
+        var nombre = string.Join(" ", partes);
 
-        return tipo == "RUN"
-            ? RutChileno.Limpiar(form.Cedula_Identidad)
-            : form.Cedula_Identidad.Trim().ToUpperInvariant();
+        return nombre.Length == 0 ? null : nombre;
     }
+
+    /// <summary>Compara dos nombres por texto (sin mayúsculas ni espacios sobrantes); vacíos nunca coinciden.</summary>
+    private static bool MismoNombre(string? uno, string? otro)
+    {
+        var normalizadoUno = NormalizarNombre(uno);
+        var normalizadoOtro = NormalizarNombre(otro);
+
+        return normalizadoUno.Length > 0
+            && normalizadoOtro.Length > 0
+            && string.Equals(normalizadoUno, normalizadoOtro, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string NormalizarNombre(string? nombre) =>
+        string.IsNullOrWhiteSpace(nombre)
+            ? string.Empty
+            : string.Join(" ", nombre.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
     private static bool EsIpe(string? documento) =>
         !string.IsNullOrWhiteSpace(documento)

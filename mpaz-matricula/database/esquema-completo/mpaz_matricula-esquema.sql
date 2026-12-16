@@ -1695,7 +1695,7 @@ CREATE TABLE mpaz_matricula.retiro_autorizado (
     estudiante_id integer NOT NULL,
     nombre character varying(150) NOT NULL,
     tipo_identificador character varying(10) DEFAULT 'RUN'::character varying NOT NULL,
-    identificador character varying(20) NOT NULL,
+    identificador character varying(20),
     vinculo character varying(50) NOT NULL,
     vigente_desde date DEFAULT CURRENT_DATE NOT NULL,
     vigente_hasta date,

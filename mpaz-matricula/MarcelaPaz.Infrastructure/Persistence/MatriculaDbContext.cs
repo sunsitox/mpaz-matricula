@@ -306,7 +306,7 @@ public class MatriculaDbContext : IdentityDbContext<IdentityUser>
             e.Property(x => x.EstudianteId).HasColumnName("estudiante_id");
             e.Property(x => x.Nombre).HasColumnName("nombre").HasMaxLength(150).IsRequired();
             e.Property(x => x.TipoIdentificador).HasColumnName("tipo_identificador").HasMaxLength(10).IsRequired();
-            e.Property(x => x.Identificador).HasColumnName("identificador").HasMaxLength(20).IsRequired();
+            e.Property(x => x.Identificador).HasColumnName("identificador").HasMaxLength(20);
             e.Property(x => x.Vinculo).HasColumnName("vinculo").HasMaxLength(60).IsRequired();
             e.Property(x => x.VigenteDesde).HasColumnName("vigente_desde");
             e.Property(x => x.VigenteHasta).HasColumnName("vigente_hasta");

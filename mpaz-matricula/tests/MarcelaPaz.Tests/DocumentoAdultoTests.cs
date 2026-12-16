@@ -93,29 +93,17 @@ public class DocumentoAdultoTests
     }
 
     [Fact]
-    public void Paso5_RetiroConIpa_NoDaErroresYRechazaIpe()
+    public void Paso5_RetiroSeRegistraPorNombre_NoPideDocumento()
     {
-        var conIpa = new FichaForm
+        var conNombre = new FichaForm
         {
             Tipo_Identificador = "RUN",
             Cedula_Identidad = "12.345.678-5",
             SalidaSolo = "No",
-            Retiro1_Rut = "IPA-2026-003",
-            Retiro1_Vinculo = "Tío",
+            Retiro1_Nombre = "Juan Pérez (furgón escolar)",
+            Retiro1_Vinculo = "Transportista",
         };
 
-        Assert.Empty(ValidadorFicha.Validar(5, conIpa));
-
-        var conIpe = new FichaForm
-        {
-            Tipo_Identificador = "RUN",
-            Cedula_Identidad = "12.345.678-5",
-            SalidaSolo = "No",
-            Retiro1_Rut = "IPE-2027-001",
-            Retiro1_Vinculo = "Tío",
-        };
-
-        Assert.Contains(ValidadorFicha.Validar(5, conIpe),
-            e => e.Campo == nameof(FichaForm.Retiro1_Rut));
+        Assert.Empty(ValidadorFicha.Validar(5, conNombre));
     }
 }

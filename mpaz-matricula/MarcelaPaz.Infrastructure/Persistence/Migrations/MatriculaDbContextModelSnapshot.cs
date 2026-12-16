@@ -639,7 +639,6 @@ namespace MarcelaPaz.Infrastructure.Persistence.Migrations
                         .HasColumnName("estudiante_id");
 
                     b.Property<string>("Identificador")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("identificador");

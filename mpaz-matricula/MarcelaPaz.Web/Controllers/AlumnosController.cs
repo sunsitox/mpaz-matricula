@@ -691,7 +691,7 @@ public class AlumnosController : Controller
                 .Select(r => new PerfilAlumno.RetiroPerfil
                 {
                     Nombre = r.Nombre,
-                    Rut = RutChileno.Formatear(r.Identificador),
+                    Rut = string.IsNullOrWhiteSpace(r.Identificador) ? "—" : RutChileno.Formatear(r.Identificador),
                     Vinculo = r.Vinculo,
                 })
                 .ToList(),

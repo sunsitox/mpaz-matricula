@@ -457,43 +457,107 @@ public class RegistroFicha
             estudiante.SaleSoloFinalJornada = saleSolo;
         }
 
+        var vigentes = await _db.RetirosAutorizados
+            .Where(r => r.EstudianteId == estudiante.Id && r.VigenteHasta == null)
+            .OrderBy(r => r.Id)
+            .ToListAsync(ct);
+
+        var usados = new HashSet<RetiroAutorizado>(ReferenceEqualityComparer.Instance);
+
         foreach (var numero in new[] { "01", "02", "03" })
         {
-            var rut = NormalizarDocumentoAdulto(Texto(datos, $"retiro autorizado {numero}: rut"));
+            var nombre = Texto(datos, $"retiro autorizado {numero}: nombre");
             var vinculo = Texto(datos, $"retiro autorizado {numero}: vínculo");
 
-            if (rut is null)
+            if (nombre is null)
             {
+                // Borradores y fichas anteriores al cambio guardaban el RUN o IPA
+                // en su propia clave: se mantiene para no perder esos datos.
+                await GuardarRetiroConDocumentoAsync(
+                    estudiante.Id, numero, vinculo, datos, avisos, vigentes, usados, ct);
                 continue;
             }
 
-            if (!DocumentoAdultoValido(rut))
+            if (nombre.Length > 150)
             {
-                avisos.Add($"El documento «{rut}» de la persona autorizada a retirar no es válido (RUN o IPA) y no se guardó.");
+                avisos.Add($"El nombre de la persona autorizada {numero} supera los 150 caracteres y no se guardó.");
                 continue;
             }
 
-            var autorizado = await _db.RetirosAutorizados.FirstOrDefaultAsync(
-                r => r.EstudianteId == estudiante.Id && r.Identificador == rut && r.VigenteHasta == null, ct);
+            var autorizado = vigentes.FirstOrDefault(r =>
+                !usados.Contains(r)
+                && string.Equals(r.Nombre.Trim(), nombre, StringComparison.OrdinalIgnoreCase));
 
             if (autorizado is null)
             {
-                var persona = await _db.Personas.FirstOrDefaultAsync(p => p.Identificador == rut, ct);
-
                 autorizado = new RetiroAutorizado
                 {
                     EstudianteId = estudiante.Id,
-                    TipoIdentificador = TipoDocumentoAdulto(rut),
-                    Identificador = rut,
-                    Nombre = persona?.Nombres ?? rut,
+                    Nombre = nombre,
+                    TipoIdentificador = "OTRO",
+                    Identificador = null,
                     VigenteDesde = DateOnly.FromDateTime(DateTime.Now),
                 };
 
                 _db.RetirosAutorizados.Add(autorizado);
+                vigentes.Add(autorizado);
             }
+
+            usados.Add(autorizado);
 
             autorizado.Vinculo = vinculo ?? "No declarado";
         }
+    }
+
+    /// <summary>
+    /// Guarda una persona autorizada identificada por RUN o IPA, como lo hacían
+    /// los borradores anteriores. Mantiene intactos los registros existentes.
+    /// </summary>
+    private async Task GuardarRetiroConDocumentoAsync(
+        int estudianteId,
+        string numero,
+        string? vinculo,
+        IReadOnlyDictionary<string, string> datos,
+        List<string> avisos,
+        List<RetiroAutorizado> vigentes,
+        HashSet<RetiroAutorizado> usados,
+        CancellationToken ct)
+    {
+        var rut = NormalizarDocumentoAdulto(Texto(datos, $"retiro autorizado {numero}: rut"));
+
+        if (rut is null)
+        {
+            return;
+        }
+
+        if (!DocumentoAdultoValido(rut))
+        {
+            avisos.Add($"El documento «{rut}» de la persona autorizada a retirar no es válido (RUN o IPA) y no se guardó.");
+            return;
+        }
+
+        var autorizado = vigentes.FirstOrDefault(r => !usados.Contains(r) && r.Identificador == rut);
+
+        if (autorizado is null)
+        {
+            var persona = await _db.Personas.FirstOrDefaultAsync(p => p.Identificador == rut, ct);
+
+            autorizado = new RetiroAutorizado
+            {
+                EstudianteId = estudianteId,
+                TipoIdentificador = TipoDocumentoAdulto(rut),
+                Identificador = rut,
+                Nombre = persona?.Nombres ?? rut,
+                VigenteDesde = DateOnly.FromDateTime(DateTime.Now),
+            };
+
+            _db.RetirosAutorizados.Add(autorizado);
+            vigentes.Add(autorizado);
+        }
+
+        usados.Add(autorizado);
+
+        autorizado.Vinculo = vinculo ?? "No declarado";
     }
 
     // ── Paso 6 · Datos médicos ───────────────────────────────────────────────

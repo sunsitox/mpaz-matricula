@@ -2,8 +2,9 @@ namespace MarcelaPaz.Domain.Entidades;
 
 /// <summary>
 /// Persona autorizada a retirar al estudiante (tabla <c>public.retiro_autorizado</c>).
-/// La ficha pide RUN y vínculo; el nombre se completa con el de la persona si ya
-/// está registrada y, si no, se deja el RUN como referencia.
+/// La ficha pide el nombre y el vínculo (por ejemplo, para transportistas o
+/// furgones escolares). Los registros anteriores pueden conservar su RUN o IPA
+/// en <see cref="Identificador"/>; los nuevos se guardan con ese campo en null.
 /// </summary>
 public class RetiroAutorizado
 {
@@ -15,7 +16,7 @@ public class RetiroAutorizado
 
     public string TipoIdentificador { get; set; } = "RUN";
 
-    public string Identificador { get; set; } = string.Empty;
+    public string? Identificador { get; set; }
 
     public string Vinculo { get; set; } = string.Empty;
 

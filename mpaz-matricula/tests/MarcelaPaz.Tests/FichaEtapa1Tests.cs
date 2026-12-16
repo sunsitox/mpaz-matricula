@@ -221,15 +221,15 @@ public class FichaEtapa1Tests
     }
 
     [Fact]
-    public void Paso5_RetiroParcial_ExigeRutYVinculo()
+    public void Paso5_RetiroParcial_ExigeNombreYVinculo()
     {
-        var soloRut = ValidadorFicha.Validar(5, new FichaForm
+        var soloNombre = ValidadorFicha.Validar(5, new FichaForm
         {
             SalidaSolo = "No",
-            Retiro1_Rut = "12.345.678-5",
+            Retiro1_Nombre = "María Soto",
         });
 
-        Assert.Contains(soloRut, error => error.Campo == nameof(FichaForm.Retiro1_Vinculo));
+        Assert.Contains(soloNombre, error => error.Campo == nameof(FichaForm.Retiro1_Vinculo));
 
         var soloVinculo = ValidadorFicha.Validar(5, new FichaForm
         {
@@ -237,16 +237,16 @@ public class FichaEtapa1Tests
             Retiro1_Vinculo = "Abuela",
         });
 
-        Assert.Contains(soloVinculo, error => error.Campo == nameof(FichaForm.Retiro1_Rut));
+        Assert.Contains(soloVinculo, error => error.Campo == nameof(FichaForm.Retiro1_Nombre));
 
-        var rutInvalido = ValidadorFicha.Validar(5, new FichaForm
+        var nombreLargo = ValidadorFicha.Validar(5, new FichaForm
         {
             SalidaSolo = "No",
-            Retiro1_Rut = "12.345.678-9",
+            Retiro1_Nombre = new string('A', 151),
             Retiro1_Vinculo = "Abuela",
         });
 
-        Assert.Contains(rutInvalido, error => error.Campo == nameof(FichaForm.Retiro1_Rut));
+        Assert.Contains(nombreLargo, error => error.Campo == nameof(FichaForm.Retiro1_Nombre));
     }
 
     [Fact]

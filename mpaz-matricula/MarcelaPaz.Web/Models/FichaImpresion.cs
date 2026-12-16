@@ -49,9 +49,9 @@ public static class FichaImpresion
         }),
         ("Personas autorizadas para el retiro", new[]
         {
-            "retiro autorizado 01: rut", "retiro autorizado 01: vínculo",
-            "retiro autorizado 02: rut", "retiro autorizado 02: vínculo",
-            "retiro autorizado 03: rut", "retiro autorizado 03: vínculo",
+            "retiro autorizado 01: nombre", "retiro autorizado 01: rut", "retiro autorizado 01: vínculo",
+            "retiro autorizado 02: nombre", "retiro autorizado 02: rut", "retiro autorizado 02: vínculo",
+            "retiro autorizado 03: nombre", "retiro autorizado 03: rut", "retiro autorizado 03: vínculo",
         }),
         ("Autorizaciones", new[]
         {
@@ -225,6 +225,15 @@ public static class FichaImpresion
         var valor = datos.GetValueOrDefault(clave);
 
         if (string.IsNullOrWhiteSpace(valor))
+        {
+            return false;
+        }
+
+        // Una ficha corregida puede traer el nombre nuevo y el RUN antiguo: se
+        // imprime solo el nombre para no duplicar a la persona.
+        if (clave.StartsWith("retiro autorizado ", StringComparison.Ordinal)
+            && clave.EndsWith(": rut", StringComparison.Ordinal)
+            && !string.IsNullOrWhiteSpace(datos.GetValueOrDefault(clave[..^3] + "nombre")))
         {
             return false;
         }

@@ -168,18 +168,18 @@ public class FichaForm
     // ¿Autorizado para salir solo al finalizar la jornada? (Si / No)
     public string? SalidaSolo { get; set; }
 
-    [DocumentoAdulto]
-    public string? Retiro1_Rut { get; set; }
+    [StringLength(150, ErrorMessage = "El nombre no puede superar los 150 caracteres.")]
+    public string? Retiro1_Nombre { get; set; }
 
     public string? Retiro1_Vinculo { get; set; }
 
-    [DocumentoAdulto]
-    public string? Retiro2_Rut { get; set; }
+    [StringLength(150, ErrorMessage = "El nombre no puede superar los 150 caracteres.")]
+    public string? Retiro2_Nombre { get; set; }
 
     public string? Retiro2_Vinculo { get; set; }
 
-    [DocumentoAdulto]
-    public string? Retiro3_Rut { get; set; }
+    [StringLength(150, ErrorMessage = "El nombre no puede superar los 150 caracteres.")]
+    public string? Retiro3_Nombre { get; set; }
 
     public string? Retiro3_Vinculo { get; set; }
 

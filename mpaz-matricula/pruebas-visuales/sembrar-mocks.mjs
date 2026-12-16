@@ -163,7 +163,7 @@ async function sembrarPerfil(p, i) {
   await abrirDetalles();
   await radio('SalidaSolo', p.salidaSolo);
   if (p.salidaSolo === 'No') {
-    await llenar('#Retiro1_Rut', runRetiro);
+    await llenar('#Retiro1_Nombre', 'Rosa MOCK Retiro');
     await llenar('#Retiro1_Vinculo', 'Tía');
   }
   await guardarYSiguiente(6);

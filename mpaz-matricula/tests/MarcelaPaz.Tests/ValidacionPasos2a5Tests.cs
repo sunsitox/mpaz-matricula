@@ -57,7 +57,7 @@ public class ValidacionPasos2a5Tests
         Tipo_Identificador = "RUN",
         Cedula_Identidad = RutEstudiante,
         SalidaSolo = "No",
-        Retiro1_Rut = RutMadre,
+        Retiro1_Nombre = "Ana Soto",
         Retiro1_Vinculo = "Madre",
     };
 
@@ -291,24 +291,24 @@ public class ValidacionPasos2a5Tests
     }
 
     [Fact]
-    public void Paso5_DosAutorizadosConElMismoRun_SeRechaza()
+    public void Paso5_DosAutorizadosConElMismoNombre_SeRechaza()
     {
         var form = Paso5Valido();
-        form.Retiro2_Rut = RutMadre;
+        form.Retiro2_Nombre = "Ana Soto";
         form.Retiro2_Vinculo = "Madre";
 
         var errores = ValidadorFicha.Validar(5, form);
 
-        Assert.Contains(errores, error => error.Campo == nameof(FichaForm.Retiro2_Rut));
+        Assert.Contains(errores, error => error.Campo == nameof(FichaForm.Retiro2_Nombre));
     }
 
     [Fact]
     public void Paso5_TresAutorizadosDistintos_SeAceptan()
     {
         var form = Paso5Valido();
-        form.Retiro2_Rut = RutPadre;
+        form.Retiro2_Nombre = "Luis Rojas";
         form.Retiro2_Vinculo = "Padre";
-        form.Retiro3_Rut = "11.111.111-1";
+        form.Retiro3_Nombre = "Pedro Díaz";
         form.Retiro3_Vinculo = "Tía";
 
         Assert.Empty(ValidadorFicha.Validar(5, form));
@@ -318,19 +318,21 @@ public class ValidacionPasos2a5Tests
     public void Paso5_ElEstudianteAutorizadoASiMismo_SeRechaza()
     {
         var form = Paso5Valido();
-        form.Retiro1_Rut = RutEstudiante;
+        form.Nombres = "Antonia";
+        form.Apellido_Paterno = "Rojas";
+        form.Retiro1_Nombre = "Antonia Rojas";
         form.Retiro1_Vinculo = "Yo";
 
         var errores = ValidadorFicha.Validar(5, form);
 
-        Assert.Contains(errores, error => error.Campo == nameof(FichaForm.Retiro1_Rut));
+        Assert.Contains(errores, error => error.Campo == nameof(FichaForm.Retiro1_Nombre));
     }
 
     [Fact]
     public void Paso5_ConIpeNoSeComparaConRun()
     {
-        // Con IPE el documento no es un RUN: la comparación con las personas
-        // autorizadas no aplica y no debe producir un falso error.
+        // Con IPE el estudiante se compara por nombre: una persona autorizada
+        // con otro nombre no produce error.
         var form = Paso5Valido();
         form.Tipo_Identificador = "IPE";
         form.Cedula_Identidad = "IPE-2027-001";
@@ -372,9 +374,9 @@ public class ValidacionPasos2a5Tests
         form.Contacto2_Vinculo = "Vecino";
 
         form.SalidaSolo = "No";
-        form.Retiro1_Rut = RutMadre;
+        form.Retiro1_Nombre = "Ana Soto";
         form.Retiro1_Vinculo = "Madre";
-        form.Retiro2_Rut = RutPadre;
+        form.Retiro2_Nombre = "Luis Rojas";
         form.Retiro2_Vinculo = "Padre";
 
         for (var paso = 2; paso <= 5; paso++)

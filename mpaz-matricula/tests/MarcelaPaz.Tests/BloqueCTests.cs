@@ -70,7 +70,7 @@ public class BloqueCTests
     {
         var form = FormularioBase();
         form.SalidaSolo = "No";
-        form.Retiro1_Rut = "6.532.187-4";
+        form.Retiro1_Nombre = "Rosa Díaz";
         form.Retiro1_Vinculo = "Tía";
 
         var errores = ValidadorFicha.Validar(5, form);
@@ -83,7 +83,7 @@ public class BloqueCTests
     {
         var form = FormularioBase();
         form.SalidaSolo = "Si";
-        form.Retiro1_Rut = "6.532.187-4";
+        form.Retiro1_Nombre = "Rosa Díaz";
 
         var errores = ValidadorFicha.Validar(5, form);
 
@@ -99,8 +99,8 @@ public class BloqueCTests
             ["contacto emergencia 01: identificación"] = "María Rojas",
             ["contacto emergencia 01: teléfono"] = "+56912345678",
             ["contacto emergencia 01: vínculo"] = "Abuela",
-            ["retiro autorizado 01: rut"] = "6.532.187-4",
-            ["retiro autorizado 01: vínculo"] = "Tía",
+            ["retiro autorizado 01: nombre"] = "Juan Pérez (furgón escolar)",
+            ["retiro autorizado 01: vínculo"] = "Transportista",
             ["salida solo al finalizar jornada (SI/NO)"] = "No",
         };
 
@@ -114,7 +114,26 @@ public class BloqueCTests
         Assert.NotNull(retiros);
         Assert.Contains(contactos!.Campos, campo => campo.Valor == "María Rojas");
         Assert.Contains(contactos.Campos, campo => campo.Valor == "+56912345678");
+        Assert.Contains(retiros!.Campos, campo => campo.Valor == "Juan Pérez (furgón escolar)");
+        Assert.Contains(retiros.Campos, campo => campo.Valor == "Transportista");
+    }
+
+    [Fact]
+    public void Impresion_FichaAntiguaConservaElRunDelRetiro()
+    {
+        var datos = new Dictionary<string, string>
+        {
+            ["retiro autorizado 01: rut"] = "6.532.187-4",
+            ["retiro autorizado 01: vínculo"] = "Tía",
+        };
+
+        var documento = FichaImpresion.DesdeBorrador(datos, 2027, new DateTime(2026, 12, 16, 9, 0, 0));
+
+        var retiros = documento.Secciones.FirstOrDefault(
+            seccion => seccion.Titulo == "Personas autorizadas para el retiro");
+
+        Assert.NotNull(retiros);
         Assert.Contains(retiros!.Campos, campo => campo.Valor == "6.532.187-4");
-        Assert.Contains(retiros.Campos, campo => campo.Valor == "Tía");
+        Assert.DoesNotContain(retiros.Campos, campo => campo.Etiqueta == "Nombre");
     }
 }

@@ -263,14 +263,14 @@ CREATE TABLE contacto_emergencia (
 CREATE UNIQUE INDEX uk_ce_orden_vigente ON contacto_emergencia (estudiante_id, orden)
     WHERE vigente_hasta IS NULL;
 
--- "El estudiante solo puede ser retirado por:" (nombre, RUT, vínculo)
+-- "El estudiante solo puede ser retirado por:" (nombre, vínculo y RUN/IPA opcional)
 CREATE TABLE retiro_autorizado (
     id                  INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     estudiante_id       INTEGER NOT NULL REFERENCES estudiante(id),
     nombre              VARCHAR(150) NOT NULL,
     tipo_identificador  VARCHAR(10) NOT NULL DEFAULT 'RUN'
                         CHECK (tipo_identificador IN ('RUN', 'IPE', 'IPA', 'OTRO')),
-    identificador       VARCHAR(20) NOT NULL,
+    identificador       VARCHAR(20),             -- null si se identifica solo por nombre
     vinculo             VARCHAR(50) NOT NULL,
     vigente_desde       DATE NOT NULL DEFAULT CURRENT_DATE,
     vigente_hasta       DATE,
