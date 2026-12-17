@@ -15,9 +15,7 @@ namespace MarcelaPaz.Web.Controllers;
 
 /// <summary>
 /// Registro de alumnos: listado con búsqueda y filtros, y la ficha de consulta
-/// de cada estudiante. La extracción de documentos queda pendiente: los botones
-/// se muestran deshabilitados hasta acordar con el colegio qué documentos se
-/// pueden obtener.
+/// de cada estudiante con sus documentos, salud, retiros, autorizaciones y egreso.
 /// </summary>
 [Authorize(Policy = PermisoPolicyProvider.Prefijo + "GENERAL:LEER")]
 public class AlumnosController : Controller
@@ -544,8 +542,7 @@ public class AlumnosController : Controller
                 .ToDictionaryAsync(f => f.Id, f => f.Nombre);
 
         // MAT-04: el vencimiento se calcula al leer (EstadoEfectivo) y lo
-        // persiste la revisión programada. Antes se escribía desde este GET: una
-        // consulta de sólo lectura modificaba la base y la auditoría.
+        // persiste la revisión programada; este GET no modifica la base.
 
         // MAT-04 / MAT-14: se listan todas las autorizaciones, no sólo las
         // vigentes, para conservar el historial de respuestas y revocaciones.
@@ -1167,8 +1164,7 @@ public class AlumnosController : Controller
             ? idFuncionario
             : (int?)null;
 
-        // Sin funcionario no hay responsable de la firma: antes se guardaba con
-        // id 0 y dejaba un evento de auditoría sin autor.
+        // Sin funcionario no hay responsable de la firma.
         if (funcionarioId is null)
         {
             TempData["Aviso"] = "Inicie sesión como funcionario para registrar la firma de la ficha.";
@@ -1738,8 +1734,8 @@ public class AlumnosController : Controller
     /// MAT-05: registra una dosis administrada por un TENS. El trigger valida
     /// rol TENS activo, orden VIGENTE validada y autorización otorgada vigente.
     /// Base legal: Código Sanitario (DFL 725) arts. 112-113 y Decreto 90 —
-    /// el TENS solo administra con indicación médica y bajo supervisión; el
-    /// registro es ficha clínica (Ley 20.584 arts. 12-13, Decreto 41).
+    /// el TENS solo administra con indicación médica y bajo supervisión. El
+    /// registro es administrativo, no una ficha clínica.
     /// </summary>
     [HttpPost]
     [Authorize(Policy = PermisoPolicyProvider.Prefijo + "MEDICACION:CREAR")]

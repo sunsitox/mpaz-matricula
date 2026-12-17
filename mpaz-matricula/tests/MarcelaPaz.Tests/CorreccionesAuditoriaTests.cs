@@ -172,7 +172,7 @@ public class CorreccionesAuditoriaTests
         });
         await db.SaveChangesAsync();
 
-        var resultado = await registro.AplicarAsync(6, new Dictionary<string, string>
+        var resultado = await registro.AplicarTodoAsync(new Dictionary<string, string>
         {
             ["cédula de identidad"] = "12345678-5",
             ["situación médica (SI/NO)"] = "No",
@@ -265,7 +265,7 @@ public class CorreccionesAuditoriaTests
             });
         await db.SaveChangesAsync();
 
-        var resultado = await registro.AplicarAsync(3, new Dictionary<string, string>
+        var resultado = await registro.AplicarTodoAsync(new Dictionary<string, string>
         {
             ["cédula de identidad"] = "12345678-5",
             ["apoderado principal: nombre apellido"] = "Padre Prueba",

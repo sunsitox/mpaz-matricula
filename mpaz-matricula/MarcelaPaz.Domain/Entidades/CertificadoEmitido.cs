@@ -3,9 +3,8 @@ namespace MarcelaPaz.Domain.Entidades;
 /// <summary>
 /// Registro de cada certificado de alumno regular emitido por el portal.
 /// El folio identifica el papel; el hash del código de verificación permite
-/// validar su autenticidad sin guardar el código en claro. La tabla vive en
-/// el esquema del módulo (pasos/08) y no la administra EF: sólo lectura y
-/// escritura del portal.
+/// validar su autenticidad sin guardar el código en claro. La tabla se crea
+/// con pasos/08 y no la administran las migraciones de EF.
 /// </summary>
 public class CertificadoEmitido
 {

@@ -25,7 +25,4 @@ public static class Autorizaciones
         "REEMPLAZADA" => "Reemplazada",
         _ => "Pendiente",
     };
-
-    /// <summary>Sólo una autorización otorgada y vigente puede revocarse.</summary>
-    public static bool PuedeRevocarse(string estadoEfectivo) => estadoEfectivo == "OTORGADA";
 }

@@ -4,7 +4,7 @@ namespace MarcelaPaz.Tests;
 
 /// <summary>
 /// Reglas de estado de las autorizaciones del apoderado (MAT-04): vencimiento
-/// por fecha, estado efectivo que se muestra y condición para revocar.
+/// por fecha, estado efectivo que se muestra y etiquetas.
 /// </summary>
 public class AutorizacionesTests
 {
@@ -48,12 +48,4 @@ public class AutorizacionesTests
         Assert.Equal(etiqueta, Autorizaciones.EtiquetaEstado(estado));
     }
 
-    [Fact]
-    public void SoloUnaAutorizacionOtorgadaPuedeRevocarse()
-    {
-        Assert.True(Autorizaciones.PuedeRevocarse("OTORGADA"));
-        Assert.False(Autorizaciones.PuedeRevocarse("VENCIDA"));
-        Assert.False(Autorizaciones.PuedeRevocarse("REVOCADA"));
-        Assert.False(Autorizaciones.PuedeRevocarse("RECHAZADA"));
-    }
 }

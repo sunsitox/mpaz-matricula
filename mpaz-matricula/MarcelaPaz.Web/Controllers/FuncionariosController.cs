@@ -106,7 +106,7 @@ public class FuncionariosController : Controller
                             || correosBloqueados.Contains(f.Correo.Trim().ToLowerInvariant()),
                 Roles = roles
                     .Where(r => r.FuncionarioId == f.Id)
-                    // Orden de agregación: el rol asignado antes se lista primero.
+                    // Roles del más antiguo al más reciente.
                     .OrderBy(r => r.Desde)
                     .ThenBy(r => r.Codigo)
                     .Select(r => new FuncionarioListado.RolAsignado
@@ -213,9 +213,9 @@ public class FuncionariosController : Controller
             return View(form);
         }
 
-        // Sincronización con el web service: el funcionario ya quedó en Neon,
-        // así que si el web service está caído el portal sigue operando con
-        // el respaldo.
+        // Sincronización con el web service: el funcionario ya quedó en la base
+        // local del portal, así que si el web service está caído el portal sigue
+        // operando con el respaldo.
         var sincronizado = await _registroWebService.RegistrarAsync(
             funcionario.Nombre, correo, form.Contrasena);
 
@@ -224,11 +224,11 @@ public class FuncionariosController : Controller
             "GENERAL",
             "cuenta",
             funcionarioId: FuncionarioActualId,
-            detalle: $"{{\"evento\":\"crear_funcionario\",\"funcionario\":{funcionario.Id},\"web_service\":{(sincronizado ? "registrado" : "respaldo_neon")}}}");
+            detalle: $"{{\"evento\":\"crear_funcionario\",\"funcionario\":{funcionario.Id},\"web_service\":{(sincronizado ? "registrado" : "respaldo_local")}}}");
 
         TempData["Aviso"] = sincronizado
             ? $"Funcionario {funcionario.Nombre} creado y registrado en el web service."
-            : $"Funcionario {funcionario.Nombre} creado en el portal (web service no disponible; datos en Neon).";
+            : $"Funcionario {funcionario.Nombre} creado en el portal (web service no disponible; datos en la base local).";
         return RedirectToAction(nameof(Index));
     }
 

@@ -133,8 +133,8 @@ public class CuentaController : Controller
                 .AsNoTracking()
                 .FirstOrDefaultAsync(f => f.Correo.ToLower() == correo.ToLower());
 
-            // El funcionario viene de la base y puede no tener cuenta todavía (o
-            // traer un enlace de prueba): AsegurarAsync la crea o la vuelve a enlazar.
+            // El funcionario viene de la base y puede no tener cuenta todavía:
+            // AsegurarAsync la crea o la vuelve a enlazar.
             usuario = funcionario is null || !funcionario.Activo
                 ? null
                 : (await _cuentas.AsegurarAsync(funcionario)).Usuario;

@@ -2,7 +2,8 @@ namespace MarcelaPaz.Web.Models;
 
 /// <summary>
 /// Indicadores de la portada: avance de la matrícula del año, pendientes
-/// operativos y actividad reciente. Son cifras agregadas, sin datos personales.
+/// operativos y actividad reciente. Son cifras agregadas; la actividad muestra
+/// sólo metadatos de auditoría.
 /// </summary>
 public class PanelInicio
 {

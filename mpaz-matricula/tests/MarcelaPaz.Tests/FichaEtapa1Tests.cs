@@ -105,8 +105,8 @@ public class FichaEtapa1Tests
     [Fact]
     public void ConfirmacionPendiente_NoInvalidaLosPasosAnteriores()
     {
-        // La confirmación del paso 7 se exige en el controlador; si se validara
-        // como atributo del modelo, cualquier POST de los pasos 1 a 6 fallaría.
+        // La confirmación del paso 8 se exige en el controlador; si se validara
+        // como atributo del modelo, cualquier POST de los pasos 1 a 7 fallaría.
         var formulario = new FichaForm
         {
             Curso_Nivel = "1º básico",

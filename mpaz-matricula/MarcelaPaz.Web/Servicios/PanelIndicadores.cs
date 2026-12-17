@@ -11,9 +11,9 @@ namespace MarcelaPaz.Web.Servicios;
 /// actividad reciente. Sólo devuelve cifras agregadas.
 ///
 /// El panel se abre muchas veces al día y sus cifras cambian poco: los cuatro
-/// recuentos de vistas se piden en una sola consulta (antes eran cuatro viajes)
-/// y el resultado se guarda 15 segundos en memoria. El responsable se resuelve
-/// en la misma consulta que la última matrícula.
+/// recuentos de vistas se piden en una sola consulta y el resultado se guarda
+/// 15 segundos en memoria. El responsable se resuelve en la misma consulta que
+/// la última matrícula.
 /// </summary>
 public class PanelIndicadores
 {

@@ -2,6 +2,9 @@ using System.Security.Claims;
 
 namespace MarcelaPaz.Web.Seguridad;
 
+/// <summary>
+/// Reglas de acceso por rol y permiso para secciones y acciones del portal.
+/// </summary>
 public static class AccesoSecciones
 {
     public const string Certificados = "VerCertificados";

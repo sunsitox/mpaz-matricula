@@ -24,9 +24,8 @@ if (!builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(cadenaCone
         "Producción requiere la variable ConnectionStrings__Default; no se usará una conexión implícita.");
 }
 
-// Dos caminos a la misma base: primero el endpoint del servicio web y, si no
-// responde, la conexión directa a Neon. La elección y la revalidación ocurren
-// en caliente (sin reiniciar), dentro de AddPersistencia.
+// Conexión a la base: se usa la configurada y, si no responde, la directa.
+// AddPersistencia elige y revalida el camino en caliente, sin reiniciar.
 var cadenaDirecta = builder.Configuration.GetConnectionString("Directa");
 
 var directorioClaves = builder.Configuration["DataProtection:KeysPath"];
@@ -139,9 +138,9 @@ builder.Services.Configure<ConstanciaEgresoOpciones>(
 builder.Services.AddScoped<RegistroFicha>();
 builder.Services.AddScoped<RegistroEgreso>();
 
-// Sincronización de funcionarios con el web service externo; la base Neon
-// es el respaldo si el web service está caído. Timeout corto para no
-// retener la creación del funcionario.
+// Sincronización de funcionarios con el web service externo; la base local
+// del portal es el respaldo si el web service está caído. Timeout corto para
+// no retener la creación del funcionario.
 builder.Services.AddHttpClient<RegistroWebService>(cliente =>
     cliente.Timeout = TimeSpan.FromSeconds(8));
 
@@ -325,7 +324,7 @@ await using (var alcanceSso = app.Services.CreateAsyncScope())
 app.UseForwardedHeaders();
 
 // Cabeceras de seguridad en todas las respuestas (S-05). La CSP no permite
-// scripts externos ni inline: la interfaz sólo carga /js/ux.js del propio sitio.
+// scripts externos ni inline: la interfaz sólo carga scripts del propio sitio.
 // En Desarrollo se amplía sólo para BrowserLink/Browser Refresh (puertos
 // locales y su fragmento inline); producción queda estricta.
 var esDesarrollo = app.Environment.IsDevelopment();

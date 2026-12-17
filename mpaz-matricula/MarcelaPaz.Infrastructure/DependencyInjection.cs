@@ -13,8 +13,8 @@ namespace MarcelaPaz.Infrastructure;
 /// </summary>
 public static class DependencyInjection
 {
-    /// <param name="principal">Endpoint del servicio web (cadena configurada).</param>
-    /// <param name="directa">Conexión directa a Neon; si se omite, se deriva del principal.</param>
+    /// <param name="principal">Cadena configurada (camino principal).</param>
+    /// <param name="directa">Conexión directa alternativa; si se omite, se deriva de la principal.</param>
     /// <param name="cadenaCuentas">Base de las cuentas (Identity). Si se omite,
     /// las cuentas comparten el camino vivo junto al dominio.</param>
     public static IServiceCollection AddPersistencia(
@@ -26,12 +26,11 @@ public static class DependencyInjection
         if (string.IsNullOrWhiteSpace(principal))
         {
             throw new InvalidOperationException(
-                "Configure ConnectionStrings:Default con la conexión a Neon; no hay una base local de respaldo.");
+                "Configure ConnectionStrings:Default con la conexión a la base de datos.");
         }
 
-        // La conexión vive en un único contenedor: la elección inicial por el
-        // servicio web y su revalidación en caliente (cambio automático al camino
-        // directo si el primero deja de responder) ocurren aquí, sin reiniciar.
+        // La conexión se elige y se revalida en caliente en ConexionViva,
+        // sin reiniciar el portal.
         servicios.AddSingleton<ConexionViva>(proveedor =>
         {
             var viva = new ConexionViva(
@@ -62,7 +61,7 @@ public static class DependencyInjection
         Func<IServiceProvider, string> caminoActual =
             proveedor => proveedor.GetRequiredService<ConexionViva>().CadenaActual;
 
-       Registrar<MatriculaDbContext>(caminoActual);
+        Registrar<MatriculaDbContext>(caminoActual);
         Registrar<CuentasDbContext>(conexionCuentas is null ? caminoActual : _ => conexionCuentas);
 
         // Emisor SSO (prototipo del login único): comparte la conexión de las
@@ -73,10 +72,11 @@ public static class DependencyInjection
     }
 
     /// <summary>
-    /// Neon entrega las conexiones como URI (postgresql://usuario:clave@host/db?...),
-    /// pero Npgsql sólo entiende formato palabra-clave (Host=...;Database=...).
-    /// La URI se convierte aquí, así pegar la cadena tal como la da Neon funciona.
-    /// Las cadenas que ya vienen en formato palabra-clave pasan intactas.
+    /// Algunos proveedores entregan las conexiones como URI
+    /// (postgresql://usuario:clave@host/db?...), pero Npgsql sólo entiende formato
+    /// palabra-clave (Host=...;Database=...). La URI se convierte aquí para que se
+    /// pueda pegar tal como la entrega el proveedor. Las cadenas que ya vienen en
+    /// formato palabra-clave pasan intactas.
     /// </summary>
     internal static string NormalizarConexion(string conexion)
     {

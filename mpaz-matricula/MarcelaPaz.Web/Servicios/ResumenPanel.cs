@@ -15,8 +15,4 @@ public static class ResumenPanel
 
     public static bool EsCerrada(string? estado) =>
         estado is not null && Cerrados.Contains(estado, StringComparer.Ordinal);
-
-    /// <summary>Una matrícula anulada no es trabajo del año ni queda por cerrar.</summary>
-    public static bool CuentaEnElTotal(string? estado) =>
-        !string.Equals(estado, Anulada, StringComparison.Ordinal);
 }

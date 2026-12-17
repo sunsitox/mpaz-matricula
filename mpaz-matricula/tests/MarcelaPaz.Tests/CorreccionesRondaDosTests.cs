@@ -165,7 +165,7 @@ public class CorreccionesRondaDosTests
     public void Panel_CerradasMasPorCerrarIgualAlTotal()
     {
         var estados = new[] { "BORRADOR", "FICHA_GENERADA", "FIRMADA", "CONFIRMADA", "ANULADA" };
-        var delAnio = estados.Where(ResumenPanel.CuentaEnElTotal).ToList();
+        var delAnio = estados.Where(estado => estado != ResumenPanel.Anulada).ToList();
 
         var cerradas = delAnio.Count(ResumenPanel.EsCerrada);
         var porCerrar = delAnio.Count(estado => !ResumenPanel.EsCerrada(estado));
@@ -176,11 +176,4 @@ public class CorreccionesRondaDosTests
         Assert.Equal(delAnio.Count, cerradas + porCerrar);
     }
 
-    [Fact]
-    public void Panel_LaAnuladaNoCuenta()
-    {
-        Assert.False(ResumenPanel.CuentaEnElTotal("ANULADA"));
-        Assert.True(ResumenPanel.CuentaEnElTotal("BORRADOR"));
-        Assert.True(ResumenPanel.CuentaEnElTotal(null));
-    }
 }

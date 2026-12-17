@@ -614,7 +614,7 @@ html {
   }
 }
 
-/* Paso 7 · confirmación obligatoria antes de enviar a revisión */
+/* Paso 8 · confirmación obligatoria para cerrar la ficha */
 .wizard__confirmacion {
   display: flex;
   align-items: flex-start;

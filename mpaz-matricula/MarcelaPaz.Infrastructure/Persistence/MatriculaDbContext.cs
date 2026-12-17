@@ -8,9 +8,7 @@ namespace MarcelaPaz.Infrastructure.Persistence;
 /// <summary>
 /// Contexto único del portal.
 ///
-/// Todo el portal vive en el esquema <see cref="Esquema"/>: las tablas del DDL
-/// institucional y las de identidad (contraseñas en hash). Así esta base puede
-/// convivir con otras bases del colegio sin mezclar nombres de tablas.
+/// El dominio y las cuentas (Identity) viven en el esquema <see cref="Esquema"/>.
 /// Las tablas institucionales quedan excluidas de las migraciones: su fuente de
 /// verdad es el script SQL, aquí solo se mapean.
 /// </summary>
@@ -25,8 +23,8 @@ public class MatriculaDbContext : IdentityDbContext<IdentityUser>
     }
 
     /// <summary>
-    /// Permite un contexto derivado con otra cadena de conexión (p. ej. el
-    /// auth central) que reutiliza exactamente este mismo modelo.
+    /// Permite un contexto derivado con otra cadena de conexión (p. ej.
+    /// <see cref="CuentasDbContext"/>) que reutiliza este mismo modelo.
     /// </summary>
     protected MatriculaDbContext(DbContextOptions options)
         : base(options)
@@ -95,8 +93,6 @@ public class MatriculaDbContext : IdentityDbContext<IdentityUser>
     public DbSet<EgresoEstudiante> EgresosEstudiante => Set<EgresoEstudiante>();
 
     public DbSet<ConstanciaEgreso> ConstanciasEgreso => Set<ConstanciaEgreso>();
-
-    public DbSet<FichaMedicaFuncionario> FichasMedicasFuncionario => Set<FichaMedicaFuncionario>();
 
     public DbSet<FichaSaludFuncionario> FichasSaludFuncionario => Set<FichaSaludFuncionario>();
 
@@ -182,7 +178,7 @@ public class MatriculaDbContext : IdentityDbContext<IdentityUser>
             e.Property(x => x.OcurridoEn).HasColumnName("ocurrido_en").HasDefaultValueSql("now()");
         });
 
-        // Registro único de estudiantes: sólo lectura para la ficha.
+        // Registro único de estudiantes: la ficha lo lee y crea estudiantes nuevos.
         builder.Entity<Estudiante>(e =>
         {
             e.ToTable("estudiante", Esquema, t => t.ExcludeFromMigrations());
@@ -517,7 +513,7 @@ public class MatriculaDbContext : IdentityDbContext<IdentityUser>
         });
 
         // MAT-05: prescripción y administración por TENS (pasos/15).
-        // Solo lectura + inserción desde el portal; el trigger valida el ciclo.
+        // El portal crea y valida órdenes; el trigger controla el ciclo.
         builder.Entity<Prescripcion>(e =>
         {
             e.ToTable("prescripcion", Esquema, t => t.ExcludeFromMigrations());
@@ -544,24 +540,6 @@ public class MatriculaDbContext : IdentityDbContext<IdentityUser>
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
             e.Property(x => x.UpdatedAt).HasColumnName("updated_at");
             e.Property(x => x.Version).HasColumnName("version");
-        });
-
-        // Fichas y certificados médicos de funcionarios (pasos/17): sólo UTP.
-        builder.Entity<FichaMedicaFuncionario>(e =>
-        {
-            e.ToTable("ficha_medica_funcionario", Esquema, t => t.ExcludeFromMigrations());
-            e.HasKey(x => x.Id);
-            e.Property(x => x.Id).HasColumnName("id");
-            e.Property(x => x.FuncionarioId).HasColumnName("funcionario_id");
-            e.Property(x => x.Tipo).HasColumnName("tipo").HasMaxLength(80).IsRequired();
-            e.Property(x => x.Descripcion).HasColumnName("descripcion");
-            e.Property(x => x.Emisor).HasColumnName("emisor").HasMaxLength(150);
-            e.Property(x => x.EmitidoEn).HasColumnName("emitido_en");
-            e.Property(x => x.VigenteHasta).HasColumnName("vigente_hasta");
-            e.Property(x => x.ArchivoRuta).HasColumnName("archivo_ruta");
-            e.Property(x => x.ArchivoNombre).HasColumnName("archivo_nombre").HasMaxLength(255);
-            e.Property(x => x.RegistradoPor).HasColumnName("registrado_por");
-            e.Property(x => x.RegistradoEn).HasColumnName("registrado_en").HasDefaultValueSql("now()");
         });
 
         // Ficha de salud del funcionario (pasos/25): sólo UTP y Dirección.
@@ -625,8 +603,6 @@ public class MatriculaDbContext : IdentityDbContext<IdentityUser>
             e.Ignore(x => x.TensNombre);
         });
 
-        // Certificados de alumno regular emitidos (pasos/08): los crea el
-        // portal al emitir; la anulación les quita validez en /Validar.
         // Egreso de 8º básico (pasos/32): una fila por estudiante con el año,
         // la fecha y el funcionario que lo registró.
         builder.Entity<EgresoEstudiante>(e =>
@@ -672,6 +648,8 @@ public class MatriculaDbContext : IdentityDbContext<IdentityUser>
             e.HasIndex(x => x.Folio).IsUnique();
         });
 
+        // Certificados de alumno regular emitidos (pasos/08): los crea el
+        // portal al emitir; la anulación les quita validez en /Validar.
         builder.Entity<CertificadoEmitido>(e =>
         {
             e.ToTable("certificado_emitido", Esquema, t => t.ExcludeFromMigrations());

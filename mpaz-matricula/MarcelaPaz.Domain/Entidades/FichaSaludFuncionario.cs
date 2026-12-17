@@ -5,11 +5,8 @@ namespace MarcelaPaz.Domain.Entidades;
 /// previsión y antecedentes médicos. Es información sensible del personal:
 /// sólo UTP y Dirección la consultan y registran (área SALUD, tabla
 /// <c>ficha_salud_funcionario</c>).
-/// Campos pedidos por el colegio (23-11-2026): nombre, RUN o pasaporte,
-/// teléfono y dirección personal; dos contactos de emergencia con teléfono;
-/// sistema de salud, centro preferente, ambulancia en convenio, seguro
-/// complementario, alergias, enfermedades crónicas, medicamentos frecuentes
-/// y aceptación de transfusión de sangre.
+/// Incluye identificación, contactos de emergencia, previsión y antecedentes
+/// médicos definidos por el colegio.
 /// </summary>
 public class FichaSaludFuncionario
 {

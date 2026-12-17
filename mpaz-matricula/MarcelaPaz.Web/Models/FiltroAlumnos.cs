@@ -2,7 +2,7 @@ namespace MarcelaPaz.Web.Models;
 
 /// <summary>
 /// Filtros activos del listado de alumnos y sus opciones. La matrícula que se
-/// consulta es la del año en curso.
+/// consulta es la del año seleccionado.
 /// </summary>
 public class FiltroAlumnos
 {

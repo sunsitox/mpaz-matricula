@@ -5,9 +5,9 @@ using System.Globalization;
 namespace MarcelaPaz.Web.Models;
 
 /// <summary>
-/// Traduce el borrador del wizard (claves «sección: campo») al contenido que
-/// imprime <see cref="FichaMatriculaPdf"/>. No decide nada del trámite: sólo
-/// ordena lo que el funcionario ya capturó.
+/// Traduce los datos de la ficha (borrador o copia congelada, claves
+/// «sección: campo») al contenido que imprime <see cref="FichaMatriculaPdf"/>.
+/// No decide nada del trámite: sólo ordena lo que el funcionario ya capturó.
 /// </summary>
 public static class FichaImpresion
 {

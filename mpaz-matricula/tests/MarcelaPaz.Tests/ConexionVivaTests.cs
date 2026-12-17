@@ -3,23 +3,23 @@ using MarcelaPaz.Infrastructure.Persistence;
 namespace MarcelaPaz.Tests;
 
 /// <summary>
-/// Conexión en caliente: al arrancar se elige el servicio web y, si deja de
-/// responder, el portal sigue por la conexión directa sin reiniciarse.
+/// Conexión en caliente: al arrancar se elige la conexión principal y, si deja
+/// de responder, el portal sigue por la conexión directa sin reiniciarse.
 /// La comprobación de red se inyecta para no abrir conexiones.
 /// </summary>
 public class ConexionVivaTests
 {
-    private const string Pooler =
-        "Host=ep-demo-pooler.c-9.us-east-2.aws.neon.tech;Port=5432;Database=mpaz;"
-        + "Username=neondb_owner;Password=secreta;Ssl Mode=require";
+    private const string CadenaConPooler =
+        "Host=ep-demo-pooler.ejemplo.test;Port=5432;Database=mpaz;"
+        + "Username=usuario_prueba;Password=secreta;Ssl Mode=require";
 
     private static bool EsDirecta(string cadena) =>
         !cadena.Contains("-pooler", StringComparison.OrdinalIgnoreCase);
 
     [Fact]
-    public void ArrancaPorServicioWeb_SiResponde()
+    public void ArrancaPorPrincipal_SiResponde()
     {
-        using var viva = new ConexionViva(Pooler, probar: _ => true);
+        using var viva = new ConexionViva(CadenaConPooler, probar: _ => true);
 
         Assert.False(viva.EsRespaldo);
         Assert.Contains("-pooler", viva.CadenaActual);
@@ -27,9 +27,9 @@ public class ConexionVivaTests
     }
 
     [Fact]
-    public void ArrancaPorDirecta_SiElServicioWebNoResponde()
+    public void ArrancaPorDirecta_SiLaPrincipalNoResponde()
     {
-        using var viva = new ConexionViva(Pooler, probar: EsDirecta);
+        using var viva = new ConexionViva(CadenaConPooler, probar: EsDirecta);
 
         Assert.True(viva.EsRespaldo);
         Assert.True(EsDirecta(viva.CadenaActual));
@@ -37,17 +37,17 @@ public class ConexionVivaTests
     }
 
     [Fact]
-    public void SiElServicioWebCae_CambiaAlaDirectaSinReiniciar()
+    public void SiLaPrincipalCae_CambiaAlaDirectaSinReiniciar()
     {
-        var servicioWebVivo = true;
+        var principalViva = true;
 
         using var viva = new ConexionViva(
-            Pooler,
-            probar: cadena => EsDirecta(cadena) || servicioWebVivo);
+            CadenaConPooler,
+            probar: cadena => EsDirecta(cadena) || principalViva);
 
         Assert.Contains("-pooler", viva.CadenaActual);
 
-        servicioWebVivo = false;
+        principalViva = false;
         var quedoOperativa = viva.Verificar();
 
         Assert.True(quedoOperativa);
@@ -56,20 +56,20 @@ public class ConexionVivaTests
     }
 
     [Fact]
-    public void SiLaDirectaCae_VuelveAlServicioWeb()
+    public void SiLaDirectaCae_VuelveALaPrincipal()
     {
         var directaViva = true;
-        var servicioWebVivo = false;
+        var principalViva = false;
 
         using var viva = new ConexionViva(
-            Pooler,
-            probar: cadena => EsDirecta(cadena) ? directaViva : servicioWebVivo);
+            CadenaConPooler,
+            probar: cadena => EsDirecta(cadena) ? directaViva : principalViva);
 
-        // Arranca por la directa porque el servicio web todavía no responde.
+        // Arranca por la directa porque la conexión principal todavía no responde.
         Assert.True(viva.EsRespaldo);
 
         directaViva = false;
-        servicioWebVivo = true;
+        principalViva = true;
         var quedoOperativa = viva.Verificar();
 
         Assert.True(quedoOperativa);
@@ -82,7 +82,7 @@ public class ConexionVivaTests
     {
         var todoVivo = true;
 
-        using var viva = new ConexionViva(Pooler, probar: _ => todoVivo);
+        using var viva = new ConexionViva(CadenaConPooler, probar: _ => todoVivo);
         var original = viva.CadenaActual;
         todoVivo = false;
 

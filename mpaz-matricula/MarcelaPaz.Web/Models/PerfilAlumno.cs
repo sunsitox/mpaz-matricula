@@ -3,7 +3,7 @@ namespace MarcelaPaz.Web.Models;
 /// <summary>
 /// Ficha de consulta de un alumno: datos del registro único, historial de
 /// matrículas, apoderados, contactos, retiros autorizados y salud declarada.
-/// Sólo se muestran los vínculos y registros vigentes.
+/// Los bloques sensibles se filtran por permiso.
 /// </summary>
 public class PerfilAlumno
 {

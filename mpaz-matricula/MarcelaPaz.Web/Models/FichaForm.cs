@@ -6,9 +6,8 @@ namespace MarcelaPaz.Web.Models;
 /// <summary>
 /// Campos del asistente de matrícula. Las validaciones de formato y de
 /// obligatoriedad se declaran aquí; las reglas que dependen de varios campos
-/// (por ejemplo, «al menos un bloque de madre o padre») se revisan en el
-/// controlador antes de guardar. Los textos de error son los que ve el
-/// funcionario en pantalla.
+/// (por ejemplo, «al menos un bloque de madre o padre») se revisan en
+/// <see cref="ValidadorFicha"/> antes de guardar.
 /// </summary>
 public class FichaForm
 {
@@ -215,23 +214,23 @@ public class FichaForm
     [StringLength(500, ErrorMessage = "Los apoyos no pueden superar los 500 caracteres.")]
     public string? PieApoyos { get; set; }
 
-    // Autorizaciones del apoderado (Si / No). Se guardan en la tabla autorizacion.
+    // Paso 7 · Autorizaciones del apoderado (Si / No). Se guardan en la tabla autorizacion.
     public string? AutorizaImagen { get; set; }
 
     public string? AutorizaConvivencia { get; set; }
 
     public string? AutorizaPie { get; set; }
 
-    // Paso 7 · motivo de la corrección (MAT-18): obligatorio cuando ya existe
+    // Paso 8 · motivo de la corrección (MAT-18): obligatorio cuando ya existe
     // una ficha vigente y se genera la siguiente versión.
     [StringLength(500, ErrorMessage = "El motivo no puede superar los 500 caracteres.")]
     public string? Motivo_Correccion { get; set; }
 
-    // Paso 7 · la corrección pide firmar de nuevo sólo si el cambio es
+    // Paso 8 · la corrección pide firmar de nuevo sólo si el cambio es
     // importante (por ejemplo, cambio de apoderado).
     public bool Exige_Nueva_Firma { get; set; }
 
-    // Paso 7 · confirmación obligatoria para enviar la ficha a revisión.
+    // Paso 8 · confirmación obligatoria para cerrar la ficha.
     // Se valida en el controlador: un [Range] sobre bool invalidaba todos los pasos.
     public bool Confirmo_Revision { get; set; }
 }

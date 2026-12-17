@@ -7,6 +7,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MarcelaPaz.Web.Controllers;
 
+/// <summary>
+/// Panel de gestión, registro de actividad y enlaces oficiales.
+/// </summary>
 [Authorize]
 public class HomeController : Controller
 {

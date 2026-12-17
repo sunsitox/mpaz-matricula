@@ -13,10 +13,10 @@ namespace MarcelaPaz.Web.Servicios;
 /// <summary>
 /// Lleva el borrador del asistente a las tablas del DDL institucional.
 ///
-/// Se aplica paso a paso, cada vez que se guarda: el formulario no exige campos,
-/// así que sólo se escriben los bloques que traen datos. Cuando falta el RUN del
-/// estudiante o de una persona no hay forma de identificarla en la base y el
-/// servicio devuelve un aviso para que el funcionario sepa qué quedó sin registrar.
+/// Se aplica completo al confirmar en el paso 8: sólo se escriben los bloques
+/// que traen datos. Cuando falta el RUN del estudiante o de una persona no hay
+/// forma de identificarla en la base y el servicio devuelve un aviso para que
+/// el funcionario sepa qué quedó sin registrar.
 /// </summary>
 /// <summary>
 /// Resultado de una escritura de la ficha. <see cref="Guardado"/> distingue
@@ -51,7 +51,7 @@ public class RegistroFicha
 
     /// <summary>
     /// Escribe todos los bloques de la ficha (pasos 1 a 7) en una sola pasada y transacción.
-    /// Se invoca al confirmar en el paso 8 para evitar llamadas remotas a la base en cada paso intermedio.
+    /// Se invoca al confirmar en el paso 8: los pasos intermedios sólo guardan el borrador en TempData.
     /// </summary>
     public async Task<ResultadoGuardado> AplicarTodoAsync(
         IReadOnlyDictionary<string, string> datos,
@@ -70,68 +70,6 @@ public class RegistroFicha
             await Paso5Async(datos, avisos, ct);
             await Paso6Async(datos, avisos, ct);
             await Paso7Async(datos, avisos, ct);
-
-            await _db.SaveChangesAsync(ct);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            // El contexto queda con cambios sin confirmar: se descarta para que
-            // el llamador no confirme media ficha en el siguiente guardado.
-            _db.ChangeTracker.Clear();
-
-            return ResultadoGuardado.Fallido(MensajeConflicto);
-        }
-        catch (DbUpdateException ex)
-        {
-            _db.ChangeTracker.Clear();
-            _logger?.LogError(ex, "Falló el guardado de la ficha en la base de datos: {Detalle}",
-                ex.InnerException?.Message ?? ex.Message);
-
-            return ResultadoGuardado.Fallido(MensajeErrorBase);
-        }
-
-        return ResultadoGuardado.Ok(avisos.Count == 0 ? null : string.Join(" ", avisos));
-    }
-
-    /// <summary>
-    /// Escribe el paso indicado. Devuelve un aviso para mostrar en pantalla, o
-    /// <c>null</c> cuando todo se guardó sin observaciones.
-    /// </summary>
-    public async Task<ResultadoGuardado> AplicarAsync(
-        int paso,
-        IReadOnlyDictionary<string, string> datos,
-        int anio,
-        int? funcionarioId = null,
-        CancellationToken ct = default)
-    {
-        var avisos = new List<string>();
-
-        try
-        {
-            switch (paso)
-            {
-                case 1:
-                    await Paso1Async(datos, anio, funcionarioId, avisos, ct);
-                    break;
-                case 2:
-                    await Paso2Async(datos, anio, avisos, ct);
-                    break;
-                case 3:
-                    await Paso3Async(datos, avisos, ct);
-                    break;
-                case 4:
-                    await Paso4Async(datos, avisos, ct);
-                    break;
-                case 5:
-                    await Paso5Async(datos, avisos, ct);
-                    break;
-                case 6:
-                    await Paso6Async(datos, avisos, ct);
-                    break;
-                case 7:
-                    await Paso7Async(datos, avisos, ct);
-                    break;
-            }
 
             await _db.SaveChangesAsync(ct);
         }
@@ -588,8 +526,8 @@ public class RegistroFicha
 
         antecedente.TieneSituacionMedica = tieneSituacion ?? antecedente.TieneSituacionMedica;
 
-        // La salida al baño tiene su propia columna: antes se escribía dentro de
-        // "necesidades de atención", que perdía su contenido y decía otra cosa.
+        // La salida al baño se guarda en su propia columna, no dentro de
+        // "necesidades de atención".
         antecedente.SaleAlBano = saleAlBano ?? antecedente.SaleAlBano;
 
         var declaradas = new List<SituacionMedica>();
@@ -1251,8 +1189,8 @@ public class RegistroFicha
 
         // MAT-14: cada autorización queda ligada a la ficha en que se firmó. Las
         // que ya estaban ligadas a una versión anterior conservan ese vínculo.
-        // Desde el 12-12-2026 la autorización nace con vencimiento a 30 días, así
-        // que también se enlazan las que siguen vigentes a la fecha.
+        // La autorización nace con vencimiento a 30 días: también se enlazan
+        // las que siguen vigentes a la fecha.
         var hoyEnlace = DateOnly.FromDateTime(DateTime.Today);
         var autorizaciones = await _db.Autorizaciones
             .Where(a => a.EstudianteId == estudiante.Id
@@ -1764,9 +1702,6 @@ public class RegistroFicha
     /// <summary>Deja el RUN sin puntos, como lo guarda la base.</summary>
     private static string? NormalizarRut(string? rut) =>
         string.IsNullOrWhiteSpace(rut) ? null : DocumentoIdentidad.NormalizarParaGuardar(rut);
-
-    /// <summary>Valida el dígito verificador del RUN (módulo 11).</summary>
-    private static bool RutValido(string rut) => RutChileno.EsValido(rut);
 
     private static string SinTildes(string valor)
     {

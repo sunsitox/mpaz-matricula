@@ -15,11 +15,9 @@ using System.Text.Json;
 namespace MarcelaPaz.Web.Controllers;
 
 /// <summary>
-/// Asistente de la ficha de matrícula (mockup 02 · ficha-pasos-apoderado).
-/// Cada paso se guarda en PostgreSQL a través de <see cref="RegistroFicha"/> y el
-/// borrador se conserva en TempData para poder navegar entre pasos. Sin validación
-/// de campos: los bloques definitivos y sus campos obligatorios se definen con
-/// Dirección y Secretaría (Flujo B).
+/// Asistente de la ficha de matrícula. Los pasos 1 a 7 se guardan en el
+/// borrador (TempData) y se validan antes de avanzar; al confirmar el paso 8
+/// se escribe todo en PostgreSQL y se cierra la ficha con folio.
 /// </summary>
 [Authorize]
 public class FichaController : Controller
@@ -217,8 +215,8 @@ public class FichaController : Controller
     }
 
     /// <summary>
-    /// Confirmación intermedia del envío: muestra la rueda y el mensaje antes de
-    /// volver a la ficha del estudiante, que se abre sola unos segundos después.
+    /// Confirmación del guardado: muestra el folio y deja un enlace para
+    /// continuar a la ficha del estudiante.
     /// </summary>
     [HttpGet]
     [Authorize(Policy = "Permiso:GENERAL:LEER")]
@@ -246,15 +244,15 @@ public class FichaController : Controller
     }
 
     /// <summary>
-    /// Guarda los campos del paso: primero en el borrador temporal y luego en las
-    /// tablas del DDL institucional, y avanza al paso siguiente.
+    /// Guarda los campos del paso en el borrador temporal, valida y avanza al
+    /// paso siguiente. En el paso 8 escribe todo en la base y cierra la ficha.
     /// </summary>
     [HttpPost]
     [Authorize(Policy = "Permiso:GENERAL:LEER")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Guardar(int? id, Models.FichaForm form)
     {
-        // SECRETARIA crea (CREAR) e INSPECTORIA edita (EDITAR); DIRECCION/PIE solo leen.
+        // Sólo puede guardar quien tiene GENERAL:CREAR o GENERAL:EDITAR.
         if (!User.HasClaim("permiso", "GENERAL:CREAR") && !User.HasClaim("permiso", "GENERAL:EDITAR"))
         {
             return Forbid();
@@ -655,8 +653,8 @@ public class FichaController : Controller
     }
 
     /// <summary>
-    /// Punto de entrada del flujo: busca al estudiante por RUN antes de abrir la
-    /// ficha, para decidir entre matrícula nueva y renovación (MAT-01 y MAT-02).
+    /// Punto de entrada del flujo: busca al estudiante por RUN o IPE antes de
+    /// abrir la ficha, para decidir entre matrícula nueva y renovación (MAT-01 y MAT-02).
     /// </summary>
     [HttpGet]
     [Authorize(Policy = "Permiso:GENERAL:LEER")]
@@ -1079,8 +1077,8 @@ public class FichaController : Controller
 
     /// <summary>
     /// Ficha imprimible para firma (MAT-08): folio, año, versión y bloques de
-    /// firma. Se arma con el borrador actual directamente en memoria sin consultas
-    /// remotas, para una respuesta inmediata en la vista previa del paso 8.
+    /// firma. Se arma con el borrador actual directamente en memoria, para una
+    /// respuesta inmediata en la vista previa del paso 8.
     /// Sin <paramref name="descargar"/> se muestra en el navegador; con él se
     /// descarga como archivo.
     /// </summary>
@@ -1409,16 +1407,6 @@ public class FichaController : Controller
     private int? FuncionarioId() =>
         int.TryParse(User.FindFirstValue("funcionario_id"), out var id) ? id : null;
 
-    /// <summary>Ficha vigente del estudiante identificado en el borrador.</summary>
-    private async Task<FichaVersion?> FichaVigenteDesdeBorradorAsync(
-        IReadOnlyDictionary<string, string> datos,
-        int anio)
-    {
-        var estudiante = await EstudianteDelBorradorAsync(datos);
-
-        return estudiante is null ? null : await _registro.FichaVigenteAsync(estudiante.Id, anio);
-    }
-
     /// <summary>Año con que se generó una ficha, tomado de su matrícula.</summary>
     private async Task<int?> AnioDeFichaAsync(FichaVersion ficha) =>
         await _db.Matriculas
@@ -1434,26 +1422,6 @@ public class FichaController : Controller
             "No hay un año escolar con matrícula activa. Secretaría o Dirección debe definirlo en Configuración → Año escolar.";
 
         return RedirectToAction("Index", "Home");
-    }
-
-    /// <summary>Busca al estudiante por RUN o por IPE, según el tipo del borrador.</summary>
-    private async Task<Estudiante?> EstudianteDelBorradorAsync(IReadOnlyDictionary<string, string> datos)
-    {
-        var documento = datos.GetValueOrDefault("cédula de identidad");
-
-        if (string.IsNullOrWhiteSpace(documento))
-        {
-            return null;
-        }
-
-        var tipo = datos.GetValueOrDefault("tipo identificador") ?? "RUN";
-        var normalizado = tipo == "RUN"
-            ? RutChileno.Limpiar(documento)
-            : documento.Trim().ToUpperInvariant();
-
-        return await _db.Estudiantes
-            .AsNoTracking()
-            .FirstOrDefaultAsync(e => e.Identificador == normalizado);
     }
 
     /// <summary>Guarda el documento respetando el IPE: sólo el RUN se normaliza.</summary>
@@ -1493,8 +1461,8 @@ public class FichaController : Controller
     {
         if (string.IsNullOrWhiteSpace(valor))
         {
-            // Un campo vaciado se quita del borrador. Antes se conservaba el
-            // valor anterior y el dato borrado en pantalla volvía a aparecer.
+            // Un campo vaciado se quita del borrador para que no reaparezca
+            // el valor anterior.
             datos.Remove(clave);
             return;
         }
@@ -1751,8 +1719,8 @@ public class FichaController : Controller
             .OrderBy(s => s.Id)
             .ToListAsync();
 
-        // Desde el 12-12-2026 la autorización nace con vencimiento a 30 días:
-        // «vigente» ya no se reconoce por la fecha nula, sino por la fecha.
+        // Se listan las autorizaciones sin vencimiento o con vencimiento
+        // desde hoy.
         var hoyAutorizaciones = DateOnly.FromDateTime(DateTime.Today);
         var autorizaciones = await _db.Autorizaciones
             .AsNoTracking()

@@ -64,9 +64,8 @@ public class AuditoriaAcceso : IAuditoriaAcceso
 
         try
         {
-            // Contexto propio en su propia conexión: antes se reutilizaba el de
-            // la operación y este SaveChanges confirmaba, de paso, los cambios
-            // pendientes del guardado en curso (fuera de su transacción).
+            // Contexto propio en su propia conexión: reutilizar el de la
+            // operación confirmaría cambios pendientes fuera de su transacción.
             using var alcance = _alcances.CreateScope();
             var db = alcance.ServiceProvider.GetRequiredService<MatriculaDbContext>();
 

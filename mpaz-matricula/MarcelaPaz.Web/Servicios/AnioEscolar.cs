@@ -67,10 +67,8 @@ public sealed class AnioEscolar
                 _cache.Set(ClaveApertura, true, VigenciaCache);
             }
 
-            // Año vigente: manda el que se activó a mano y la apertura por
-            // fecha sólo decide cuando no hay ninguno marcado. Antes se tomaba
-            // el mayor entre ambos y un año posterior con apertura ya cumplida
-            // impedía volver a uno anterior desde Configuración.
+            // Año vigente: manda el que se activó a mano; la apertura por
+            // fecha sólo decide cuando no hay ninguno marcado.
             var anio = await _db.Database
                 .SqlQueryRaw<int>(SqlVigente)
                 .SingleAsync();

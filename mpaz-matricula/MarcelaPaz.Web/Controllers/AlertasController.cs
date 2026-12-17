@@ -11,9 +11,8 @@ namespace MarcelaPaz.Web.Controllers;
 
 /// <summary>
 /// MAT-17: órdenes médicas y autorizaciones vencidas o por vencer en los
-/// próximos 30 días. El acceso es por área: AUTORIZACIONES:LEER abre las
-/// autorizaciones y MEDICACION:LEER las órdenes médicas. Un rol sin ninguna de
-/// las dos no entra y el intento queda registrado (MAT-12, MAT-13).
+/// próximos 30 días. El acceso exige AUTORIZACIONES:LEER o MEDICACION:LEER y
+/// no estar restringido por rol; el intento denegado queda registrado.
 /// </summary>
 [Authorize]
 public class AlertasController : Controller

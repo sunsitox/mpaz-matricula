@@ -2,8 +2,7 @@ namespace MarcelaPaz.Domain.Entidades;
 
 /// <summary>
 /// Registro único de estudiantes del DDL institucional (tabla <c>public.estudiante</c>).
-/// Solo se mapea lo que la ficha necesita leer para decidir entre matrícula nueva
-/// y renovación.
+/// Solo se mapea lo que la ficha necesita para identificar y registrar al estudiante.
 /// </summary>
 public class Estudiante
 {

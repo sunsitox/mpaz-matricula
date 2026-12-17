@@ -69,7 +69,7 @@ public class TensController : Controller
         }
 
         // Una sola consulta: estudiantes del año con sus marcas de triage
-        // resueltas con EXISTS en la base (antes eran cinco viajes separados).
+        // resueltas con EXISTS en la base.
         var delAnio = await (
                 from m in _db.Matriculas.AsNoTracking()
                 join e in _db.Estudiantes.AsNoTracking() on m.EstudianteId equals e.Id

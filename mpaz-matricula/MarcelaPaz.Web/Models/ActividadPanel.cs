@@ -9,7 +9,5 @@ public class ActividadPanel
     /// <summary>Movimientos a mostrar, del más reciente al más antiguo.</summary>
     public List<PanelInicio.AccesoPanel> Accesos { get; set; } = new();
 
-    public int Limite { get; set; } = 100;
-
     public string? Error { get; set; }
 }

@@ -9,7 +9,7 @@ namespace MarcelaPaz.Tests;
 /// <summary>
 /// Sincronización con el web service externo: con token válido registra
 /// (POST /api/registro/); si el web service falla o está caído, devuelve
-/// falso y rige el respaldo en Neon. La red se inyecta con un manejador
+/// falso y rige la base local del portal. La red se inyecta con un manejador
 /// falso para no llamar al servicio real.
 /// </summary>
 public class RegistroWebServiceTests

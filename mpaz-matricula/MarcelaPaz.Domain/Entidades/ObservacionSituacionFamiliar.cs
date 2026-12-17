@@ -4,8 +4,7 @@ namespace MarcelaPaz.Domain.Entidades;
 /// Observación de situación familiar del estudiante (tabla
 /// <c>observacion_situacion_familiar</c>, pasos/21). Área propia
 /// <c>SITUACION_FAMILIAR</c>: solo UTP y Convivencia la registran;
-/// Dirección la lee. No es salud ni judicial, y no lleva adjuntos en
-/// esta versión.
+/// Dirección la lee. No es salud ni judicial y no lleva adjuntos.
 /// </summary>
 public class ObservacionSituacionFamiliar
 {

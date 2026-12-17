@@ -57,7 +57,7 @@ public class RetiroPorNombreTests
             ["retiro autorizado 02: vínculo"] = "Transportista",
         };
 
-        var resultado = await registro.AplicarAsync(5, datos, 2027);
+        var resultado = await registro.AplicarTodoAsync(datos, 2027);
 
         Assert.True(resultado.Guardado);
 

@@ -15,10 +15,7 @@ public class AntecedenteSalud
     /// <summary>Necesidades de atención declaradas en la ficha.</summary>
     public string? NecesidadesAtencion { get; set; }
 
-    /// <summary>
-    /// ¿Requiere salir al baño durante la jornada? Tiene columna propia desde
-    /// el paso 16: antes se guardaba dentro de <see cref="NecesidadesAtencion"/>.
-    /// </summary>
+    /// <summary>¿Requiere salir al baño durante la jornada?</summary>
     public bool? SaleAlBano { get; set; }
 
     /// <summary>Persona a quien avisar ante una urgencia sanitaria.</summary>

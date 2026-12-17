@@ -13,11 +13,12 @@ namespace MarcelaPaz.Web.Servicios;
 /// Protección de datos (L-07, Ley 19.628 art. 23; Ley 21.719 art. 14 quinquies):
 /// por defecto NO se envía la contraseña (<c>WebService:EnviarContrasena=false</c>).
 /// Con el valor por defecto el método no llama al servicio externo y devuelve
-/// <c>false</c>; el funcionario queda sólo en Neon. Enviar la contraseña exige
-/// una decisión escrita del sostenedor y <c>WebService:EnviarContrasena=true</c>.
+/// <c>false</c>; el funcionario queda sólo en la base local del portal. Enviar la
+/// contraseña exige una decisión escrita del sostenedor y
+/// <c>WebService:EnviarContrasena=true</c>.
 ///
 /// Si el web service está caído o responde error, el método devuelve <c>false</c>
-/// y el funcionario ya quedó cargado en Neon: la base del portal es el respaldo.
+/// y el funcionario ya quedó cargado en la base local del portal, que es el respaldo.
 /// </summary>
 public sealed class RegistroWebService
 {
@@ -46,7 +47,7 @@ public sealed class RegistroWebService
     /// <summary>
     /// Registra el funcionario en el web service. Devuelve <c>true</c> si el
     /// web service aceptó el registro; <c>false</c> si está caído, no está
-    /// configurado o rechazó la petición (en ese caso rige el respaldo Neon).
+    /// configurado o rechazó la petición (en ese caso rige la base local del portal).
     /// </summary>
     public async Task<bool> RegistrarAsync(
         string nombre,
@@ -57,7 +58,7 @@ public sealed class RegistroWebService
         if (!Configurado)
         {
             _log.LogWarning(
-                "Web service sin configurar (WebService:BaseUrl/Token); el funcionario {Correo} quedó en Neon.",
+                "Web service sin configurar (WebService:BaseUrl/Token); el funcionario {Correo} quedó en la base local del portal.",
                 correo);
             return false;
         }
@@ -65,7 +66,7 @@ public sealed class RegistroWebService
         if (!_enviarContrasena)
         {
             _log.LogWarning(
-                "Sincronización externa desactivada por protección de datos (WebService:EnviarContrasena=false); el funcionario {Correo} queda sólo en Neon. Activarla exige decisión escrita del sostenedor.",
+                "Sincronización externa desactivada por protección de datos (WebService:EnviarContrasena=false); el funcionario {Correo} queda sólo en la base local del portal. Activarla exige decisión escrita del sostenedor.",
                 correo);
             return false;
         }
@@ -90,7 +91,7 @@ public sealed class RegistroWebService
 
             var detalle = await respuesta.Content.ReadAsStringAsync(ct);
             _log.LogWarning(
-                "El web service respondió {Codigo} al registrar {Correo}: {Detalle}. Queda en Neon.",
+                "El web service respondió {Codigo} al registrar {Correo}: {Detalle}. Queda en la base local del portal.",
                 (int)respuesta.StatusCode, correo, detalle);
             return false;
         }
@@ -98,7 +99,7 @@ public sealed class RegistroWebService
         {
             _log.LogWarning(
                 ex,
-                "Web service no disponible al registrar {Correo}; el funcionario quedó en Neon.",
+                "Web service no disponible al registrar {Correo}; el funcionario quedó en la base local del portal.",
                 correo);
             return false;
         }

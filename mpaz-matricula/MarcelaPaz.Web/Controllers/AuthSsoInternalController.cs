@@ -6,6 +6,10 @@ using System.Text;
 
 namespace MarcelaPaz.Web.Controllers;
 
+/// <summary>
+/// Valida credenciales de funcionarios para el servicio SSO interno y emite un
+/// token de corta duración.
+/// </summary>
 [ApiController]
 [AllowAnonymous]
 [IgnoreAntiforgeryToken]

@@ -3,19 +3,19 @@ using MarcelaPaz.Infrastructure.Persistence;
 namespace MarcelaPaz.Tests;
 
 /// <summary>
-/// La conexión tiene dos caminos: el servicio web primero y la conexión directa
-/// a Neon como respaldo. La comprobación se inyecta para no abrir conexiones.
+/// La conexión tiene dos caminos: la cadena configurada primero y la conexión
+/// directa como alternativa. La comprobación se inyecta para no abrir conexiones.
 /// </summary>
 public class ConexionBaseDatosTests
 {
-    private const string Pooler =
-        "Host=ep-demo-pooler.c-9.us-east-2.aws.neon.tech;Port=5432;Database=mpaz;"
-        + "Username=neondb_owner;Password=secreta;Ssl Mode=require";
+    private const string CadenaConPooler =
+        "Host=ep-demo-pooler.ejemplo.test;Port=5432;Database=mpaz;"
+        + "Username=usuario_prueba;Password=secreta;Ssl Mode=require";
 
     [Fact]
-    public void ServicioWebResponde_SeUsaSinRespaldo()
+    public void PrincipalResponde_SeUsaSinRespaldo()
     {
-        var resultado = ConexionBaseDatos.Elegir(Pooler, probar: _ => true);
+        var resultado = ConexionBaseDatos.Elegir(CadenaConPooler, probar: _ => true);
 
         Assert.False(resultado.EsRespaldo);
         Assert.Null(resultado.Aviso);
@@ -23,11 +23,11 @@ public class ConexionBaseDatosTests
     }
 
     [Fact]
-    public void ServicioWebNoResponde_SeUsaLaConexionDirecta()
+    public void PrincipalNoResponde_SeUsaLaConexionDirecta()
     {
         var probadas = new List<string>();
 
-        var resultado = ConexionBaseDatos.Elegir(Pooler, probar: cadena =>
+        var resultado = ConexionBaseDatos.Elegir(CadenaConPooler, probar: cadena =>
         {
             probadas.Add(cadena);
             return !cadena.Contains("-pooler", StringComparison.OrdinalIgnoreCase);
@@ -36,7 +36,7 @@ public class ConexionBaseDatosTests
         Assert.True(resultado.EsRespaldo);
         Assert.Equal(2, probadas.Count);
         Assert.DoesNotContain("-pooler", resultado.Cadena);
-        Assert.Contains("ep-demo.c-9.us-east-2.aws.neon.tech", resultado.Cadena);
+        Assert.Contains("ep-demo.ejemplo.test", resultado.Cadena);
         // El respaldo se deriva de la principal: no se repiten credenciales.
         Assert.Contains("Password=secreta", resultado.Cadena);
     }
@@ -44,7 +44,7 @@ public class ConexionBaseDatosTests
     [Fact]
     public void NingunCaminoResponde_ConservaLaPrincipalYAvisa()
     {
-        var resultado = ConexionBaseDatos.Elegir(Pooler, probar: _ => false);
+        var resultado = ConexionBaseDatos.Elegir(CadenaConPooler, probar: _ => false);
 
         Assert.False(resultado.EsRespaldo);
         Assert.Contains("-pooler", resultado.Cadena);
@@ -55,11 +55,11 @@ public class ConexionBaseDatosTests
     public void ConexionDirectaExplicita_MandaSobreLaDerivada()
     {
         const string directa =
-            "Host=otro-host.neon.tech;Port=5432;Database=mpaz;"
-            + "Username=neondb_owner;Password=secreta;Ssl Mode=require";
+            "Host=otro-host.ejemplo.test;Port=5432;Database=mpaz;"
+            + "Username=usuario_prueba;Password=secreta;Ssl Mode=require";
 
         var resultado = ConexionBaseDatos.Elegir(
-            Pooler,
+            CadenaConPooler,
             directa,
             probar: cadena => cadena.Contains("otro-host", StringComparison.Ordinal));
 

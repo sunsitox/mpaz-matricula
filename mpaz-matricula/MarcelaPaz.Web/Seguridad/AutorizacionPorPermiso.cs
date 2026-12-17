@@ -5,9 +5,9 @@ using Microsoft.Extensions.Options;
 namespace MarcelaPaz.Web.Seguridad;
 
 /// <summary>
-/// Interruptor temporal de seguridad. Con <see cref="ExigirInicioSesion"/> en false
-/// las políticas dejan pasar sin sesión, para revisar la interfaz mientras se
-/// ajustan los estilos. En true vuelve el acceso obligatorio.
+/// Interruptor de acceso sin sesión para desarrollo. Con
+/// <see cref="ExigirInicioSesion"/> en false las políticas dejan pasar;
+/// en producción siempre se exige inicio de sesión.
 /// </summary>
 public sealed class ConfiguracionSeguridad
 {

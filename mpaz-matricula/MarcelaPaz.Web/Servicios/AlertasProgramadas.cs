@@ -50,9 +50,8 @@ public sealed class AlertasProgramadas : BackgroundService
 
             var db = proveedor.GetRequiredService<MatriculaDbContext>();
 
-            // MAT-04: el vencimiento se persiste aquí. Antes lo hacía el GET de la
-            // ficha, que ya no escribe; sin esta revisión una autorización
-            // otorgada se quedaba OTORGADA para siempre en la base.
+            // MAT-04: el vencimiento se persiste aquí; el GET de la ficha no
+            // escribe en la base.
             var registro = proveedor.GetRequiredService<RegistroFicha>();
             var hoy = DateOnly.FromDateTime(DateTime.Today);
             var vencidas = await registro.MarcarVencidasAsync(hoy, ct: ct);

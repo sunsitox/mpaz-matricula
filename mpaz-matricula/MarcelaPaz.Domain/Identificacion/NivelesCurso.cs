@@ -112,11 +112,6 @@ public static class NivelesCurso
             : null;
     }
 
-    /// <summary>
-    /// Posición del curso en el recorrido del colegio, para listar pre-kínder
-    /// antes que 1º básico y no por orden alfabético. Un curso desconocido queda
-    /// al final en vez de intercalarse.
-    /// </summary>
     /// <summary>Último nivel del colegio: 8º básico. Quien lo termina egresa;
     /// no existe un curso superior al que renovar.
     /// </summary>
@@ -132,6 +127,11 @@ public static class NivelesCurso
         return token is "PK" or "K" or "PARV";
     }
 
+    /// <summary>
+    /// Posición del curso en el recorrido del colegio, para listar pre-kínder
+    /// antes que 1º básico y no por orden alfabético. Un curso desconocido queda
+    /// al final en vez de intercalarse.
+    /// </summary>
     public static int Orden(string? curso)
     {
         var nivel = DesdeNombre(curso);

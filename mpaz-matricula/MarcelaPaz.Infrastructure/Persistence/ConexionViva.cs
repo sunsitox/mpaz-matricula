@@ -3,13 +3,10 @@ using Microsoft.Extensions.Logging;
 namespace MarcelaPaz.Infrastructure.Persistence;
 
 /// <summary>
-/// La conexión viva a la base: guarda los dos caminos (servicio web primero y
-/// conexión directa a Neon) y el que está en uso. Cada contexto de base de datos
-/// lee el camino vigente cuando se crea, así que cambiarlo aquí surte efecto en
-/// los pedidos siguientes sin reiniciar el portal.
-/// La revisión periódica (cada 30 segundos) comprueba el camino en uso y, si
-/// deja de responder, pasa en caliente al otro lado; si ambos caen, conserva el
-/// que estaba y lo registra.
+/// Mantiene el camino vigente a la base y lo cambia en caliente si deja de
+/// responder. Cada contexto lee la cadena vigente al crearse.
+/// La revisión periódica corre cada 30 segundos; si ambos caminos caen,
+/// conserva el actual y lo registra.
 /// </summary>
 public sealed class ConexionViva : IDisposable
 {
@@ -30,7 +27,7 @@ public sealed class ConexionViva : IDisposable
         if (string.IsNullOrWhiteSpace(principal))
         {
             throw new InvalidOperationException(
-                "Configure ConnectionStrings:Default con la conexión a Neon; no hay una base local de respaldo.");
+                "Configure ConnectionStrings:Default con la conexión a la base de datos.");
         }
 
         _principal = DependencyInjection.AjustarConexion(DependencyInjection.NormalizarConexion(principal));
@@ -41,7 +38,7 @@ public sealed class ConexionViva : IDisposable
         _registro = registro;
         _probar = probar ?? ConexionBaseDatos.Probar;
 
-        // Elección inicial con la misma lógica que ya existía al arrancar.
+        // Elección inicial al arrancar.
         var elegido = ConexionBaseDatos.Elegir(_principal, _directa, _probar);
         _cadena = elegido.Cadena;
         _esRespaldo = elegido.EsRespaldo;
@@ -52,7 +49,7 @@ public sealed class ConexionViva : IDisposable
     /// <summary>Camino vigente: los contextos lo leen al crearse.</summary>
     public string CadenaActual => Volatile.Read(ref _cadena);
 
-    /// <summary>True si hoy se entra por la conexión directa a Neon.</summary>
+    /// <summary>True si hoy se entra por el camino alternativo (conexión directa).</summary>
     public bool EsRespaldo => Volatile.Read(ref _esRespaldo);
 
     /// <summary>De dónde salió el camino vigente al arrancar (para el registro).</summary>
@@ -109,7 +106,7 @@ public sealed class ConexionViva : IDisposable
 
         _registro?.LogWarning(
             "El camino a la base dejó de responder; se cambió en caliente a {Origen}.",
-            _esRespaldo ? "la conexión directa a Neon" : "el endpoint del servicio web");
+            _esRespaldo ? "la conexión directa" : "la conexión principal");
 
         return true;
     }
