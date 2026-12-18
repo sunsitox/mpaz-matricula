@@ -2,28 +2,27 @@
 
 El portal usa PostgreSQL y EF Core (Npgsql). La cadena de conexión se entrega en
 `Program.cs` a `AddPersistencia(...)`, que vive en `MarcelaPaz.Infrastructure`:
-la capa Web no conoce el proveedor, sólo pasa la cadena. La base de trabajo es
-`mpaz` en Neon, también al ejecutar el portal en el equipo de desarrollo.
+la capa Web no conoce el proveedor, sólo pasa la cadena. Producción usa el
+PostgreSQL 16 local del servidor del colegio (base `mpaz`, esquema
+`mpaz_matricula`); desarrollo usa un clúster PostgreSQL 18 en `127.0.0.1:5433`
+(base `mpaz_matricula`).
 
-## Dos caminos a la misma base
+## Dos caminos a la base
 
-El portal intenta conectarse en este orden:
+El portal elige la cadena al arrancar y la revalida cada 30 segundos:
 
-1. **Servicio web** — la cadena `ConnectionStrings:Default` tal como está
-   configurada (en Neon, el host publicado con `-pooler`).
-2. **Conexión directa a Neon** — el mismo host sin `-pooler`, que acepta las
-   mismas credenciales y se deriva solo de la anterior.
+1. **Conexión principal** — la cadena `ConnectionStrings:Default` tal como está
+   configurada.
+2. **Conexión directa** — `ConnectionStrings:Directa` si está definida; si no,
+   se deriva de la principal quitando `-pooler` del host. Sin `-pooler`, ambas
+   cadenas son iguales y sólo se usa la principal.
 
-La comprobación (`SELECT 1` con espera corta) ocurre una vez al arrancar y
-queda en el registro: `Base de datos: endpoint del servicio web.` o
-`Base de datos: conexión directa a Neon (el servicio web no respondió).` Si
-ninguno responde, se conserva la conexión configurada y el portal muestra su
-aviso al consultar.
-
-Para usar otra conexión directa (otro host, un rol distinto), definir
-`ConnectionStrings:Directa` en user-secrets o en el entorno; si se omite, se
-deriva quitando `-pooler` al host. El código vive en
-`MarcelaPaz.Infrastructure/Persistence/ConexionBaseDatos.cs`.
+La comprobación (`SELECT 1` con espera corta) ocurre al arrancar y en cada
+revisión. Si la principal deja de responder y la directa sí responde, el portal
+cambia en caliente sin reiniciar (`ConexionViva`). Si ninguna responde,
+conserva la cadena actual y deja el aviso en el registro. El código vive en
+`MarcelaPaz.Infrastructure/Persistence/ConexionBaseDatos.cs` y
+`ConexionViva.cs`.
 
 ## Esquema dedicado
 
@@ -48,9 +47,8 @@ triggers y las vistas resuelvan los nombres sin calificar.
 
 | Entorno | Mecanismo | Archivo |
 |---|---|---|
-| Desarrollo (Visual Studio, `dotnet run`) | PostgreSQL local en el puerto 5433, credenciales completas en user-secrets | `mpaz-matricula/MarcelaPaz.Web/appsettings.Development.json` |
-| Servidor | variable de entorno `ConnectionStrings__Default` | no hay archivo: la define el hosting |
-| Base de desarrollo de respaldo | Neon, guardada en user-secrets mientras se hace la medición de M6.2 | `%LOCALAPPDATA%\mpaz-postgres\secrets-antes-de-local.json` |
+| Desarrollo (Visual Studio, `dotnet run`) | user-secrets y `appsettings.Development.json` | `mpaz-matricula/MarcelaPaz.Web/appsettings.Development.json` (sin contraseña) |
+| Servidor | variable de entorno `ConnectionStrings__Default` | `_servidor/privado/entorno.json` en el servidor (permisos 600) |
 
 ASP.NET Core aplica esta precedencia (de menor a mayor):
 
@@ -75,35 +73,20 @@ base `mpaz_matricula`, usuario `mpaz_app`. La contraseña está en
 Host=127.0.0.1;Port=5433;Database=mpaz_matricula;Username=mpaz_app;Password=<clave>;SSL Mode=Disable;Search Path=mpaz_matricula,public
 ```
 
-Esa cadena va en user-secrets como `ConnectionStrings:Default` y
-`ConnectionStrings:Auth`. No se escribe en ningún archivo versionado.
+`appsettings.Development.json` ya trae el host, puerto, base y usuario; la
+contraseña completa la cadena en user-secrets (`ConnectionStrings:Default` y
+`ConnectionStrings:Auth`). No se escribe en ningún archivo versionado.
 
 El clúster no es un servicio de Windows: se arranca con `pg_ctl` (comandos en
 `documentacion/operacion/migracion-base-local-preparacion.md`, sección 8). El esquema se aplica
 con `database/aplicar.sh mpaz_matricula --host 127.0.0.1 --puerto 5433` y el
 esquema del emisor SSO con la migración de `SsoDbContext`.
 
-## Desarrollo con Neon (respaldo)
-
-```json
-"ConnectionStrings": {
-  "Default": "Host=ep-lucky-wildflower-be8llkch-pooler.c-9.us-east-2.aws.neon.tech;Port=5432;Database=mpaz;Username=neondb_owner;Ssl Mode=require;Search Path=mpaz_matricula,public"
-}
-```
-
-La contraseña no está versionada: vive en user-secrets (`dotnet user-secrets set "ConnectionStrings:Default"
-"<cadena>"`) y sobrescribe al archivo. Antes de publicar el repositorio,
-verificar que ningún archivo versionado traiga una clave real.
+## Conexión de Identity y SSO
 
 `ConnectionStrings:Auth`, si está definido en user-secrets o en el entorno,
-debe apuntar a la misma base `mpaz` en Neon: lo usan Identity y OpenIddict.
-Si se omite, ambos utilizan `ConnectionStrings:Default`.
-
-El script `scripts/probar-sso.py` también usa Neon. Antes de ejecutarlo, definir
-`MPAZ_DB_CONEXION` con la URI PostgreSQL de esa misma base, además de las
-variables de prueba indicadas en el script. La consulta de comparación abre
-una conexión de sólo lectura. El portal puede seguir ejecutándose en localhost;
-eso no implica usar PostgreSQL local.
+debe apuntar a la misma base `mpaz`: lo usan Identity y OpenIddict. Si se omite,
+ambos utilizan `ConnectionStrings:Default`.
 
 ## Instalación nueva
 
@@ -157,8 +140,12 @@ pg_restore -d <base-destino> respaldo.dump
 1. Definir la variable de entorno antes de iniciar la aplicación:
 
    ```
-   ConnectionStrings__Default = Host=<host-neon>;Port=5432;Database=mpaz;Username=<rol-aplicacion>;Password=<clave>;SSL Mode=Require;Search Path=mpaz_matricula,public
+   ConnectionStrings__Default = Host=127.0.0.1;Port=5432;Database=mpaz;Username=<rol-aplicacion>;Password=<clave>;SSL Mode=Disable;Search Path=mpaz_matricula,public
    ```
+
+   En el servidor del colegio, la cadena se guarda en
+   `_servidor/privado/entorno.json` (permisos 600) y se carga como variable de
+   entorno del servicio.
 
    El doble guion bajo `__` es la forma de escribir `ConnectionStrings:Default`
    en una variable de entorno.

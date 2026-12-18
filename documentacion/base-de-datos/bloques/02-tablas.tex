@@ -526,7 +526,7 @@ id & integer & sí & \\
 estudiante\_id & integer & sí & \\
 nombre & character varying(150) & sí & \\
 tipo\_identificador & character varying(10) & sí & por omisión \codigo{'RUN'::\allowbreak{}character varying}\\
-identificador & character varying(20) & sí & \\
+identificador & character varying(20) & no & \\
 vinculo & character varying(50) & sí & \\
 vigente\_desde & date & sí & por omisión \codigo{CURRENT\_\allowbreak{}DATE}\\
 vigente\_hasta & date & no & \\
@@ -1389,7 +1389,7 @@ frecuencia & character varying(100) & sí & \\
 horario & character varying(100) & no & \\
 precauciones & text & no & \\
 medico\_nombre & character varying(150) & no & \\
-orden\_documento\_id & integer & no & opcional desde el paso 45\\
+orden\_documento\_id & integer & no & \\
 vigente\_desde & date & sí & \\
 vigente\_hasta & date & sí & \\
 estado & character varying(20) & sí & por omisión \codigo{'PENDIENTE\_\allowbreak{}VALIDACION'::\allowbreak{}character varying}\\

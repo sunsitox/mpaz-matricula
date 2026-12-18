@@ -1,6 +1,6 @@
 # Documentación técnica — Portal de Matrícula MPAZ 2027
 
-**Escuela Básica Escritora Marcela Paz** · Versión 2.1 · 14-12-2026
+**Escuela Básica Escritora Marcela Paz** · Versión 2.2 · 18-12-2026
 
 Este documento describe la arquitectura del portal con el modelo **4+1**
 (escenarios, lógica, procesos, desarrollo y física) y agrega las vistas que el
@@ -25,9 +25,9 @@ presentaciones) y las fuentes sueltas en `diagramas/fuentes/*.mmd`.
 | Tipo | Aplicación web MVC renderizada en servidor (ASP.NET Core 10) |
 | Usuarios | Funcionarios del colegio con 9 roles; el apoderado no tiene cuenta |
 | Módulos | Matrícula, expediente, documentos, salud/PIE, autorizaciones, medicación TENS, certificados, reportes, alertas, funcionarios, configuración |
-| Base de datos | PostgreSQL, un esquema `mpaz_matricula` con 46 tablas, incluidas las de Identity (`AspNet*`) |
+| Base de datos | PostgreSQL 16 en el servidor del colegio, base `mpaz`, esquema `mpaz_matricula` con 46 tablas, incluidas las de Identity (`AspNet*`) |
 | Documentos | PDF generados en el servidor (QuestPDF) con folio y QR |
-| Pruebas | 299 pruebas xUnit y un plan manual con checklist por módulo |
+| Pruebas | 306 pruebas xUnit y un plan manual con checklist por módulo |
 | Despliegue | Servicio systemd detrás de Cloudflare Tunnel; alternativa Docker Compose |
 
 Tres decisiones explican casi todo el diseño:
@@ -167,7 +167,7 @@ flowchart TB
 | `MarcelaPaz.Web` | Controladores, vistas, servicios de aplicación, seguridad, PDF de presentación | SQL directo ni reglas de persistencia |
 | `MarcelaPaz.Domain` | Entidades, enums, identificadores chilenos, validadores puros | Dependencias de EF o ASP.NET |
 | `MarcelaPaz.Infrastructure` | DbContext, Identity, OpenIddict, QuestPDF, elección de conexión | Lógica de pantalla |
-| `MarcelaPaz.Tests` | 299 pruebas xUnit | Código de producción |
+| `MarcelaPaz.Tests` | 306 pruebas xUnit | Código de producción |
 
 **Controladores y su responsabilidad:**
 
@@ -382,7 +382,7 @@ Responde **cómo se organiza el trabajo y qué se puede cambiar sin romper**.
 <!-- diagrama: 07-desarrollo -->
 ```mermaid
 flowchart TB
-    TST["MarcelaPaz.Tests<br/>299 pruebas xUnit"] -.->|"referencia"| WEB
+    TST["MarcelaPaz.Tests<br/>306 pruebas xUnit"] -.->|"referencia"| WEB
     WEB["MarcelaPaz.Web<br/>MVC + Razor"] --> INF["MarcelaPaz.Infrastructure<br/>EF Core, Identity, OpenIddict, PDF"]
     INF --> DOM["MarcelaPaz.Domain<br/>entidades, RUN/IPE/IPA, reglas"]
     INF --> PKG["Paquetes: Npgsql, QuestPDF,<br/>QRCoder, OpenIddict, Serilog"]
@@ -425,18 +425,19 @@ flowchart TB
     subgraph PROD["Producción · matricula.empaz.cl"]
         direction TB
         U["Navegador del funcionario"] --> CF["Cloudflare<br/>DNS + túnel mpaz-web"]
-        CF --> APP["Kestrel 127.0.0.1:5100<br/>systemd: mpaz-matriculas.service"]
-        APP --> KEYS[("DataProtection<br/>/var/lib/mpaz-matriculas/keys")]
-        APP --> DOCS[("Expediente documental<br/>/srv/mpaz-data/documentos")]
-        APP -->|"endpoint del servicio web"| NEON[("Neon<br/>esquema mpaz_matricula")]
-        APP -.->|"conexión directa si el endpoint falla"| NEON
+        CF --> APP["Kestrel 127.0.0.1:5101<br/>systemd de usuario: mpaz-matricula.service"]
+        APP --> KEYS[("DataProtection<br/>_servidor/privado/keys")]
+        APP --> DOCS[("Expediente documental<br/>_servidor/privado/documentos")]
+        APP -->|"conexión principal"| PG[("PostgreSQL 16 local<br/>base mpaz · esquema mpaz_matricula")]
+        APP -.->|"conexión directa si falla"| PG
         APP --> WS["Web service<br/>de funcionarios"]
         APP --> SSO["Clientes SSO<br/>Asistencia, Notas, web"]
     end
 
     subgraph LOC["Desarrollo y pruebas"]
         direction TB
-        DEV["dotnet run<br/>o Docker Compose"] --> PGL[("PostgreSQL 16<br/>base mpaz_pruebas")]
+        DEV["dotnet run<br/>127.0.0.1:5195"] --> PGL[("PostgreSQL 18<br/>127.0.0.1:5433 · mpaz_matricula")]
+        DOCK["Docker Compose<br/>127.0.0.1:5101"] --> PGD[("PostgreSQL 16<br/>contenedor · mpaz_matricula")]
     end
 ```
 
@@ -763,7 +764,7 @@ la ley que va a regir el próximo, y no sólo contra la 19.628.
 | 3 | **Tabla de retención por tipo de dato** (fichas de egresados, licencias del personal) | Sostenedor aprueba |
 | 4 | **Responsable de datos** designado y con canal de contacto | Sostenedor nombra |
 | 5 | **Evaluación de impacto** para salud, PIE y judicial | Responsable de datos |
-| 6 | **Encargados de tratamiento**: contrato o acuerdo de tratamiento con Neon y Cloudflare, y registro de actividades | Coordinación + sostenedor |
+| 6 | **Encargados de tratamiento**: contrato o acuerdo de tratamiento con Cloudflare y, si se usa una base externa, con su proveedor; registro de actividades | Coordinación + sostenedor |
 | 7 | **Notificación de brechas** a la Agencia y a los afectados | Responsable de datos |
 | 8 | **Datos de menores**: constancia de la autorización del apoderado en la ficha | Ya existe la firma; falta el texto legal aprobado |
 
@@ -800,12 +801,12 @@ Cuando el colegio apruebe los puntos 1 a 4, en el portal quedaría:
 ```mermaid
 flowchart TB
     DEV["Cambio en el código"] --> BUILD["dotnet build -c Release"]
-    BUILD --> TEST["dotnet test<br/>299 pruebas"]
+    BUILD -->     TEST["dotnet test<br/>306 pruebas"]
     TEST -->|"falla"| DEV
-    TEST -->|"pasa"| REL["Publicación<br/>deploy/build-release.sh"]
-    REL --> SVC["systemd: reiniciar servicio"]
+    TEST -->|"pasa"| REL["Publicación<br/>_servidor/actualizar.sh"]
+    REL --> SVC["systemd de usuario: reiniciar mpaz-matricula"]
     SVC --> SMOKE["Verificación<br/>login, panel, un módulo"]
-    SMOKE -->|"error"| ROLL["Volver a la release anterior<br/>(symlink current)"]
+    SMOKE -->|"error"| ROLL["Volver a la publicación anterior<br/>(symlink _servidor/actual)"]
     SMOKE -->|"ok"| OK["Portal en producción"]
 ```
 
@@ -821,14 +822,23 @@ los tres archivos de `instalacion/`, que ya incluyen el esquema completo.
 | Base existente sin `EMITIR` en auditoría | `28-accion-emitir-en-registros-acceso.sql` |
 | Alertas de vencimiento | `12`, `13` |
 | Ficha de salud del personal | `25`, `26` |
+| Retiro autorizado por nombre | `46-retiro-por-nombre.sql` |
 
 ### 11.3 Respaldo y restauración
 
-`pg_dump` de la base y `pg_restore` en una base nueva. Se probó en la corrida
-del 26-11-2026: 211 KB, restauración sin errores y conteos idénticos en cinco
-tablas. El expediente documental vive fuera de la base (`Documentos__RutaBase`)
-y se respalda por separado: un respaldo de la base sin esos archivos deja
-requisitos apuntando a documentos inexistentes.
+En el servidor hay dos respaldos diarios en `/srv/mpaz-data/backups/matriculas/`,
+con retención de 14 días: `respaldar-archivos.sh` a las 02:00 (documentos y
+claves) y `respaldar-base.sh` a las 02:30 (base PostgreSQL 16 local,
+`mpaz-base-<fecha>.dump` en formato custom). El script histórico
+`respaldar-neon.sh` ya no se ejecuta: el cron usa `respaldar-base.sh`.
+
+El 18-12-2026 se restauró el último respaldo en la base temporal
+`mpaz_restore_test`: 232 estudiantes, 231 matrículas y 52 disparadores, sin
+errores; después se eliminó la base temporal. También se probó antes en copia
+local el 17-11-2026. El expediente documental vive fuera de la base
+(`Documentos__RutaBase`) y se respalda por separado: un respaldo de la base sin
+esos archivos deja requisitos apuntando a documentos inexistentes. Falta la
+copia externa cifrada: el destino está por definir.
 
 ---
 
@@ -949,7 +959,7 @@ remite a las notas.
   portal le oculta la sección Actividad. UTP y Convivencia no tienen esa fila.
 - **PDF de la ficha:** se arma solo con las secciones que la sesión puede leer.
   Secretaría no tiene `PIE:LEER`, así que su PDF sale sin el bloque PIE aunque
-  el asistente lo pida; el colegio debe decidir si le da lectura de PIE.
+  el asistente lo pida.
 - **Alertas:** TENS, Inspectoría, Convivencia y UTP no ven el apartado, aunque
   tengan el permiso del área.
 - **Medicación:** TENS registra dosis solo con `Medicacion:Habilitada=true`,
@@ -957,17 +967,13 @@ remite a las notas.
 - **Reglas por rol:** las restricciones con asterisco viven en
   `Seguridad/AccesoSecciones.cs` y se aplican junto con la tabla de permisos.
 
-> La matriz de la base del colegio debe cargarse desde los pasos 03, 14, 15,
-> 17, 19, 21, 24, 25, 30, 34, 38, 39, 40 y 41, con respaldo previo de
-> `rol_permiso`. El detalle rol por rol está en `documentacion/proyecto/roles-permisos-actuales.md`.
+El detalle rol por rol está en `documentacion/proyecto/roles-permisos-actuales.md`.
 
 ---
 
-## 11. Estado del sistema al 14-12-2026
+## 11. Estado del sistema al 18-12-2026
 
-Esta sección resume el estado comprobado contra el código y contra la base. Lo
-que sigue pendiente está en
-`documentacion/proyecto/decisiones-pendientes-colegio.md`.
+Esta sección resume el estado comprobado contra el código y contra la base.
 
 ### 11.1 Seguridad y cuentas
 
@@ -977,9 +983,10 @@ que sigue pendiente está en
   palabras («Restableció una contraseña», «Cerró un rol de una cuenta») en la
   columna Detalle.
 - **Auditoría de la configuración.** El paso 44 crea los disparadores de
-  auditoría de `rol`, `rol_permiso` y `anio_escolar`. Sin ese paso, un cambio
-  de permisos no deja rastro. Todavía no está aplicado en Neon; en el servidor
-  del colegio sí.
+  auditoría de `rol`, `rol_permiso` y `anio_escolar` con
+  `fn_auditar_cambio_config()`, que admite las tablas sin columna `id`. Está
+  aplicado en la base del servidor del colegio desde el 17-12-2026, con
+  respaldo previo.
 - **Validación pública del certificado.** `/c/{código}` y
   `/Certificados/Validar` tienen un límite de 30 consultas cada 5 minutos por
   IP. La página muestra iniciales y curso, no el nombre completo del menor.
@@ -987,11 +994,8 @@ que sigue pendiente está en
   (`EmisionCertificado.DiasVigencia`); la tabla no guarda una columna de
   vigencia porque no hace falta. El papel y la validación pública dicen la
   misma fecha.
-- **Segundo factor y doble confirmación de roles.** No están implementados:
-  quedan como decisión del colegio (puntos 1 y 2 del archivo de pendientes).
 - **Texto legal.** La fecha de la Ley 21.719 (15-10-2027) es correcta: la Ley
-  21.855 postergó la vigencia del 01-12-2026. El texto necesita revisión
-  jurídica antes de esa fecha.
+  21.855 postergó la vigencia del 01-12-2026.
 
 ### 11.2 Estados y validación
 
@@ -1014,22 +1018,36 @@ que sigue pendiente está en
   primero por `sso_sujeto`, así que el enlace no se rompe. El esquema
   `mpaz_auth` guarda solo el emisor SSO (cuatro tablas `OpenIddict*`);
   `persona` y `credencial` son diseño y no están creadas.
-- **Conteos.** 46 tablas, 3 vistas, 36 secuencias, 82 llaves foráneas y
-  49 disparadores en `mpaz_matricula` **sin** el paso 44; con el paso 44 son
-  52. Son 13 áreas de permiso y 107 filas en `rol_permiso`.
-- **Paso 44.** Audita `rol`, `rol_permiso` y `anio_escolar`. Está en el
-  repositorio y **no está aplicado** en Neon; en el servidor del colegio sí.
-  El paso 45 sí está aplicado en los dos: el escaneo de la orden es opcional. El documento de
-  base de datos describe el esquema con el paso aplicado, por eso allí la cifra
-  es 52. Los comandos para recontar están en el bloque de base de datos.
+- **Conteos.** El esquema tiene 46 tablas, 3 vistas, 36 secuencias, 82 llaves
+  foráneas y 52 disparadores con los pasos 44 a 46 aplicados. La base del
+  servidor tiene 47 tablas (suma `paso_aplicado`), 52 disparadores y 347
+  comunas: las 346 oficiales más «Nos», que ya existía. Son 13 áreas de permiso
+  y 107 filas en `rol_permiso`.
+- **Pasos 43 a 46.** El paso 43 carga las 346 comunas (la base quedó con 347
+  porque conserva «Nos», ya existente) y el 44 audita `rol`, `rol_permiso` y
+  `anio_escolar`. Ambos se aplicaron en el servidor del colegio el 17-12-2026
+  con respaldo previo; el 45 (escaneo de la orden opcional) y el 46 (retiro
+  autorizado por nombre) ya estaban aplicados. Los comandos para recontar
+  están en el bloque de base de datos.
 - **Folios de ficha sin fila.** El folio se reserva al cerrar el paso 8; si el
   guardado falla, el número queda usado sin documento. Son 12 casos en la base
-  de desarrollo. El colegio debe decidir si lo acepta (punto 9 de pendientes).
+  de desarrollo.
 - **Análisis de documentos.** `documento.estado_analisis` queda en `PENDIENTE`;
   el portal valida la extensión y la firma real del archivo al subirlo.
-- **Región.** La base está en Neon, Ohio (EE. UU.). La ficha tarda 2,86 s por
-  las 19 consultas y el viaje. Acercar la base o juntar consultas son las dos
-  mejoras; la decisión de región es del colegio (punto 4 de pendientes).
+- **Ubicación de la base.** La base de producción está en el servidor del
+  colegio (Chile), con datos en `/srv/mpaz-data/postgresql/16/main` desde el
+  18-12-2026. PostgreSQL y el portal dependen del montaje de `/srv/mpaz-data`
+  (`RequiresMountsFor` y `ExecStartPre=/usr/bin/mountpoint -q`). La medición
+  de 2,86 s de la ficha corresponde a la base anterior en Ohio (EE. UU.); con
+  la base local ya no existe ese viaje.
+- **Credenciales y fuentes.** El 18-12-2026 se rotaron la clave del usuario
+  `mpaz-server` y la de `mpaz_admin` (actualizada en `entorno.json`), y se
+  confirmaron instalados `fontconfig` y `fonts-dejavu-core` (8 fuentes
+  DejaVu). El portal quedó activo y respondió HTTP 302 local y público.
+- **Respaldo.** Respaldo diario local de base y archivos con retención de 14
+  días y restauración probada en el servidor el 18-12-2026. Detalle en la
+  sección 11.3 de Operación. Falta la copia externa cifrada; Cloudflare Access
+  sigue bloqueado por la cuenta del colegio.
 
 ### 11.4 Medicación
 
@@ -1038,7 +1056,6 @@ que sigue pendiente está en
   valida y solo entonces se habilita la dosis. Quien cargó la orden no puede
   validarla.
 - La autorización de paracetamol es un campo de la ficha: no vence, no se
-  revoca y no avisa. Cambiar ese comportamiento exige decisión del colegio
-  (punto 3).
+  revoca y no avisa.
 - El protocolo TENS se aprobó el 10-12-2026 y la medicación está habilitada por
   configuración (`Medicacion:Habilitada=true`).

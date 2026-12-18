@@ -1,12 +1,12 @@
 \section{Base de datos}
 
-Motor PostgreSQL. La base principal es \codigo{mpaz} en Neon (Ohio): el portal
-desplegado escribe ahí. El desarrollo usa un
-clúster PostgreSQL 18 propio en \codigo{127.0.0.1:5433} con base
-\codigo{mpaz\_matricula}, que no toca el servicio del puerto 5432. El servidor
-del colegio tiene PostgreSQL 16 y los pasos 32 a 45 aplicados. El portal usa
-doble camino de conexión (endpoint del servicio web y conexión directa) con
-comprobación \codigo{SELECT 1} al arrancar (\codigo{ConexionBaseDatos.cs}).
+Motor PostgreSQL 16 en el servidor del colegio (base \codigo{mpaz}, en
+\codigo{127.0.0.1:5432}): el portal desplegado escribe ahí. El desarrollo usa
+un clúster PostgreSQL 18 propio en \codigo{127.0.0.1:5433} con base
+\codigo{mpaz\_matricula}, que no toca el servicio del puerto 5432. El portal
+usa dos caminos de conexión (principal y directa) con comprobación
+\codigo{SELECT 1} al arrancar y revalidación en caliente cada 30 segundos
+(\codigo{ConexionBaseDatos.cs} y \codigo{ConexionViva.cs}).
 
 Todos los objetos del portal viven en el esquema \codigo{mpaz\_matricula}
 con \codigo{Search Path=\allowbreak mpaz\_matricula,\allowbreak public}; la extensión
@@ -77,26 +77,26 @@ el aplicador \codigo{database/aplicar.sh} con los pasos numerados de
 \codigo{43} & 346 comunas de Chile en la tabla \codigo{comuna}, para enlazar la comuna del estudiante\\
 \codigo{44} & Auditoría de las tablas de configuración: \codigo{rol}, \codigo{rol\_permiso} y \codigo{anio\_escolar}\\
 \codigo{45} & Órdenes médicas: el escaneo pasa a ser opcional y \codigo{MEDICACION:VALIDAR} pasa de TENS a Dirección\\
+\codigo{46} & Retiro autorizado por nombre: \codigo{identificador} admite nulos\\
 \bottomrule
 \end{longtable}
 \endgroup
 
 \subsection{Revisión del esquema}
 
-El esquema en uso tiene 46 tablas, ninguna sin clave primaria, 82 llaves
-foráneas, 73 reglas de negocio, 36 secuencias, 3 vistas y \textbf{49
-disparadores}. El paso 36 agregó 47 índices a llaves foráneas y el paso 37
-auditó cuatro tablas sensibles (ficha médica del personal, nota de retiro,
-situación familiar y certificado emitido).
+El esquema tiene 46 tablas, ninguna sin clave primaria, 82 llaves foráneas,
+73 reglas de negocio, 36 secuencias, 3 vistas y \textbf{52 disparadores}
+cuando están aplicados los pasos 44 a 46. El paso 36 agregó 47 índices a
+llaves foráneas y el paso 37 auditó cuatro tablas sensibles (ficha médica del
+personal, nota de retiro, situación familiar y certificado emitido).
 
-El paso 44 audita las tres tablas de configuración que faltaban (roles, matriz
-de permisos y año escolar), pero \textbf{todavía no está aplicado en Neon}: la
-consulta de abajo devuelve 49 disparadores y devolverá 52 cuando se aplique con
-respaldo previo. El paso 45 sí está aplicado en Neon y en el servidor del
-colegio desde el 14-12-2026: \codigo{prescripcion.orden\_documento\_id} admite
-nulos y el escaneo de la orden es opcional. El documento de base de
-datos describe el esquema con el paso 44 y por eso allí la cifra es 52 (ver
-Pendientes).
+El paso 44 audita las tres tablas de configuración (roles, matriz de permisos
+y año escolar) con \codigo{fn\_auditar\_cambio\_config}. La base del
+servidor del colegio tiene el mismo esquema: \textbf{52 disparadores} y
+\textbf{347 comunas} (las 346 del país más «Nos», que ya existía), tras
+aplicar los pasos 43 y 44 con respaldo previo. Los pasos 45 (escaneo opcional
+de la orden) y 46 (retiro por nombre) también están aplicados. El documento de
+base de datos describe el mismo esquema.
 
 Para contar los objetos de nuevo:
 
@@ -133,7 +133,10 @@ columnas, restricciones, índices y disparadores— está en
   VENCIDA/\allowbreak REEMPLAZADA.
 \item \textbf{Salud y medicación}: antecedentes, situaciones médicas,
   prescripciones, dosis y libro TENS. El protocolo TENS se aprobó el 10-12-2026 y
-  la medicación queda habilitada por configuración.
+  la medicación queda habilitada por configuración. La tabla
+  \codigo{ficha\_medica\_funcionario} del paso 17 sigue en el esquema, pero el
+  portal ya no la usa: la ficha vigente del personal es
+  \codigo{ficha\_salud\_funcionario} (paso 25).
 \item \textbf{Egreso y constancia}: \codigo{egreso\_estudiante} (un egreso
   vigente por alumno) y \codigo{constancia\_egreso} (folio único, firmante
   y marca de provisional). Ver el bloque de egreso.

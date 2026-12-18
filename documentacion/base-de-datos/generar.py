@@ -326,8 +326,7 @@ def bloque_programacion(funcs, trg, vis, n_secuencias):
 
     lineas.append(r"\subsection{Disparadores}")
     lineas.append("")
-    lineas.append(f"El esquema tiene {len(trg)} disparadores. En Neon son 49 hasta que "
-                  "se aplique el paso 44, que agrega los tres de la configuración.")
+    lineas.append(f"El esquema tiene {len(trg)} disparadores, los mismos que la base del servidor del colegio.")
     lineas.append("")
     lineas.append(r"\begingroup\footnotesize")
     lineas.append(r"\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}p{0.45\textwidth}@{}}")

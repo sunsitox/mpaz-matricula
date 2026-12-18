@@ -42,14 +42,14 @@ directamente. Está definido en
 \codigo{persona} & \textbf{No creada todavía.} El diseño la define como una
   fila por persona, con \codigo{id} UUID igual al \codigo{sub} de los tokens
   (se conserva aunque cambie el correo). El sembrador
-  \codigo{datos-prueba/10-siembra-persona.sql} no se ejecutó en Neon.\\
+  \codigo{datos-prueba/10-siembra-persona.sql} no se ejecutó en la base del servidor.\\
 \codigo{credencial} & \textbf{No creada todavía}, fase 2: mudar aquí los
   hashes de Identity. Hoy las claves viven en
   \codigo{mpaz\_matricula.AspNetUsers}.\\
 \bottomrule
 \end{longtable}
 
-\nota{El catálogo de Neon devuelve solo las cuatro tablas
+\nota{El catálogo de la base del servidor devuelve solo las cuatro tablas
 \codigo{OpenIddict*}: \codigo{persona} y \codigo{credencial} son diseño, no
 base instalada.}
 
@@ -112,8 +112,7 @@ método no llama al servicio y devuelve \codigo{false}. La base por defecto es
 \codigo{WebService:Token} (user-secrets o entorno, nunca en el repo).
 \codigo{Configurado} indica si hay base y token. Si el web service está caído,
 no configurado, desactivado o rechaza, el método devuelve \codigo{false} y el
-funcionario ya quedó cargado en Neon: la base del portal es el respaldo.
-Reactivar el envío exige decisión escrita del sostenedor.
+funcionario ya quedó cargado en la base del portal: la base local es el respaldo.
 
 \subsection{Estructura por módulos y componentes de despliegue}
 

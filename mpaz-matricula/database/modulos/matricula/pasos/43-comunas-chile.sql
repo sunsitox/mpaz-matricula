@@ -203,7 +203,7 @@ INSERT INTO comuna (nombre) VALUES
     ('Nueva Imperial'),
     ('Ñiquén'),
     ('Ñuñoa'),
-    ('O'Higgins'),
+    ('O''Higgins'),
     ('Olivar'),
     ('Ollagüe'),
     ('Olmué'),

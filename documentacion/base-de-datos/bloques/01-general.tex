@@ -16,19 +16,21 @@ está en esta sección.
 \toprule
 \textbf{Ambiente} & \textbf{Qué usa}\\
 \midrule
-Producción & Neon, base \codigo{mpaz} (Ohio). Es la base principal desde el
-  10-12-2026. El portal desplegado en \codigo{matricula.empaz.cl} escribe
-  ahí.\\
+Producción & Servidor del colegio (Ubuntu 24.04): PostgreSQL 16, base
+  \codigo{mpaz}, esquema \codigo{mpaz\_matricula}, en \codigo{127.0.0.1:5432}.
+  El portal publicado en \codigo{matricula.empaz.cl} escribe ahí.\\
 Desarrollo & Clúster PostgreSQL 18 propio en \codigo{127.0.0.1:5433}, base
-  \codigo{mpaz\_matricula}. Se levanta con \codigo{database/aplicar.sh} y no
-  toca el servicio del puerto 5432.\\
-Servidor del colegio & PostgreSQL 16 con base \codigo{mpaz\_matricula}. Tiene
-  aplicados los pasos 32 a 45 del esquema.\\
+  \codigo{mpaz\_matricula}, rol \codigo{mpaz\_app}. Se levanta con
+  \codigo{database/aplicar.sh} y no toca el servicio del puerto 5432.\\
 \bottomrule
 \end{longtable}
 
 La copia versionada de la estructura, sin datos ni claves, está en
 \path{mpaz-matricula/database/esquema-completo/mpaz_matricula-esquema.sql}.
+
+\nota{La tabla \codigo{ficha\_medica\_funcionario} del paso 17 sigue en el
+esquema, pero la aplicación ya no la usa: la ficha vigente del personal es
+\codigo{ficha\_salud\_funcionario}, creada en el paso 25.}
 
 \subsection{Cuánto tiene el esquema}
 
@@ -44,8 +46,11 @@ Disparadores & 52 & \codigo{pg\_trigger}, sin los internos\\
 \bottomrule
 \end{longtable}
 
-Los 52 disparadores incluyen los tres del paso 44. En Neon, sin ese paso, son
-49. Las mismas cifras están en la documentación técnica, con la consulta para
+Los 52 disparadores incluyen los tres del paso 44, ya aplicados en la base del
+servidor del colegio. La base tiene 347 comunas: las 346 oficiales del país
+más «Nos», que ya existía en el registro. El despliegue suma en el servidor la
+tabla \codigo{paso\_aplicado}, por eso allí \codigo{pg\_tables} devuelve 47.
+Las mismas cifras están en la documentación técnica, con la consulta para
 volver a contarlas.
 
 \subsection{Los esquemas de la base}
@@ -77,15 +82,16 @@ Una base nueva se arma en tres partes, en orden, desde
 
 Una base que ya existe se actualiza con los pasos numerados de
 \path{database/modulos/matricula/pasos/}, que aplica
-\codigo{database/aplicar.sh}. El último es el \codigo{44}. Cada paso explica
+\codigo{database/aplicar.sh}. El último es el \codigo{46}. Cada paso explica
 arriba qué cambia y termina con una consulta de verificación.
 
-\nota{Este documento describe el esquema con los pasos \codigo{44} y
-\codigo{45} aplicados. El paso 44 audita \codigo{rol}, \codigo{rol\_permiso}
-y \codigo{anio\_escolar}; en Neon todavía \textbf{no} está aplicado: allí hay
-49 disparadores y aquí se describen 52. La diferencia se cierra cuando se
-aplique el paso con respaldo previo. El paso 45 sí está aplicado en Neon y en
-el servidor del colegio: el escaneo de la orden médica es opcional.}
+\nota{Este documento describe el esquema con los pasos \codigo{44} a
+\codigo{46} aplicados: 52 disparadores. La base del servidor del colegio tiene
+el mismo esquema: 52 disparadores y 347 comunas (las 346 del país más «Nos»),
+tras aplicar los pasos \codigo{43} y \codigo{44} con respaldo previo el
+17-12-2026. El paso 44 usa \codigo{fn\_auditar\_cambio\_config} para las
+tablas sin columna \codigo{id}; el 45 (escaneo opcional de la orden médica) y
+el 46 (retiro autorizado por nombre) también están aplicados.}
 
 \subsection{Convenciones}
 

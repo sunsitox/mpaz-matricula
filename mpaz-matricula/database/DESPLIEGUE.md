@@ -6,8 +6,9 @@ orden numérico, y al final `comun/pasos/02` (Identity). El prefijo indica el
 paso; no hay que decidir cuál va primero. El orden importa: 02 corre último
 porque otros pasos pre-sellan el historial de migraciones de EF.
 
-Con `--neon` se adapta a Neon (sin `CREATE ROLE`: omite 00 y 04 y deja el
-`search_path` por defecto en la base).
+Con `--neon` se adapta a una base Neon (opción histórica; ya no es la base
+principal): sin `CREATE ROLE`, omite 00 y 04 y deja el `search_path` por defecto
+en la base.
 
 | Paso | Archivo | Qué hace | Obligatorio |
 |---|---|---|---|
@@ -53,6 +54,10 @@ Con `--neon` se adapta a Neon (sin `CREATE ROLE`: omite 00 y 04 y deja el
 | 40 | `modulos/matricula/pasos/40-pie-sin-libro-medicacion.sql` | Corrige el paso 39: Equipo PIE no ve el libro de medicación, sólo salud. | Sí |
 | 41 | `modulos/matricula/pasos/41-inspectoria-exportar-egreso.sql` | Inspectoría descarga el CSV de egresados (`EGRESO:EXPORTAR`). | Sí |
 | 42 | `modulos/matricula/pasos/42-correcciones-atencion-tens.sql` | El TENS corrige el motivo y el tratamiento de sus atenciones. La base conserva cada versión. | Sí |
+| 43 | `modulos/matricula/pasos/43-comunas-chile.sql` | Carga las 346 comunas del país. | Sí |
+| 44 | `modulos/matricula/pasos/44-auditoria-configuracion.sql` | Audita `rol`, `rol_permiso` y `anio_escolar`. | Sí |
+| 45 | `modulos/matricula/pasos/45-ordenes-medicas.sql` | Escaneo opcional de la orden médica; `MEDICACION:VALIDAR` pasa de TENS a Dirección. | Sí |
+| 46 | `modulos/matricula/pasos/46-retiro-por-nombre.sql` | `retiro_autorizado.identificador` deja de ser obligatorio. | Sí |
 | 02 | `comun/pasos/02-identidad.sql` | Crea las 7 tablas de ASP.NET Identity y el historial de migraciones en `mpaz_matricula`. Corre ÚLTIMO. | Sí, salvo que se use el bundle de EF Core |
 
 Los datos de prueba están en `modulos/matricula/datos-prueba/` y **no** se
@@ -71,13 +76,11 @@ consolidadas `instalacion/07-egreso-estudiante.sql`,
 `instalacion/17-correcciones-atencion-tens.sql`. Aplique el paso 42 antes de
 actualizar el portal con la edición del historial de Enfermería.
 
-Estado: los pasos 32 a 41 están aplicados en la base en uso (Neon, 10-12-2026)
-y **no** en el servidor del colegio. Antes de mover la base al servidor hay que
-aplicarlos allá.
-
-El paso 42 está aplicado y verificado en Neon (`mpaz`) y en la base de
-desarrollo (`mpaz_matricula`, puerto 5433). El botón **Editar** en el portal
-del colegio requiere desplegar la actualización.
+Estado: la base en uso es el PostgreSQL 16 local del servidor del colegio
+(`mpaz`, esquema `mpaz_matricula`). El registro `paso_aplicado` llega al paso
+46 y sus efectos están aplicados: 52 disparadores y 347 comunas (las 346 del
+país más «Nos», ya existente). Los pasos 43 y 44 se aplicaron con respaldo
+previo el 17-12-2026.
 
 ### Identity y emisor SSO: dos bundles, no uno
 
@@ -187,10 +190,12 @@ numeración:
 /opt/mpaz-matriculas/releases/<release>/database/aplicar.sh mpaz_matricula ...
 ```
 
-## Neon (una base, un esquema por módulo)
+## Neon (histórico)
 
-Proyecto `mpaz-database`, rama principal. Base única `mpaz`: cada módulo
-vive en su esquema y los JOIN entre módulos funcionan directo.
+Neon ya no es la base principal ni la usa la aplicación. Se conserva esta nota
+para consultar la copia anterior: proyecto `mpaz-database`, rama principal, base
+única `mpaz`; cada módulo vivía en su esquema y los JOIN entre módulos funcionan
+directo.
 
 | Esquema (en `mpaz`) | Contenido | Cómo se creó |
 |---|---|---|
@@ -210,7 +215,7 @@ SQL y el dueño `neondb_owner` ya tiene todos los derechos sobre sus bases):
 - Las bases antiguas (`mpaz_matricula`, `mpaz_auth`, `mpaz_asistencia`) ya se
   eliminaron tras verificar el portal contra `mpaz`.
 
-Las aplicaciones se conectan con el rol `neondb_owner` con una sola cadena:
+Las aplicaciones se conectaban con el rol `neondb_owner` con una sola cadena:
 `Default` (base `mpaz`); `Auth` apunta a la misma base y existe por si algún
 despliegue separa las cuentas. Las claves van en user-secrets en desarrollo
 (`ConnectionStrings:Default`, `ConnectionStrings:Auth`) y en variables de

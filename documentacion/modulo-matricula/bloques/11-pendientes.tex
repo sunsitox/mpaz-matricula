@@ -1,76 +1,18 @@
 \section{Pendientes}
 
-\subsection{Sin autorización externa}
-
-\begin{itemize}[leftmargin=*,itemsep=0.2em]
-\item Validación final del formulario contra el papel del colegio; los pasos
-  2--5 se comprobaron por HTTP el 23-11-2026.
-\item Ejecutar los casos pendientes del plan manual: hoja 04 (medicación TENS)
-  y TRX-11/12/13.
-\item Cargar alumnos reales con el script
-  \codigo{limpiar-para-carga-manual.sql} (listo, sin ejecutar).
-\item Revisar con un usuario de cada rol que la ficha oculte salud, PIE y
-  judicial a Inspectoría, y que Equipo PIE vea salud sin ver lo judicial,
-  como quedó en los pasos 39 y 40.
-\item Ejecutar los pasos \codigo{43} (346 comunas) y \codigo{44} (auditoría de
-  la configuración) en Neon; en el servidor del colegio ya están aplicados.
-  Hoy la tabla \codigo{comuna} de Neon tiene 6 filas: si se escribe otra
-  comuna, el alumno queda sin comuna y el portal muestra el aviso. Los dos pasos necesitan respaldo
-  previo y los aplica una persona: el asistente no toca la base de producción.
-\end{itemize}
-
 \subsection{Despliegue en el servidor}
 
-El servidor del colegio ya tiene los pasos \codigo{32} a \codigo{45}. Falta
-llevar la migración \codigo{AgregarSso}, la guarda de privilegios y el release
-actual. Respaldos
-programados y copia externa, rotación de credenciales visibles, mover la base
-a \codigo{/srv/mpaz-data} y publicación con dominio propio y Cloudflare
-Access.
+El servidor del colegio tiene PostgreSQL 16 local con datos en
+\codigo{/srv/mpaz-data/postgresql/16/main}, dependencia del montaje en
+PostgreSQL y en el portal, y el portal publicado con el release actual; el
+registro \codigo{paso\_aplicado} llega al paso \codigo{46}. El 18-12-2026 se
+programaron respaldos diarios locales de la base y de los archivos, se probó
+la restauración de la base en el servidor, se rotaron las claves del usuario
+\codigo{mpaz-server} y de \codigo{mpaz\_admin}, y se confirmaron instaladas las
+fuentes DejaVu para los PDF. Neon ya no es la base principal: la aplicación no
+se conecta ahí.
 
-Neon es la base principal. El paso al servidor del colegio, con Neon como
-respaldo, está en pausa hasta que el colegio decida cuánto trabajo puede
-perder, quién administra copias y restauración, y qué hace Neon en una
-emergencia.
-
-\subsection{Decisiones del colegio y del equipo}
-
-La lista completa, con la pregunta concreta para el colegio, está en
-\path{DECISIONES-PENDIENTES.md}. Resumen:
-
-\begin{itemize}[leftmargin=*,itemsep=0.2em]
-\item Segundo factor para Administración TI y Dirección, y confirmación por
-  una segunda persona al asignar roles sensibles.
-\item Vencimiento y revocación de la autorización de paracetamol.
-\item Lectura de PIE para Secretaría: sin ella, el PDF de la ficha que firma
-  el apoderado sale sin el bloque PIE que el asistente pide llenar.
-\item Región de la base (hoy Ohio, EE. UU.) y transferencia internacional de
-  datos de menores.
-\item Versión única de PostgreSQL y prueba de restauración.
-\item Firma de conocimiento de la política de retención y designación de quién
-  hace la poda anual; texto exacto de la constancia de egreso en la
-  configuración; matriz final de permisos y su carga en la base del colegio;
-  registro público de apoderados; revisión jurídica del texto legal;
-  formato ministerial y quién lo sube; identificador común con Asistencia
-  (MAT-15); enlace desde la página del colegio; consumo del SSO por otros
-  módulos.
-\end{itemize}
-
-\subsection{Decisiones técnicas abiertas}
-
-Índices duplicados (4 pares), la tabla \codigo{import\_carga\_2026}, 12 folios
-sin ficha y el RUT libre en \codigo{ficha\_salud\_funcionario}. Se mantienen
-sin tocar porque cada uno puede rechazar datos que hoy se aceptan o cambiar
-la carga.
-
-\codigo{import\_carga\_2026} \textbf{sí está dentro del esquema}: vive en
-\codigo{mpaz\_matricula}, guarda RUT, direcciones y situación médica de la
-carga 2026 y no tiene auditoría. En Neon está \textbf{vacía} (cero filas). La
-pregunta es cuándo borrarla o protegerla después de la carga
-(\path{DECISIONES-PENDIENTES.md}, punto 11).
-
-Los 12 folios sin ficha salieron de la base de desarrollo: el folio se reserva
-al abrir el paso 8 y, si la ficha no se cierra, queda usado. En Neon no hay
-folios ni fichas. La decisión de reservar el folio solo al guardar está en
-\path{DECISIONES-PENDIENTES.md}, punto 9.
-
+Quedan dos tareas externas: definir el destino y activar la copia externa
+cifrada del respaldo, y cerrar la publicación con Cloudflare Access, que sigue
+bloqueado porque la cuenta de Cloudflare es del colegio y Access no está
+habilitado en la integración disponible.

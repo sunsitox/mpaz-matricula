@@ -213,7 +213,7 @@ Mensaje sugerido para pedirla:
 - [ ] Crear Access y el hostname `matricula.empaz.cl`.
 - [ ] Instalar el túnel `mpaz-web` con la unidad propia.
 - [ ] Cambiar `AllowedHosts` a `matricula.empaz.cl`.
-- [ ] Instalar `fontconfig` y `fonts-dejavu-core` para los PDF.
+- [x] Instalar `fontconfig` y `fonts-dejavu-core` para los PDF. (Completado 16-12-2026; verificado el 18-12-2026.)
 - [ ] Probar el login real con un usuario mock.
 - [ ] Retirar el Quick Tunnel temporal y rotar las claves de prueba.
 - [ ] **En espera:** invitación del responsable a su cuenta de Cloudflare (*Members → Invite*).

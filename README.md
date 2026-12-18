@@ -23,8 +23,9 @@ digita.
 
 ## Qué incluye
 
-- **Ficha de matrícula en 8 pasos**, con guardado por paso, validación de RUN,
-  IPE e IPA, renovación anual y corrección con motivo y versión nueva.
+- **Ficha de matrícula en 8 pasos**, con borrador por paso y guardado en la base
+  al confirmar el paso 8, validación de RUN, IPE e IPA, renovación anual y
+  corrección con motivo y versión nueva.
 - **Expediente del alumno**: documentos, autorizaciones, retiros, salud, PIE y
   situación familiar, por pestañas según el rol.
 - **Certificados** con folio, vigencia de 30 días y validación pública.
@@ -42,10 +43,11 @@ digita.
 | Dominio | `MarcelaPaz.Domain` | Entidades, enums, validación de RUN/IPE/IPA y reglas de negocio |
 | Infraestructura | `MarcelaPaz.Infrastructure` | EF Core, Identity, OpenIddict, generación de PDF y QR |
 | Presentación | `MarcelaPaz.Web` | Controladores MVC, vistas Razor y servicios de aplicación |
-| Pruebas | `MarcelaPaz.Tests` | 299 pruebas xUnit |
+| Pruebas | `MarcelaPaz.Tests` | 306 pruebas xUnit |
 
 - **Framework:** ASP.NET Core MVC sobre .NET 10, renderizado en el servidor.
-- **Base de datos:** PostgreSQL, esquema `mpaz_matricula` con 46 tablas.
+- **Base de datos:** PostgreSQL 16 local en el servidor del colegio; esquema
+  `mpaz_matricula` con 46 tablas.
 - **Documentos:** PDF con QuestPDF y QR con QRCoder.
 - **Despliegue:** servicio `systemd` detrás de un túnel de Cloudflare, con
   Docker Compose como alternativa.
@@ -61,7 +63,7 @@ mpaz-matricula/
   MarcelaPaz.Domain/          entidades y reglas
   MarcelaPaz.Infrastructure/  datos, Identity, PDF
   MarcelaPaz.Web/             portal
-  tests/MarcelaPaz.Tests/     299 pruebas xUnit
+  tests/MarcelaPaz.Tests/     306 pruebas xUnit
   database/                   scripts SQL por paso e instalación completa
   docker/                     empaquetado con Docker Compose
   deploy/                     servicio systemd y script de release
@@ -106,8 +108,9 @@ El portal queda en `http://127.0.0.1:5101`. Detalle en
 ## Despliegue
 
 El portal se publica en `https://matricula.empaz.cl` con un túnel de Cloudflare
-y el servicio `mpaz-matriculas.service`. El release es inmutable: cada versión
-queda en su carpeta y `current` apunta a la vigente. Los runbooks están en
+y el servicio systemd `mpaz-matricula.service`. El release es inmutable: cada
+versión queda en `_servidor/publicaciones/` y el enlace `_servidor/actual`
+apunta a la vigente. Los runbooks están en
 [`documentacion/operacion/`](documentacion/operacion/).
 
 ## Datos personales
@@ -119,7 +122,11 @@ reales de alumnos.
 
 ## Estado
 
-El sistema está implementado y publicado. Quedan tareas del colegio: cargar la
-matriz de permisos en su base, programar el respaldo diario con copia externa,
-instalar las fuentes del servidor para los PDF y cerrar la publicación con
-Cloudflare Access.
+El sistema está implementado y publicado. El servidor tiene respaldo diario
+local de la base y de los archivos, con retención de 14 días y restauración
+de la base probada el 18-12-2026; la base de datos vive en
+`/srv/mpaz-data/postgresql/16/main`, las fuentes de los PDF están instaladas y
+las claves del usuario del servidor y de PostgreSQL se rotaron el 18-12-2026.
+Quedan dos tareas: definir el destino de la copia externa cifrada y cerrar la
+publicación con Cloudflare Access, que sigue bloqueado por la cuenta del
+colegio.

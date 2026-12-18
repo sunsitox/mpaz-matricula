@@ -18,8 +18,7 @@ desbloquearla antes y el cambio queda en Actividad.
 
 \textbf{Texto legal del acceso.} La pantalla menciona la Ley 21.719 desde el
 15-10-2027. La fecha es correcta: la Ley 21.855 (publicada el 23-11-2026)
-postergó la entrada en vigencia desde el 01-12-2026. El texto igual necesita
-revisión jurídica antes de esa fecha.
+postergó la entrada en vigencia desde el 01-12-2026.
 
 El interruptor \codigo{Seguridad:ExigirInicioSesion} (propiedad
 \codigo{ModoRevision} en \codigo{AutorizacionPorPermiso}) solo puede apagarse
@@ -71,16 +70,13 @@ con acceso clínico o judicial se otorga sin dejar rastro, pero el aviso es
 visible solo para quien mire Actividad; falta un canal que interrumpa a
 Dirección en el momento.
 
-Dos cosas siguen pendientes y están en \path{DECISIONES-PENDIENTES.md}: el
-segundo factor para Administración TI y Dirección (Identity lo soporta, el
-portal todavía no lo pide) y la confirmación por una segunda persona al
-asignar roles sensibles.
-
 \subsection{Auditoría de la configuración}
 
-Sin el paso 44, un cambio en \codigo{rol\_permiso} no deja rastro. Ese paso
-audita \codigo{rol}, \codigo{rol\_permiso} y \codigo{anio\_escolar}. Quedan
-sin auditar, a propósito: los catálogos que cargan los scripts
+El paso 44 audita \codigo{rol}, \codigo{rol\_permiso} y
+\codigo{anio\_escolar} con \codigo{fn\_auditar\_cambio\_config}, que
+admite las tablas sin columna \codigo{id}. Está aplicado en la base del
+servidor del colegio desde el 17-12-2026, con respaldo previo. Quedan sin
+auditar, a propósito: los catálogos que cargan los scripts
 (\codigo{curso}, \codigo{comuna}), el contador de folios, la tabla derivada
 de alertas, la tabla de la carga 2026 y las tablas de Identity.
 
@@ -101,8 +97,7 @@ desde el egreso o el retiro (R1); la auditoría (\codigo{registros\_acceso} y
 (\codigo{alerta\_revision}, paso 22) se podan a los 12 meses (R8 y R9); la
 constancia académica y los folios emitidos se conservan siempre (R6 y R7). No
 hay borrado automático: la poda se hace a mano, una vez al año, con respaldo
-previo y acta. Falta la firma de conocimiento del sostenedor y la designación
-de quién hace la poda.
+previo y acta.
 
 \subsection{Medidas parciales (estado al 14-12-2026)}
 
@@ -112,11 +107,14 @@ consultas en la validación pública, auditoría de accesos y de la
 configuración, y
 bloqueo de arranque con contraseñas conocidas.
 
-\textbf{Todavía no desplegado ni comprobado:} TLS de extremo a extremo,
-protección de archivos y respaldos, publicación con Cloudflare Access y
-cifrado en reposo de la ficha de salud del personal. El segundo factor y la
-rotación de credenciales también están pendientes (ver el bloque de
+\textbf{Hecho el 18-12-2026:} respaldo diario local de la base y de los
+archivos, restauración de la base probada en el servidor, y rotación de las
+claves del usuario del servidor y de PostgreSQL (ver el bloque de
 despliegue).
+
+\textbf{Todavía no desplegado ni comprobado:} TLS de extremo a extremo,
+protección de archivos y copia externa cifrada (falta definir el destino), y
+publicación con Cloudflare Access, bloqueada por la cuenta del colegio.
 
 \clearpage
 \subsection{Diagrama de defensas}
