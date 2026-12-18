@@ -837,8 +837,9 @@ El 18-12-2026 se restauró el último respaldo en la base temporal
 errores; después se eliminó la base temporal. También se probó antes en copia
 local el 17-11-2026. El expediente documental vive fuera de la base
 (`Documentos__RutaBase`) y se respalda por separado: un respaldo de la base sin
-esos archivos deja requisitos apuntando a documentos inexistentes. Falta la
-copia externa cifrada: el destino está por definir.
+esos archivos deja requisitos apuntando a documentos inexistentes. La copia
+externa cifrada queda pendiente de conversar con el colegio: si el colegio ya
+tiene un mecanismo o no la considera necesaria, no se configura.
 
 ---
 
@@ -1046,8 +1047,8 @@ Esta sección resume el estado comprobado contra el código y contra la base.
   DejaVu). El portal quedó activo y respondió HTTP 302 local y público.
 - **Respaldo.** Respaldo diario local de base y archivos con retención de 14
   días y restauración probada en el servidor el 18-12-2026. Detalle en la
-  sección 11.3 de Operación. Falta la copia externa cifrada; Cloudflare Access
-  sigue bloqueado por la cuenta del colegio.
+  sección 11.3 de Operación. La copia externa cifrada queda pendiente de
+  conversar con el colegio; Cloudflare Access se descartó para esta etapa.
 
 ### 11.4 Medicación
 

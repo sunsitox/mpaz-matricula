@@ -127,6 +127,6 @@ local de la base y de los archivos, con retención de 14 días y restauración
 de la base probada el 18-12-2026; la base de datos vive en
 `/srv/mpaz-data/postgresql/16/main`, las fuentes de los PDF están instaladas y
 las claves del usuario del servidor y de PostgreSQL se rotaron el 18-12-2026.
-Quedan dos tareas: definir el destino de la copia externa cifrada y cerrar la
-publicación con Cloudflare Access, que sigue bloqueado por la cuenta del
-colegio.
+Queda pendiente conversar con el colegio sobre la copia externa cifrada: si
+ya tienen un mecanismo o no la consideran necesaria, no se configura. Cloudflare
+Access se descartó para esta etapa.
