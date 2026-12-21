@@ -336,13 +336,16 @@ app.Use(async (contexto, siguiente) =>
     cabeceras["X-Frame-Options"] = "DENY";
     cabeceras["Referrer-Policy"] = "no-referrer";
     cabeceras["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()";
+    // form-action incluye portal.empaz.cl porque Chrome y Edge también aplican
+    // la directiva al redireccionamiento posterior a un envío de formulario:
+    // «Cerrar sesión» (POST /Cuenta/Salida) redirige al login del portal.
     cabeceras["Content-Security-Policy"] = esDesarrollo
         ? "default-src 'self'; connect-src 'self' http://localhost:* https://localhost:* "
           + "ws://localhost:* wss://localhost:*; img-src 'self' data:; "
           + "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; "
-          + "frame-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';"
+          + "frame-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://portal.empaz.cl;"
         : "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
-          + "script-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';";
+          + "script-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://portal.empaz.cl;";
 
     // El PDF del paso 8 debe poder incrustarse en el propio portal. Se aplica
     // al emitir la respuesta para comprobar la acción resuelta y el tipo real:
