@@ -31,8 +31,10 @@ digita.
 - **Certificados** con folio, vigencia de 30 días y validación pública.
 - **Medicación TENS**: el TENS carga la orden médica, Dirección la valida y sólo
   entonces se registra la dosis.
-- **Egreso de 8.º básico**, reportes, exportaciones CSV, alertas de vencimiento
-  y panel de inicio.
+- **Egreso de 8.º básico** (con corrección, anulación y constancia en una sola
+  ventana), **eliminación de alumnos** con motivo y auditoría (solo Secretaría
+  y Dirección), reportes, exportaciones CSV, alertas de vencimiento y panel de
+  inicio.
 - **Administración**: cuentas, roles, permisos y año escolar.
 - **Auditoría**: acceso y cambios en tablas sólo de inserción.
 
@@ -43,7 +45,7 @@ digita.
 | Dominio | `MarcelaPaz.Domain` | Entidades, enums, validación de RUN/IPE/IPA y reglas de negocio |
 | Infraestructura | `MarcelaPaz.Infrastructure` | EF Core, Identity, OpenIddict, generación de PDF y QR |
 | Presentación | `MarcelaPaz.Web` | Controladores MVC, vistas Razor y servicios de aplicación |
-| Pruebas | `MarcelaPaz.Tests` | 306 pruebas xUnit |
+| Pruebas | `MarcelaPaz.Tests` | 307 pruebas xUnit |
 
 - **Framework:** ASP.NET Core MVC sobre .NET 10, renderizado en el servidor.
 - **Base de datos:** PostgreSQL 16 local en el servidor del colegio; esquema
@@ -63,7 +65,7 @@ mpaz-matricula/
   MarcelaPaz.Domain/          entidades y reglas
   MarcelaPaz.Infrastructure/  datos, Identity, PDF
   MarcelaPaz.Web/             portal
-  tests/MarcelaPaz.Tests/     306 pruebas xUnit
+  tests/MarcelaPaz.Tests/     307 pruebas xUnit
   database/                   scripts SQL por paso e instalación completa
   docker/                     empaquetado con Docker Compose
   deploy/                     servicio systemd y script de release
@@ -122,7 +124,8 @@ reales de alumnos.
 
 ## Estado
 
-El sistema está implementado y publicado. El servidor tiene respaldo diario
+El sistema está implementado y publicado. La última publicación (21-12-2026)
+corresponde al commit `58cc34a`. El servidor tiene respaldo diario
 local de la base y de los archivos, con retención de 14 días y restauración
 de la base probada el 18-12-2026; la base de datos vive en
 `/srv/mpaz-data/postgresql/16/main`, las fuentes de los PDF están instaladas y

@@ -58,6 +58,15 @@ Inspectoría tiene la fila, pero la sección Actividad se le oculta. UTP y
 Convivencia no tienen esa fila. La tabla de permisos no reemplaza esas reglas:
 se aplican las dos cosas.}
 
+\subsection{Eliminar un alumno}
+
+La eliminación completa de un alumno no es una fila de \codigo{rol\_permiso}:
+la pueden hacer solo \textbf{Secretaría} y \textbf{Dirección} (por nombre de
+rol), con motivo obligatorio y confirmación, desde el final de la pestaña
+General de la ficha. Borra en una transacción todas las filas del alumno
+(matrículas, fichas, documentos, salud, PIE, egreso y constancias) y queda
+registrada en auditoría con el motivo.
+
 \subsection{Quién ve el apartado médico y el judicial}
 
 Decisión del colegio del 10-12-2026, aplicada con los pasos 39 y 40:

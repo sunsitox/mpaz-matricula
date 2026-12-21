@@ -51,6 +51,8 @@ La fecha de referencia es **el 31 de diciembre del año de egreso** del estudian
 2. Si más adelante el sostenedor pide borrado automático, se programa aparte y se prueba antes de activarlo.
 3. Los plazos marcados como **supuesto a confirmar** (R2 en el tramo de 15 años, R10 y R12) se usan tal como están hasta que el sostenedor los confirme o los cambie por escrito.
 
+> **Nota (21-12-2026):** el portal agrega la acción manual **Eliminar alumno**, al final de la pestaña General de la ficha. Solo la pueden usar Secretaría y Dirección, con motivo obligatorio, confirmación y registro en auditoría. Borra todas las filas del alumno en una transacción. Sigue siendo una acción manual: no hay borrado automático.
+
 ---
 
 ## 3. Qué queda fuera de toda eliminación

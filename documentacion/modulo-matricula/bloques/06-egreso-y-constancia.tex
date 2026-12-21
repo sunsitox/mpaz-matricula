@@ -3,8 +3,9 @@
 El egreso se registra de dos maneras, y las dos dejan el mismo registro:
 
 \begin{itemize}[leftmargin=*,itemsep=0.2em]
-\item Desde la \textbf{ficha del alumno}, con el botón \textbf{Registrar
-egreso}.
+\item Desde la \textbf{ficha del alumno}: la tarjeta \textbf{Egreso de 8º
+  básico} ocupa el ancho completo al inicio de la pestaña General. Su botón
+  abre una ventana con el resumen, la constancia, la corrección y la anulación.
 \item Desde la \textbf{renovación}: si el alumno terminó 8º básico en un año
   anterior, la renovación no abre el asistente y muestra una pantalla para
   confirmar el egreso o la repetición. La confirmación registra el egreso.
@@ -15,9 +16,15 @@ El registro del egreso no crea un expediente nuevo.
 \subsection{Registro y corrección}
 
 \begin{itemize}[leftmargin=*,itemsep=0.2em]
-\item Botón \textbf{Registrar egreso}, visible solo si el alumno terminó 8º en
-  un año anterior, no tiene egreso vigente y la sesión tiene
-  \codigo{EGRESO:CREAR}. Se rechaza mientras curse 8º.
+\item Botón \textbf{Registrar egreso de 8º básico} en la ficha, visible solo si
+  la última matrícula no anulada es de 8º básico, no hay egreso vigente y la
+  sesión tiene \codigo{EGRESO:CREAR}. Se permite registrar en el año activo
+  (cuando el alumno ya terminó 8º) o en un año anterior; solo se bloquea si
+  la matrícula de 8º es de un año posterior al activo.
+\item Con un egreso vigente, el botón dice \textbf{Gestionar egreso} y abre la
+  misma ventana: año, fecha y responsable del registro; botón
+  \textbf{Constancia de egreso}; panel \textbf{Corregir el año del egreso}; y
+  panel \textbf{Anular el egreso}.
 \item Corrección del año y anulación con motivo obligatorio. La anulación
   conserva la fila como historial.
 \item Repetir 8º anula solo el egreso vigente, con el motivo «El estudiante
@@ -26,7 +33,9 @@ El registro del egreso no crea un expediente nuevo.
   quién y motivo.
 \item Área de permiso \codigo{EGRESO} y auditoría en
   \codigo{egreso\_estudiante} (paso 34). Dirección también registra, corrige y
-  anula, igual que Secretaría e Inspectoría.
+  anula, igual que Secretaría e Inspectoría. La corrección y la anulación
+  exigen \codigo{EGRESO:EDITAR}; la constancia y el historial,
+  \codigo{EGRESO:LEER}.
 \end{itemize}
 
 \subsection{Constancia de egreso}
@@ -34,6 +43,9 @@ El registro del egreso no crea un expediente nuevo.
 La tabla \codigo{constancia\_egreso} (paso 35) guarda folio único
 \codigo{CEG-año-id}, el egreso que la respalda, el firmante y la marca de
 provisional. El PDF ocupa una página y lleva el membrete del establecimiento.
+Con un egreso vigente, la ventana de egreso de la ficha muestra el botón
+\textbf{Constancia de egreso}, y la tarjeta \textbf{Constancias de egreso
+emitidas} lista las constancias para volver a descargarlas.
 
 Mientras falte uno de los dos valores de \codigo{ConstanciaEgreso} en la
 configuración (texto y firma), el PDF sale con la marca «Texto y firma

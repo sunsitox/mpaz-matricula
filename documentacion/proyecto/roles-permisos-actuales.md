@@ -1,8 +1,8 @@
 # Roles y permisos actuales del portal · Matrícula MPAZ
 
-**14-12-2026 (actualizado).** Describe lo que el sistema permite **hoy** con la
-matriz cargada en la base de desarrollo (`mpaz_matricula`, Neon) y escrita en
-el repositorio (`database/modulos/matricula/pasos/`, últimos pasos 38 a 41).
+**21-12-2026 (actualizado).** Describe lo que el sistema permite **hoy** con la
+matriz cargada en la base (`mpaz_matricula`) y escrita en el repositorio
+(`database/modulos/matricula/pasos/`, últimos pasos 38 a 46).
 La versión resumida está en el anexo A de la documentación técnica.
 
 ## 1. Cómo funciona el permiso
@@ -56,6 +56,7 @@ La versión resumida está en el anexo A de la documentación técnica.
 | Cuentas de funcionarios (`/admin/funcionarios`) | `ADMIN:ADMINISTRAR` |
 | Actividad y auditoría (`/Home/Actividad`) | `AUDITORIA:LEER` (Secretaría, Dirección, Inspectoría y Administración TI) |
 | Año escolar (`/Configuracion`, activar año) | roles `SECRETARIA` o `DIRECCION` (por nombre de rol, no por permiso) |
+| Eliminar por completo a un alumno (tarjeta al final de General) | roles `SECRETARIA` o `DIRECCION` (por nombre de rol), con motivo obligatorio; queda en auditoría |
 | Inicio (`/`) | solo estar autenticado; cada indicador aparece si la sesión tiene el área |
 
 ## 3. Matriz vigente
@@ -92,9 +93,9 @@ personal* es por nombre de rol (UTP y Dirección), no por permiso de área.
 
 | Rol | Puede | No puede |
 | --- | --- | --- |
-| **Secretaría / matrícula** | Crear alumnos y matrículas, capturar y editar los pasos de la ficha, subir documentos, revocar autorizaciones, confirmar y anular, exportar matrículas y CSV, ver salud, antecedentes judiciales, **notas de retiro (solo lectura)** y la actividad del sistema | Escribir notas de retiro, validar, validar documentación, ver PIE, situación familiar o medicación, administrar cuentas, ver fichas médicas del personal |
-| **Dirección** | Ver todo el expediente (salud, PIE, judicial, medicación, situación familiar), validar matrícula/autorizaciones/documentación, exportar, ver fichas médicas del personal y **notas de retiro (solo lectura)** | Crear o editar matrículas y notas de retiro; registrar firma; revocar autorizaciones |
-| **Inspectoría** | Ver los datos del estudiante (General, Familia), autorizaciones, documentos, notas de retiro y situación familiar (solo lectura); editar General y Familia; **registrar el egreso de 8º y descargar el CSV de egresados** | Ver PIE, salud, medicación, judicial o la sección Actividad (se le quitaron el 10-12-2026); crear/confirmar matrículas, escribir notas de retiro, validar el resto del expediente, revocar autorizaciones |
+| **Secretaría / matrícula** | Crear alumnos y matrículas, capturar y editar los pasos de la ficha, subir documentos, revocar autorizaciones, confirmar y anular, exportar matrículas y CSV, ver salud, antecedentes judiciales, **notas de retiro (solo lectura)**, la actividad del sistema, **registrar, corregir y anular el egreso de 8º** y **eliminar alumnos con motivo** | Escribir notas de retiro, validar, validar documentación, ver PIE, situación familiar o medicación, administrar cuentas, ver fichas médicas del personal |
+| **Dirección** | Ver todo el expediente (salud, PIE, judicial, medicación, situación familiar), validar matrícula/autorizaciones/documentación, exportar, ver fichas médicas del personal, **notas de retiro (solo lectura)**, **registrar, corregir y anular el egreso de 8º** y **eliminar alumnos con motivo** | Crear o editar matrículas y notas de retiro; registrar firma; revocar autorizaciones |
+| **Inspectoría** | Ver los datos del estudiante (General, Familia), autorizaciones, documentos, notas de retiro y situación familiar (solo lectura); editar General y Familia; **registrar el egreso de 8º y descargar el CSV de egresados** | Ver PIE, salud, medicación, judicial o la sección Actividad (se le quitaron el 10-12-2026); crear/confirmar matrículas, escribir notas de retiro, validar el resto del expediente, revocar autorizaciones, eliminar alumnos |
 | **Equipo PIE** | Ver datos generales, familia, PIE, documentos, **salud** y situación familiar (solo lectura desde el 10-12-2026) | Ver judicial, autorizaciones, retiro o el libro de medicación; cualquier escritura |
 | **UTP** | Ver todo el expediente y exportar, **registrar y editar notas de retiro**, **ver/crear/editar observaciones de situación familiar**, ver fichas médicas del personal | Crear/eliminar matrículas, validar institucionalmente, revocar autorizaciones |
 | **Convivencia Escolar** | Ver datos generales, familia, retiro, autorizaciones, documentos y situación familiar; **registrar y editar notas de retiro y observaciones de situación familiar** | Ver salud, PIE, judicial o medicación; crear matrículas o revocar autorizaciones |
@@ -116,7 +117,15 @@ personal* es por nombre de rol (UTP y Dirección), no por permiso de área.
 5. **Configuración → Año escolar usa nombres de rol**, no permisos.
 5b. **Egreso de 8º** tiene área propia (`EGRESO`, paso 34). Secretaría,
    Dirección e Inspectoría registran, corrigen y anulan; los tres descargan el
-   CSV de egresados (paso 41, pedido del colegio al cerrar la prueba).
+   CSV de egresados (paso 41, pedido del colegio al cerrar la prueba). El
+   egreso se registra en una ventana modal desde la tarjeta «Egreso de 8º
+   básico» (ancho completo, inicio de General) y se permite en el año activo
+   cuando el alumno termina 8º, o en un año anterior.
+5c. **Eliminar alumno** es por nombre de rol (`SECRETARIA` o `DIRECCION`), no
+   por permiso de área. Exige motivo y confirmación, borra en una transacción
+   todas las filas relacionadas (con los disparadores bloqueantes desactivados
+   y reactivados en la misma transacción) y deja una fila en auditoría con el
+   motivo.
 6. **Administración TI no puede ver alumnos**, por diseño.
 7. Matriz aprobada como base, pero evolutiva: seguirá ajustándose por implementaciones aún no aplicadas del todo. En la base del **colegio** aún no está cargada: queda pendiente según `documentacion/proyecto/decisiones-pendientes-colegio.md`.
 8. **Confirmado por el colegio el 26-11-2026:** la matrícula la crea y formaliza

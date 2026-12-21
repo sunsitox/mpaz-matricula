@@ -1,6 +1,6 @@
 # Documentación técnica — Portal de Matrícula MPAZ 2027
 
-**Escuela Básica Escritora Marcela Paz** · Versión 2.2 · 18-12-2026
+**Escuela Básica Escritora Marcela Paz** · Versión 2.3 · 21-12-2026
 
 Este documento describe la arquitectura del portal con el modelo **4+1**
 (escenarios, lógica, procesos, desarrollo y física) y agrega las vistas que el
@@ -27,7 +27,7 @@ presentaciones) y las fuentes sueltas en `diagramas/fuentes/*.mmd`.
 | Módulos | Matrícula, expediente, documentos, salud/PIE, autorizaciones, medicación TENS, certificados, reportes, alertas, funcionarios, configuración |
 | Base de datos | PostgreSQL 16 en el servidor del colegio, base `mpaz`, esquema `mpaz_matricula` con 46 tablas, incluidas las de Identity (`AspNet*`) |
 | Documentos | PDF generados en el servidor (QuestPDF) con folio y QR |
-| Pruebas | 306 pruebas xUnit y un plan manual con checklist por módulo |
+| Pruebas | 307 pruebas xUnit y un plan manual con checklist por módulo |
 | Despliegue | Servicio systemd detrás de Cloudflare Tunnel; alternativa Docker Compose |
 
 Tres decisiones explican casi todo el diseño:
@@ -167,7 +167,7 @@ flowchart TB
 | `MarcelaPaz.Web` | Controladores, vistas, servicios de aplicación, seguridad, PDF de presentación | SQL directo ni reglas de persistencia |
 | `MarcelaPaz.Domain` | Entidades, enums, identificadores chilenos, validadores puros | Dependencias de EF o ASP.NET |
 | `MarcelaPaz.Infrastructure` | DbContext, Identity, OpenIddict, QuestPDF, elección de conexión | Lógica de pantalla |
-| `MarcelaPaz.Tests` | 306 pruebas xUnit | Código de producción |
+| `MarcelaPaz.Tests` | 307 pruebas xUnit | Código de producción |
 
 **Controladores y su responsabilidad:**
 
@@ -382,7 +382,7 @@ Responde **cómo se organiza el trabajo y qué se puede cambiar sin romper**.
 <!-- diagrama: 07-desarrollo -->
 ```mermaid
 flowchart TB
-    TST["MarcelaPaz.Tests<br/>306 pruebas xUnit"] -.->|"referencia"| WEB
+    TST["MarcelaPaz.Tests<br/>307 pruebas xUnit"] -.->|"referencia"| WEB
     WEB["MarcelaPaz.Web<br/>MVC + Razor"] --> INF["MarcelaPaz.Infrastructure<br/>EF Core, Identity, OpenIddict, PDF"]
     INF --> DOM["MarcelaPaz.Domain<br/>entidades, RUN/IPE/IPA, reglas"]
     INF --> PKG["Paquetes: Npgsql, QuestPDF,<br/>QRCoder, OpenIddict, Serilog"]
@@ -801,7 +801,7 @@ Cuando el colegio apruebe los puntos 1 a 4, en el portal quedaría:
 ```mermaid
 flowchart TB
     DEV["Cambio en el código"] --> BUILD["dotnet build -c Release"]
-    BUILD -->     TEST["dotnet test<br/>306 pruebas"]
+    BUILD -->     TEST["dotnet test<br/>307 pruebas"]
     TEST -->|"falla"| DEV
     TEST -->|"pasa"| REL["Publicación<br/>_servidor/actualizar.sh"]
     REL --> SVC["systemd de usuario: reiniciar mpaz-matricula"]
@@ -943,6 +943,7 @@ remite a las notas.
 | Actividad y auditoría | SEC, DIR, TI |
 | Fichas médicas del personal | DIR, UTP (por nombre de rol) |
 | Descarga de la ficha de matrícula | SEC, DIR, INS, UTP, CONV |
+| Eliminar alumno (tarjeta al final de General) | SEC, DIR (por nombre de rol; motivo obligatorio y auditoría) |
 
 ### A.3 Notas
 
@@ -967,12 +968,14 @@ remite a las notas.
   orden vigente validada y autorización otorgada.
 - **Reglas por rol:** las restricciones con asterisco viven en
   `Seguridad/AccesoSecciones.cs` y se aplican junto con la tabla de permisos.
+- **Eliminar alumno:** no es una fila de `rol_permiso`; se autoriza por nombre
+  de rol (`SECRETARIA` o `DIRECCION`), exige motivo y queda en auditoría.
 
 El detalle rol por rol está en `documentacion/proyecto/roles-permisos-actuales.md`.
 
 ---
 
-## 11. Estado del sistema al 18-12-2026
+## 11. Estado del sistema al 21-12-2026
 
 Esta sección resume el estado comprobado contra el código y contra la base.
 
@@ -1007,9 +1010,21 @@ Esta sección resume el estado comprobado contra el código y contra la base.
   `matricula_anual.validada_en` (con `validada_por`). `ficha_version.estado_validacion`
   describe la revisión de esa versión de la ficha. El certificado se emite con
   matrícula firmada, confirmada o con `validada_en` no nulo.
-- **Egreso.** Se registra desde la ficha y también desde la renovación: si el
-  alumno terminó 8º, la renovación muestra la pantalla de confirmación y esa
-  confirmación registra el egreso. Las dos rutas dejan el mismo registro.
+- **Egreso.** La tarjeta «Egreso de 8º básico» ocupa el ancho completo al
+  inicio de la pestaña General de la ficha y su botón abre una sola ventana
+  modal con el resumen (año, fecha y responsable), la constancia, la corrección
+  del año y la anulación. También se registra desde la renovación: si el alumno
+  terminó 8º, la renovación muestra la pantalla de confirmación y esa
+  confirmación registra el egreso. Las dos rutas dejan el mismo registro. Se
+  permite registrar en el año activo cuando el alumno ya terminó 8º, o en un
+  año anterior; solo se bloquea si la matrícula de 8º es posterior al año
+  activo.
+- **Eliminar alumno.** Desde la tarjeta roja al final de la pestaña General,
+  solo Secretaría y Dirección (por nombre de rol), con motivo obligatorio,
+  confirmación y registro en auditoría. Es un borrado completo en una sola
+  transacción (`EliminarEstudiante`): desactiva y reactiva los disparadores
+  bloqueantes dentro de la misma transacción y borra respetando el orden de las
+  llaves foráneas.
 
 ### 11.3 Base de datos
 
@@ -1060,3 +1075,12 @@ Esta sección resume el estado comprobado contra el código y contra la base.
   revoca y no avisa.
 - El protocolo TENS se aprobó el 10-12-2026 y la medicación está habilitada por
   configuración (`Medicacion:Habilitada=true`).
+
+### 11.5 Publicación vigente
+
+- **21-12-2026:** se publicó el commit `58cc34a` (publicación
+  `20261221T174053Z`) con la eliminación de alumnos con motivo, el egreso en
+  una ventana modal y de ancho completo, las tarjetas separadas de la ficha y
+  los enlaces al portal institucional. No hubo pasos SQL pendientes.
+- **Cerrar sesión** redirige a `https://portal.empaz.cl/login`, y la barra
+  superior incluye el enlace **Ir al panel** (`https://portal.empaz.cl/panel`).

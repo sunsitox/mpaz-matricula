@@ -12,7 +12,7 @@ estilo de títulos, que viven en `comun/`.
 
 | Carpeta | Documento | Para qué sirve |
 |---|---|---|
-| `modulo-matricula/` | Documentación técnica (40 páginas) | Cómo está construido el portal: arquitectura, base de datos, roles, flujos, seguridad y pruebas. |
+| `modulo-matricula/` | Documentación técnica (41 páginas) | Cómo está construido el portal: arquitectura, base de datos, roles, flujos, seguridad y pruebas. |
 | `manual-usuarios/` | Manual de uso (32 páginas) | Cómo trabaja cada rol, paso por paso, con capturas. |
 | `base-de-datos/` | Documentación de la base (43 páginas) | Cada tabla, vista y función del esquema `mpaz_matricula`. |
 

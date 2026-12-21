@@ -1,6 +1,6 @@
 flowchart TB
     DEV["Cambio en el código"] --> BUILD["dotnet build -c Release"]
-    BUILD -->     TEST["dotnet test<br/>306 pruebas"]
+    BUILD -->     TEST["dotnet test<br/>307 pruebas"]
     TEST -->|"falla"| DEV
     TEST -->|"pasa"| REL["Publicación<br/>_servidor/actualizar.sh"]
     REL --> SVC["systemd de usuario: reiniciar mpaz-matricula"]
