@@ -205,7 +205,7 @@ public class CuentaController : Controller
     public async Task<IActionResult> Salida()
     {
         await _sesion.SignOutAsync();
-        return RedirectToAction(nameof(Login));
+        return Redirect("https://portal.empaz.cl/login");
     }
 
     [HttpGet]

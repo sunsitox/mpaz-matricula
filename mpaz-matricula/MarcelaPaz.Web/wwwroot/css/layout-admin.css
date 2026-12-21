@@ -1242,3 +1242,181 @@ input[type="file"].acceso__input::-webkit-file-upload-button:hover {
     justify-content: flex-end;
     gap: 0.5rem;
 }
+
+.admin__modal {
+    width: min(720px, 94vw);
+    max-height: 92vh;
+    padding: 0;
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 24px 64px rgb(15 37 55 / 30%);
+    color: inherit;
+}
+
+.admin__modal::backdrop {
+    background: rgb(15 37 55 / 55%);
+}
+
+.admin__modal-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 1.1rem;
+    color: var(--color-primary);
+}
+
+.admin__modal-cerrar {
+    padding: 0 0.4rem;
+    border: none;
+    background: none;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+}
+
+.admin__modal-cuerpo {
+    padding: 1.25rem;
+    overflow: auto;
+}
+
+.admin__modal-acciones {
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+/* Tarjeta de eliminación: se distingue del resto de tarjetas del perfil. */
+.admin__boton--peligro {
+    border-color: var(--color-danger);
+    background: var(--color-surface);
+    color: var(--color-danger);
+}
+
+.admin__boton--peligro:hover {
+    border-color: var(--color-danger);
+    background: var(--color-danger);
+    color: #FFFFFF;
+}
+
+.perfil__tarjeta--peligro {
+    background: var(--color-danger-bg);
+    border-color: #f1c9c9;
+}
+
+.perfil__tarjeta--peligro .admin__titulo-seccion {
+    color: var(--color-danger);
+}
+
+/* Modal de egreso: más aire y dos paneles de acción en paralelo. */
+.admin__modal--ancho {
+    width: min(920px, 94vw);
+}
+
+.admin__modal--ancho .admin__modal-cuerpo {
+    padding: 1.5rem;
+}
+
+.egreso__resumen {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.75rem;
+}
+
+.egreso__tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-bg);
+}
+
+.egreso__etiqueta {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-secondary);
+}
+
+.egreso__valor {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+}
+
+.egreso__nota {
+    margin: 1rem 0 0;
+    padding: 0.7rem 0.9rem;
+    border-radius: 8px;
+    background: var(--color-warning-bg);
+    color: var(--color-warning-text);
+    font-size: 0.88rem;
+}
+
+.egreso__barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+}
+
+.egreso__barra form {
+    margin: 0;
+}
+
+.egreso__edicion {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.egreso__panel {
+    padding: 1.1rem 1.15rem 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-surface);
+}
+
+.egreso__panel > h4 {
+    margin: 0 0 0.9rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.egreso__panel .acceso__campo {
+    margin-bottom: 1rem;
+}
+
+.egreso__panel .acceso__input {
+    height: auto;
+    min-height: 44px;
+    padding-block: 0.5rem;
+}
+
+.egreso__panel .admin__ayuda {
+    margin-bottom: 0.9rem;
+}
+
+.egreso__panel--peligro {
+    border-color: var(--color-danger-bg);
+    background: var(--color-danger-bg);
+}
+
+.egreso__vacio {
+    padding: 0.25rem 0 0.75rem;
+}
+
+.egreso__vacio p {
+    margin: 0 0 0.5rem;
+}

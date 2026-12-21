@@ -91,7 +91,7 @@
     <div role="tablist" aria-label="Secciones de la ficha">
         <button type="button" role="tab" id="pestana-general" class="perfil__pestana"
                 data-ux-pestana="general" aria-selected="true"
-                aria-controls="panel-general-ficha panel-general-datos panel-general-apoderados panel-general-contactos">General</button>
+                aria-controls="panel-general-ficha panel-general-egreso panel-general-datos panel-general-apoderados panel-general-contactos">General</button>
         @if (Model.PuedeVerAutorizaciones)
         {
         <button type="button" role="tab" id="pestana-autorizaciones" class="perfil__pestana"
@@ -538,6 +538,27 @@
 </section>
 }
 
+@if (Model.Egreso is not null)
+{
+<section class="admin__tarjeta" data-ux-grupo="general" role="tabpanel" id="panel-general-egreso"
+         aria-labelledby="pestana-general" tabindex="0">
+    <h2 class="admin__titulo-seccion">Egreso de 8º básico</h2>
+    <p class="admin__ayuda">El alumno está marcado como egresado de 8º básico en @Model.Egreso.Anio.</p>
+    <button type="button" class="admin__boton" data-ux-abrir="modal-egreso">Gestionar egreso</button>
+</section>
+}
+else if (Model.PuedeRegistrarEgreso)
+{
+<section class="admin__tarjeta" data-ux-grupo="general" role="tabpanel" id="panel-general-egreso"
+         aria-labelledby="pestana-general" tabindex="0">
+    <h2 class="admin__titulo-seccion">Egreso de 8º básico</h2>
+    <p class="admin__ayuda">El alumno terminó 8º básico y el egreso aún no está registrado.</p>
+    <button type="button" class="admin__boton admin__boton--primario" data-ux-abrir="modal-egreso">
+        Registrar egreso de 8º básico
+    </button>
+</section>
+}
+
 <div class="perfil__grid" data-ux-grupo="general" role="tabpanel" id="panel-general-datos"
      aria-labelledby="pestana-general" tabindex="0">
     <section class="admin__tarjeta">
@@ -559,92 +580,45 @@
     </section>
 
     <section class="admin__tarjeta">
-        <h2 class="admin__titulo-seccion">Matrículas</h2>
-
-        @if (Model.Egreso is not null)
+        <h2 class="admin__titulo-seccion">Matrículas del estudiante</h2>
+        @if (Model.Matriculas.Count == 0)
         {
-            <h3 class="admin__subtitulo">Egreso de 8º básico</h3>
-            <div class="perfil__dato">
-                <span>Año de egreso</span>
-                <strong>@Model.Egreso.Anio</strong>
-            </div>
-            <div class="perfil__dato">
-                <span>Registrado</span>
-                <strong>@MarcelaPaz.Web.Servicios.HoraChile.AHoraLocal(Model.Egreso.RegistradoEn).ToString("dd-MM-yyyy HH:mm")</strong>
-            </div>
-            <div class="perfil__dato">
-                <span>Registrado por</span>
-                <strong>@(string.IsNullOrWhiteSpace(Model.Egreso.RegistradoPor) ? "—" : Model.Egreso.RegistradoPor)</strong>
-            </div>
-            @if (Model.PuedeEmitirConstancia)
-            {
-                <form method="post" asp-controller="Constancias" asp-action="Emitir" asp-route-id="@Model.Id"
-                      target="_blank" rel="noopener" data-ux-envio="Generando la constancia de egreso…">
-                    <button type="submit" class="admin__boton admin__boton--primario">Constancia de egreso</button>
-                </form>
-            }
-            @if (Model.Egreso.CorregidoEn is DateTimeOffset corregidoEn)
-            {
-                <p class="admin__ayuda">
-                    Año corregido el
-                    @MarcelaPaz.Web.Servicios.HoraChile.AHoraLocal(corregidoEn).ToString("dd-MM-yyyy HH:mm")
-                    @(string.IsNullOrWhiteSpace(Model.Egreso.CorregidoPor) ? "" : $"por {Model.Egreso.CorregidoPor}")
-                    · motivo: @(Model.Egreso.MotivoCorreccion ?? "—")
-                </p>
-            }
-
-            @if (Model.PuedeEditarEgreso)
-            {
-                <h3 class="admin__subtitulo">Corregir el año del egreso</h3>
-                <form method="post" asp-controller="Ficha" asp-action="CorregirEgreso" asp-route-id="@Model.Id"
-                      data-ux-envio="Guardando la corrección del egreso…">
-                    <div class="acceso__campo">
-                        <label class="acceso__etiqueta" for="egreso-anio">Año en que terminó 8º básico</label>
-                        <input class="acceso__input" id="egreso-anio" name="anio" type="number"
-                               min="2000" max="@Model.Anio" value="@Model.Egreso.Anio" required />
-                    </div>
-                    <div class="acceso__campo">
-                        <label class="acceso__etiqueta" for="egreso-motivo-correccion">Motivo de la corrección</label>
-                        <input class="acceso__input" id="egreso-motivo-correccion" name="motivo" type="text"
-                               maxlength="500" required placeholder="Ej: el año registrado no corresponde" />
-                    </div>
-                    <button type="submit" class="admin__boton">Guardar corrección</button>
-                </form>
-
-                <h3 class="admin__subtitulo">Anular el egreso</h3>
-                <p class="admin__ayuda">
-                    Use esta opción si el egreso se registró por error. El registro se conserva como historial y el alumno deja de aparecer como egresado.
-                </p>
-                <form method="post" asp-controller="Ficha" asp-action="AnularEgreso" asp-route-id="@Model.Id"
-                      data-ux-envio="Anulando el egreso…">
-                    <div class="acceso__campo">
-                        <label class="acceso__etiqueta" for="egreso-motivo-anulacion">Motivo de la anulación</label>
-                        <textarea class="acceso__input" id="egreso-motivo-anulacion" name="motivo" rows="2"
-                                  maxlength="500" required
-                                  placeholder="Ej: se registró el egreso por error; el alumno continúa en el colegio"></textarea>
-                    </div>
-                    <button type="submit" class="admin__boton"
-                            data-ux-confirmar="¿Anular este egreso? Queda registrado con su nombre, el motivo y la fecha.">
-                        Anular egreso
-                    </button>
-                </form>
-            }
+            <p class="admin__ayuda">Sin matrículas registradas.</p>
         }
-        else if (Model.PuedeRegistrarEgreso)
+        else
         {
-            <h3 class="admin__subtitulo">Egreso de 8º básico</h3>
-            <p class="admin__ayuda">
-                El alumno terminó 8º básico@(Model.Matriculas.Count > 0 ? $" en {Model.Matriculas[0].Anio}" : "") y el egreso aún no está registrado.
-            </p>
-            <form method="post" asp-controller="Ficha" asp-action="Egresado" asp-route-id="@Model.Id"
-                  data-ux-envio="Registrando el egreso…">
-                <button type="submit" class="admin__boton">Registrar egreso de 8º básico</button>
-            </form>
+            <div class="tabla-envoltura" tabindex="0">
+                <table class="admin__tabla">
+                    <caption class="sr-only">Matrículas del estudiante, por año y estado.</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Año</th>
+                            <th scope="col">Curso</th>
+                            <th scope="col">Matrícula</th>
+                            <th scope="col">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var matricula in Model.Matriculas)
+                        {
+                            <tr>
+                                <td>@matricula.Anio</td>
+                                <td>@(matricula.Curso ?? "—")</td>
+                                <td>@(matricula.Tipo == "RENOVACION" ? "Renovación" : "Nueva")</td>
+                                <td>@matricula.Estado</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         }
+    </section>
 
-        @if (Model.PuedeVerConstancias && Model.Constancias.Count > 0)
-        {
-            <h3 class="admin__subtitulo">Constancias de egreso emitidas</h3>
+    @if (Model.PuedeVerConstancias && Model.Constancias.Count > 0)
+    {
+        <section class="admin__tarjeta">
+            <h2 class="admin__titulo-seccion">Constancias de egreso emitidas</h2>
+            <p class="admin__ayuda">Folio, fecha, estado del texto y descarga de cada constancia.</p>
             <div class="tabla-envoltura" tabindex="0">
                 <table class="admin__tabla">
                     <caption class="sr-only">Constancias de egreso emitidas, con folio, fecha y estado del texto.</caption>
@@ -671,11 +645,14 @@
                     </tbody>
                 </table>
             </div>
-        }
+        </section>
+    }
 
-        @if (Model.EgresosAnulados.Count > 0)
-        {
-            <h3 class="admin__subtitulo">Egresos anulados</h3>
+    @if (Model.EgresosAnulados.Count > 0)
+    {
+        <section class="admin__tarjeta">
+            <h2 class="admin__titulo-seccion">Egresos anulados</h2>
+            <p class="admin__ayuda">Registro histórico de egresos anulados, con fecha, responsable y motivo.</p>
             <div class="tabla-envoltura" tabindex="0">
                 <table class="admin__tabla">
                     <caption class="sr-only">Egresos anulados: año, registro, anulación y motivo.</caption>
@@ -709,40 +686,9 @@
                     </tbody>
                 </table>
             </div>
-        }
+        </section>
+    }
 
-        @if (Model.Matriculas.Count == 0)
-        {
-            <p class="admin__ayuda">Sin matrículas registradas.</p>
-        }
-        else
-        {
-            <div class="tabla-envoltura" tabindex="0">
-                <table class="admin__tabla">
-                    <caption class="sr-only">Matrículas del estudiante, por año y estado.</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">Año</th>
-                            <th scope="col">Curso</th>
-                            <th scope="col">Matrícula</th>
-                            <th scope="col">Estado</th>
-                        </tr>
-                    </thead>
-                <tbody>
-                    @foreach (var matricula in Model.Matriculas)
-                    {
-                        <tr>
-                            <td>@matricula.Anio</td>
-                            <td>@(matricula.Curso ?? "—")</td>
-                            <td>@(matricula.Tipo == "RENOVACION" ? "Renovación" : "Nueva")</td>
-                            <td>@matricula.Estado</td>
-                        </tr>
-                    }
-                </tbody>
-                </table>
-            </div>
-        }
-    </section>
 </div>
 
 @if (Model.PuedeVerFamilia)
@@ -961,6 +907,18 @@
         }
     </section>
 </div>
+
+@if (User.IsInRole("SECRETARIA") || User.IsInRole("DIRECCION"))
+{
+<section class="admin__tarjeta perfil__tarjeta--peligro" data-ux-grupo="general" role="tabpanel"
+         aria-labelledby="pestana-general" tabindex="0">
+    <h2 class="admin__titulo-seccion">Eliminar alumno</h2>
+    <p class="admin__ayuda">Borra por completo al alumno y todos sus registros. No se puede deshacer.</p>
+    <button type="button" class="admin__boton admin__boton--peligro" data-ux-abrir="modal-eliminar-alumno">
+        Eliminar alumno
+    </button>
+</section>
+}
 
 @if (Model.PuedeVerRetiro)
 {
@@ -1252,3 +1210,136 @@
 </section>
 }
 </div>
+
+@if (Model.Egreso is not null || Model.PuedeRegistrarEgreso)
+{
+<dialog id="modal-egreso" class="admin__modal admin__modal--ancho" aria-labelledby="modal-egreso-titulo" data-ux-modal>
+    <div class="admin__modal-cabecera">
+        <strong id="modal-egreso-titulo">Egreso de 8º básico</strong>
+        <button type="button" class="admin__modal-cerrar" data-ux-cerrar aria-label="Cerrar">×</button>
+    </div>
+    <div class="admin__modal-cuerpo">
+        @if (Model.Egreso is not null)
+        {
+            <div class="egreso__resumen">
+                <div class="egreso__tarjeta">
+                    <span class="egreso__etiqueta">Año de egreso</span>
+                    <strong class="egreso__valor">@Model.Egreso.Anio</strong>
+                </div>
+                <div class="egreso__tarjeta">
+                    <span class="egreso__etiqueta">Registrado</span>
+                    <strong class="egreso__valor">@MarcelaPaz.Web.Servicios.HoraChile.AHoraLocal(Model.Egreso.RegistradoEn).ToString("dd-MM-yyyy HH:mm")</strong>
+                </div>
+                <div class="egreso__tarjeta">
+                    <span class="egreso__etiqueta">Registrado por</span>
+                    <strong class="egreso__valor">@(string.IsNullOrWhiteSpace(Model.Egreso.RegistradoPor) ? "—" : Model.Egreso.RegistradoPor)</strong>
+                </div>
+            </div>
+            @if (Model.Egreso.CorregidoEn is DateTimeOffset corregidoEn)
+            {
+                <p class="egreso__nota">
+                    Año corregido el
+                    @MarcelaPaz.Web.Servicios.HoraChile.AHoraLocal(corregidoEn).ToString("dd-MM-yyyy HH:mm")
+                    @(string.IsNullOrWhiteSpace(Model.Egreso.CorregidoPor) ? "" : $"por {Model.Egreso.CorregidoPor}")
+                    · motivo: @(Model.Egreso.MotivoCorreccion ?? "—")
+                </p>
+            }
+            <div class="egreso__barra">
+                @if (Model.PuedeEmitirConstancia)
+                {
+                    <form method="post" asp-controller="Constancias" asp-action="Emitir" asp-route-id="@Model.Id"
+                          target="_blank" rel="noopener" data-ux-envio="Generando la constancia de egreso…">
+                        <button type="submit" class="admin__boton admin__boton--primario">Constancia de egreso</button>
+                    </form>
+                }
+                <button type="button" class="admin__boton" data-ux-cerrar>Cerrar</button>
+            </div>
+
+            @if (Model.PuedeEditarEgreso)
+            {
+                <div class="egreso__edicion">
+                    <section class="egreso__panel">
+                        <h4>Corregir el año del egreso</h4>
+                        <form method="post" asp-controller="Ficha" asp-action="CorregirEgreso" asp-route-id="@Model.Id"
+                              data-ux-envio="Guardando la corrección del egreso…">
+                            <div class="acceso__campo">
+                                <label class="acceso__etiqueta" for="egreso-anio">Año en que terminó 8º básico</label>
+                                <input class="acceso__input" id="egreso-anio" name="anio" type="number"
+                                       min="2000" max="@Model.Anio" value="@Model.Egreso.Anio" required />
+                            </div>
+                            <div class="acceso__campo">
+                                <label class="acceso__etiqueta" for="egreso-motivo-correccion">Motivo de la corrección</label>
+                                <input class="acceso__input" id="egreso-motivo-correccion" name="motivo" type="text"
+                                       maxlength="500" required placeholder="Ej: el año registrado no corresponde" />
+                            </div>
+                            <button type="submit" class="admin__boton admin__boton--primario">Guardar corrección</button>
+                        </form>
+                    </section>
+                    <section class="egreso__panel egreso__panel--peligro">
+                        <h4>Anular el egreso</h4>
+                        <p class="admin__ayuda">Use esta opción si el egreso se registró por error. El registro se conserva como historial y el alumno deja de aparecer como egresado.</p>
+                        <form method="post" asp-controller="Ficha" asp-action="AnularEgreso" asp-route-id="@Model.Id"
+                              data-ux-envio="Anulando el egreso…">
+                            <div class="acceso__campo">
+                                <label class="acceso__etiqueta" for="egreso-motivo-anulacion">Motivo de la anulación</label>
+                                <textarea class="acceso__input" id="egreso-motivo-anulacion" name="motivo" rows="2"
+                                          maxlength="500" required
+                                          placeholder="Ej: se registró el egreso por error; el alumno continúa en el colegio"></textarea>
+                            </div>
+                            <button type="submit" class="admin__boton"
+                                    data-ux-confirmar="¿Anular este egreso? Queda registrado con su nombre, el motivo y la fecha.">
+                                Anular egreso
+                            </button>
+                        </form>
+                    </section>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="egreso__vacio">
+                <p>El alumno terminó 8º básico@(Model.Matriculas.Count > 0 ? $" en {Model.Matriculas[0].Anio}" : "") y el egreso aún no está registrado.</p>
+                <p class="admin__ayuda">Solo se marca en el sistema; no genera documento.</p>
+            </div>
+            <form method="post" asp-controller="Ficha" asp-action="Egresado" asp-route-id="@Model.Id"
+                  data-ux-envio="Registrando el egreso…">
+                <div class="admin__modal-acciones">
+                    <button type="button" class="admin__boton" data-ux-cerrar>Cancelar</button>
+                    <button type="submit" class="admin__boton admin__boton--primario">Registrar egreso</button>
+                </div>
+            </form>
+        }
+    </div>
+</dialog>
+}
+
+@if (User.IsInRole("SECRETARIA") || User.IsInRole("DIRECCION"))
+{
+<dialog id="modal-eliminar-alumno" class="admin__modal" aria-labelledby="modal-eliminar-alumno-titulo" data-ux-modal>
+    <div class="admin__modal-cabecera">
+        <strong id="modal-eliminar-alumno-titulo">Eliminar alumno</strong>
+        <button type="button" class="admin__modal-cerrar" data-ux-cerrar aria-label="Cerrar">×</button>
+    </div>
+    <div class="admin__modal-cuerpo">
+        <p class="admin__ayuda">
+            Borra por completo al alumno y todos sus registros (matrículas, fichas,
+            documentos, salud, PIE, egreso). No se puede deshacer. Sistema complementario.
+        </p>
+        <form method="post" asp-action="Eliminar" asp-route-id="@Model.Id"
+              data-ux-envio="Eliminando el alumno…">
+            <div class="acceso__campo">
+                <label class="acceso__etiqueta" for="motivo-eliminar">Motivo de la eliminación</label>
+                <textarea class="acceso__input" id="motivo-eliminar" name="motivo" rows="2" maxlength="500"
+                          required placeholder="Ej: alumno cargado por error"></textarea>
+            </div>
+            <div class="admin__modal-acciones">
+                <button type="button" class="admin__boton" data-ux-cerrar>Cancelar</button>
+                <button type="submit" class="admin__boton"
+                        data-ux-confirmar="¿Eliminar por completo a este alumno? No se puede deshacer.">
+                    Eliminar alumno
+                </button>
+            </div>
+        </form>
+    </div>
+</dialog>
+}

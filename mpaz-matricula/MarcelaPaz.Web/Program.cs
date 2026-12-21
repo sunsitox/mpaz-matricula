@@ -137,6 +137,7 @@ builder.Services.Configure<ConstanciaEgresoOpciones>(
 // Guardado del asistente en las tablas del DDL institucional.
 builder.Services.AddScoped<RegistroFicha>();
 builder.Services.AddScoped<RegistroEgreso>();
+builder.Services.AddScoped<EliminarEstudiante>();
 
 // Sincronización de funcionarios con el web service externo; la base local
 // del portal es el respaldo si el web service está caído. Timeout corto para

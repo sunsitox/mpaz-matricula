@@ -36,8 +36,9 @@ public sealed class RegistroEgreso
 
     /// <summary>
     /// Registra el egreso del año de la última matrícula no anulada: en ese año
-    /// el estudiante terminó 8º básico. Mientras curse 8º en el año activo no se
-    /// registra, y un egreso vigente impide duplicarlo (uno anulado no).
+    /// el estudiante terminó 8º básico. Se permite registrar en el mismo año
+    /// activo (cuando aprueba); sólo se bloquea si la matrícula es de un año
+    /// posterior al activo. Un egreso vigente impide duplicarlo (uno anulado no).
     /// </summary>
     public async Task<Resultado> RegistrarAsync(
         int estudianteId,
@@ -59,11 +60,13 @@ public sealed class RegistroEgreso
                 "No se registró el egreso: la última matrícula del estudiante no es de 8º básico.");
         }
 
-        // Mientras curse 8º no es egresado: falta que termine el año.
-        if (ultima.Anio >= anioActivo)
+        // Mientras curse 8º en un año posterior al activo no es egresado: falta
+        // que termine el año. En el mismo año activo ya se puede registrar el
+        // egreso (cuando aprueba).
+        if (ultima.Anio > anioActivo)
         {
             return Resultado.Falla(
-                $"No se registró el egreso: el estudiante cursa 8º básico en {ultima.Anio}.");
+                $"No se registró el egreso: la matrícula de 8º básico es del año {ultima.Anio}, posterior al año activo {anioActivo}.");
         }
 
         // Sólo un egreso vigente impide registrar otro: uno anulado deja volver a

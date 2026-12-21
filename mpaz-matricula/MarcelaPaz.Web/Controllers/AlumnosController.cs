@@ -26,6 +26,7 @@ public class AlumnosController : Controller
     private readonly AnioEscolar _anios;
     private readonly EscrituraAuditada _escritura;
     private readonly ExpedienteDocumentos _documentos;
+    private readonly EliminarEstudiante _eliminar;
     private readonly IConfiguration _configuracion;
 
     public AlumnosController(
@@ -35,6 +36,7 @@ public class AlumnosController : Controller
         AnioEscolar anios,
         EscrituraAuditada escritura,
         ExpedienteDocumentos documentos,
+        EliminarEstudiante eliminar,
         IConfiguration configuracion)
     {
         _db = db;
@@ -43,6 +45,7 @@ public class AlumnosController : Controller
         _anios = anios;
         _escritura = escritura;
         _documentos = documentos;
+        _eliminar = eliminar;
         _configuracion = configuracion;
     }
 
@@ -466,7 +469,7 @@ public class AlumnosController : Controller
         var puedeRegistrarEgreso = User.HasClaim("permiso", "EGRESO:CREAR")
             && egreso is null
             && ultimoCursoEsOctavo
-            && ultimaNoAnulada!.Anio < (anioActivo ?? anioConsulta.Value);
+            && ultimaNoAnulada!.Anio <= (anioActivo ?? anioConsulta.Value);
 
         var ficha = vigente is null
             ? null
@@ -1965,6 +1968,58 @@ public class AlumnosController : Controller
         }
 
         return edad;
+    }
+
+    /// <summary>
+    /// Elimina por completo al alumno y todos sus registros relacionados (hard delete).
+    /// Sólo Secretaría y Dirección. Exige confirmación y motivo en la vista.
+    /// Trabaja sobre la base local (sistema complementario).
+    /// </summary>
+    [HttpPost]
+    [Authorize(Policy = PermisoPolicyProvider.Prefijo + "GENERAL:LEER")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Eliminar(int id, string? motivo)
+    {
+        if (!User.IsInRole("SECRETARIA") && !User.IsInRole("DIRECCION"))
+        {
+            return Forbid();
+        }
+
+        if (string.IsNullOrWhiteSpace(motivo))
+        {
+            TempData["Aviso"] = "Escriba el motivo de la eliminación.";
+            return RedirectToAction(nameof(Detalle), new { id });
+        }
+
+        var estudiante = await _db.Estudiantes
+            .AsNoTracking()
+            .FirstOrDefaultAsync(e => e.Id == id);
+
+        if (estudiante is null)
+        {
+            return NotFound();
+        }
+
+        var funcionarioId = int.TryParse(User.FindFirstValue("funcionario_id"), out var valor)
+            ? valor
+            : (int?)null;
+
+        var error = await _eliminar.EliminarAsync(id, HttpContext.RequestAborted);
+
+        if (error is not null)
+        {
+            TempData["Aviso"] = error;
+            return RedirectToAction(nameof(Detalle), new { id });
+        }
+
+        await _auditoria.RegistrarAsync(
+            "ELIMINAR",
+            "GENERAL",
+            "estudiante",
+            detalle: $"{{\"evento\":\"eliminar_alumno\",\"estudiante_id\":{id},\"nombre\":\"{estudiante.NombreCompleto}\",\"motivo\":\"{motivo.Trim()}\"}}");
+
+        TempData["Notificacion"] = $"Alumno {estudiante.NombreCompleto} eliminado.";
+        return RedirectToAction(nameof(Index));
     }
 
     /// <summary>Quita las tildes para comparar nombres como los escribe el usuario.</summary>

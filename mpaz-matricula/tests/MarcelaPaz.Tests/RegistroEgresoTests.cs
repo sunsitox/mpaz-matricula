@@ -60,16 +60,29 @@ public class RegistroEgresoTests
     }
 
     [Fact]
-    public async Task Alta_MientrasCursaOctavoEnElAnioActivo_Rechaza()
+    public async Task Alta_MatriculaPosteriorAlAnioActivo_Rechaza()
     {
-        var (db, egresos) = await EscenarioAsync(anioMatricula: AnioActivo);
+        var (db, egresos) = await EscenarioAsync(anioMatricula: (short)(AnioActivo + 1));
 
         var resultado = await egresos.RegistrarAsync(Estudiante, AnioActivo, Funcionario, Ahora);
         await db.SaveChangesAsync();
 
         Assert.False(resultado.Hecho);
-        Assert.Contains("cursa 8º básico en 2028", resultado.Mensaje);
+        Assert.Contains("posterior al año activo", resultado.Mensaje);
         Assert.Empty(db.EgresosEstudiante);
+    }
+
+    [Fact]
+    public async Task Alta_MismoAnioQueElActivo_RegistraEgresoDelMismoAnio()
+    {
+        var (db, egresos) = await EscenarioAsync(anioMatricula: (short)AnioActivo);
+
+        var resultado = await egresos.RegistrarAsync(Estudiante, AnioActivo, Funcionario, Ahora);
+        await db.SaveChangesAsync();
+
+        Assert.True(resultado.Hecho);
+        Assert.Equal((short)AnioActivo, resultado.Anio);
+        Assert.Single(db.EgresosEstudiante);
     }
 
     [Fact]
