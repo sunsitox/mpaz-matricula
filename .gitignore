@@ -68,3 +68,7 @@ Entregable duoc practita( no borrar)/
 # Lista interna de decisiones abiertas del colegio: queda sólo en el equipo
 # local y no se publica en el repositorio.
 DECISIONES-PENDIENTES.md
+
+# Documentos internos del proyecto: quedan sólo en el equipo local y no se
+# publican en el repositorio.
+documentacion/proyecto/
